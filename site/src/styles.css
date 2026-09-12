@@ -1032,6 +1032,10 @@ figcaption {
 }
 .notebox.is-active .notebox-k { color: var(--active); }
 .notebox.is-active p { color: var(--ink); font-size: 15px; }
+/* The stretch note is as long as the lesson's stretch.py says it is, and it
+   ends with the command that runs the file. */
+.notebox p + p { margin-top: 10px; }
+.notebox .cmdchip { display: inline-flex; margin-top: 13px; }
 
 /* One strip at the foot of every step, naming the next action. */
 .stepfoot {

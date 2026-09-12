@@ -152,6 +152,14 @@ Every item here has already gone wrong once in this repository.
   line in `README.md`, `lesson.html` or a docstring may map one-to-one onto a
   stub's body. That is a cheat sheet. Finished formulas belong behind the gate,
   in `solutions.json`.
+- **`stretch.py`'s docstring is read by the site.** The card closing the
+  Compare step is built from it: `build.py` drops the opening paragraph that
+  names the lesson, keeps the paragraphs after it, and stops at the indented
+  line that runs the file. So write that opening as prose someone reads on a
+  page, and put anything only useful with the file already open below the run
+  command. A lesson with no `stretch.py` gets no card. This one shipped wrong:
+  a single hard-coded paragraph about 1.1's stretch appeared under every
+  lesson, including two whose stretch asks for something else entirely.
 - **`_demo()` checks before it runs.** It calls each function it needs, catches
   only `NotImplementedError`, and prints what is left to write plus
   `progress <id>`, instead of a traceback from three frames down.

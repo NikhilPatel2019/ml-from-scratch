@@ -191,6 +191,63 @@ def lesson_exercises(lesson_dir: Path) -> list[dict]:
     return [e for e in out if e["name"] != "benchmark"]
 
 
+def stretch_note(lesson_dir: Path, run_dir: str) -> dict | None:
+    """The opening of stretch.py's module docstring, for the card in Compare.
+
+    That card used to be one hard-coded paragraph describing lesson 1.1's
+    stretch, shown at the end of every lesson. Only a lesson's own stretch.py
+    knows what it asks for, so the card is read out of it.
+
+    The docstring is read as: a first paragraph naming the lesson, which the
+    card's own heading already says and so is dropped; the paragraphs after it,
+    which are the card; and an indented line that runs the file, which ends it.
+    Anything past that line is for someone with the file already open. The
+    command is built from the lesson's directory rather than copied out of the
+    prose, so a path that goes stale in a docstring cannot reach the page.
+
+    Paragraphs come back in the shape app.js's `sentence()` takes - plain
+    strings and {"code": ...} spans - so nothing parses markup in the browser.
+    """
+    path = lesson_dir / "stretch.py"
+    if not path.exists():
+        return None
+    try:
+        doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8"))) or ""
+    except SyntaxError:
+        return None
+
+    blocks = [b for b in re.split(r"\n[ \t]*\n", doc.strip()) if b.strip()]
+    if blocks and re.match(r"Lesson\s+[\d.]+\b", blocks[0]):
+        blocks.pop(0)
+
+    paras: list[str] = []
+    for block in blocks:
+        if all(line.startswith(" ") for line in block.splitlines()):
+            # The indented command. The sentence introducing it - "Run:", "Run
+            # it on its own:" - has nothing left to introduce here.
+            if paras:
+                paras[-1] = re.sub(r"\s*[^.!?]*:$", "", paras[-1]).strip()
+                if not paras[-1]:
+                    paras.pop()
+            break
+        text = " ".join(block.split())
+        paras.append(re.sub(r"\*(\S[^*]*?)\*", r"\1", text))   # *emphasis* reads plain
+
+    if not paras:
+        return None
+    return {"blurb": [code_spans(t) for t in paras],
+            "command": f"python {run_dir}/stretch.py"}
+
+
+def code_spans(text: str) -> list:
+    """A paragraph split on backticks into plain strings and `code` spans."""
+    out: list = []
+    for i, chunk in enumerate(re.split(r"`([^`]+)`", text)):
+        if chunk:
+            out.append({"code": chunk} if i % 2 else chunk)
+    return out
+
+
 def main() -> int:
     curriculum = json.loads(
         (ROOT / "lessons" / "curriculum.json").read_text(encoding="utf-8")
@@ -236,6 +293,12 @@ def main() -> int:
                     if side.exists():
                         loaded = json.loads(side.read_text(encoding="utf-8"))
                         les[key] = loaded.get(key, loaded)
+                # The Compare step closes by pointing at the lesson's own
+                # stretch file. No stretch.py, no card.
+                if les["dir"]:
+                    note = stretch_note(ROOT / les["dir"], les["dir"])
+                    if note:
+                        les["stretch"] = note
                 heads = section_headings(SRC / "lessons" / les["id"], sections[les["id"]])
                 if heads:
                     les["headings"] = heads

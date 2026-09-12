@@ -1413,6 +1413,22 @@
     }
   }
 
+  /* The card that closes Compare, read at build time out of the lesson's own
+     stretch.py. Every lesson asks for a different stretch, so none of this can
+     be written here; a lesson with no stretch file has no l.stretch and no card. */
+  function stretchNote(s) {
+    var box = noteBox("The stretch", function (p) {
+      p.appendChild(sentence(s.blurb[0]));
+    }, true);
+    s.blurb.slice(1).forEach(function (para) {
+      var p = el("p");
+      p.appendChild(sentence(para));
+      box.appendChild(p);
+    });
+    if (s.command) box.appendChild(commandChip(s.command, "cmdchip plain"));
+    return box;
+  }
+
   function buildCompare(l, panel, tpl) {
     panel.appendChild(el("div", "step-kicker", "Step 3 · walkthrough"));
     panel.appendChild(el("h2", "step-h2", "One solution per exercise, and why it is written that way"));
@@ -1422,19 +1438,7 @@
 
     if ((l.solutions || []).length) panel.appendChild(solutionCards(l));
 
-    panel.appendChild(noteBox("The stretch", function (p) {
-      p.appendChild(document.createTextNode(
-        "The last scored exercise is the definition of similarity search — one cosine " +
-        "per item. It is not the implementation a real system uses. "));
-      p.appendChild(el("code", null, "stretch.py"));
-      p.appendChild(document.createTextNode(
-        " asks for that version: stack the whole library into a matrix and score every " +
-        "row in one operation, no loop and no comprehension anywhere. It forces you into "));
-      p.appendChild(el("code", null, "axis="));
-      p.appendChild(document.createTextNode(" and "));
-      p.appendChild(el("code", null, "keepdims="));
-      p.appendChild(document.createTextNode(", where nearly everyone's first silent shape bug lives."));
-    }, true));
+    if (l.stretch) panel.appendChild(stretchNote(l.stretch));
 
     /* The authored walkthrough keeps its diagrams, one click away. */
     if (tpl) {
