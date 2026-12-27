@@ -75,5 +75,69 @@ var TIMING = {
  "c3": {
   "seconds": 3.492,
   "said": "af_heart 0.92: And let us send the orange arrow here: one left, and three up."
+ },
+ "c4": {
+  "seconds": 4.815,
+  "said": "af_heart 0.92: Now, how would you tell a friend what we did? You would write down where each arrow landed."
+ },
+ "c5": {
+  "seconds": 8.084,
+  "said": "af_heart 0.92: Blue landed two right, none up. That goes in the first column. Orange landed one left, three up. That goes in the second column."
+ },
+ "c6": {
+  "seconds": 4.623,
+  "said": "af_heart 0.92: And that is a matrix. You can read it as a note that says where two arrows went."
+ },
+ "c7": {
+  "seconds": 9.06,
+  "said": "af_heart 0.92: So when you meet a matrix, read it in columns. The first column is where the blue arrow lands. The second column is where the orange arrow lands."
+ },
+ "d1": {
+  "seconds": 4.415,
+  "said": "af_heart 0.92: Now for the useful part. We moved two arrows. Where does everything else go?"
+ },
+ "d2": {
+  "seconds": 7.403,
+  "said": "af_heart 0.92: Take the point two right and one up. Before we move anything, its recipe is two blue arrows, plus one orange arrow."
+ },
+ "d3": {
+  "seconds": 9.087,
+  "said": "af_heart 0.92: Now watch what happens when the arrows move. The recipe does not change. It is still two blue, plus one orange. Only the arrows are different."
+ },
+ "d4": {
+  "seconds": 4.7,
+  "said": "af_heart 0.92: So let us work it out. Two of the new blue arrow: that takes us four steps right."
+ },
+ "d5": {
+  "seconds": 5.18,
+  "said": "af_heart 0.92: One of the new orange arrow: that takes us one step back to the left, and three steps up."
+ },
+ "d6": {
+  "seconds": 6.179,
+  "said": "af_heart 0.92: Put them together. Four, take away one, is three across. And three up. So that is where our point lands."
+ },
+ "d7": {
+  "seconds": 5.327,
+  "said": "af_heart 0.92: This is what it means to multiply a matrix by a vector. Same recipe, new arrows."
+ },
+ "d8": {
+  "seconds": 6.589,
+  "said": "af_heart 0.92: Your turn. Take the point three right and one up. Where does this matrix send it? Pause the video, and work it out."
+ },
+ "d9": {
+  "seconds": 9.002,
+  "said": "af_heart 0.92: Three of the new blue arrow is six steps right. One of the new orange arrow is one step back, and three up. So it lands five across, and three up."
+ },
+ "d10": {
+  "seconds": 4.983,
+  "said": "af_heart 0.92: If you got that, you can multiply a matrix by a vector. There is nothing more to it."
+ },
+ "e1": {
+  "seconds": 6.443,
+  "said": "af_heart 0.92: We did one point at a time. Now let us see every point at once. Watch the whole sheet follow the two arrows."
+ },
+ "e2": {
+  "seconds": 11.079,
+  "said": "af_heart 0.92: Notice what stayed the same. Straight lines are still straight. Lines that ran side by side still do. The gaps between them are still even. And the origin has not moved."
  }
 };

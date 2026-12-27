@@ -15,7 +15,7 @@
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { freemem, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -39,7 +39,8 @@ const lines = scene.lines ??
 
 const asked = Object.keys(scene.shapes).filter((s) => flags.includes(`--${s}`));
 const shapes = asked.length ? asked : Object.keys(scene.shapes);
-const TABS = 4;
+/* Each tab wants about half a gigabyte. Asking for more than there is makes everything slower. */
+const TABS = Math.max(2, Math.min(4, Math.floor(freemem() / 5e8)));
 const out = join(HERE, "out"), parts = join(out, "parts");
 const temp = mkdtempSync(join(tmpdir(), "film-"));
 const final = (shape) => join(out, `${name}-${shape}.mp4`);
