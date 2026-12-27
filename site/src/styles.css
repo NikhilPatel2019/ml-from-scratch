@@ -718,6 +718,45 @@ tbody tr:last-child td { border-bottom: 0; }
   flex-basis: 100%; font-family: var(--f-body); font-size: 13px; color: var(--ink-2);
 }
 
+/* transformation labs: basis (2-D) and space (3-D). One colour per arrow,
+   and the same colour for the matrix column it writes. */
+.maplab { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+.spacelab { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.maplab svg { touch-action: pan-y; border-radius: 9px; background: var(--surface-2); }
+.maplab .vec-handle { touch-action: none; }
+/* See-through, so the arrowhead underneath still shows where the arrow ends. */
+.maplab .grip { fill-opacity: .2; stroke-width: 1.5; }
+.maplab .fl-a.grip { stroke: var(--accent); }
+.maplab .fl-b.grip { stroke: var(--active); }
+.spacelab svg { cursor: grab; }
+.spacelab svg:active { cursor: grabbing; }
+.maplab .g-moved { stroke: var(--accent); stroke-width: 1; opacity: .38; }
+.maplab .g-moved-0 { stroke-width: 1.75; opacity: .6; }
+.maplab .g-square { fill: var(--accent); fill-opacity: .16; stroke: var(--accent); stroke-width: 1.25; }
+.maplab .g-face { fill: var(--accent); fill-opacity: .1; stroke: var(--accent); stroke-width: 1.25; stroke-linejoin: round; }
+.maplab .g-dot { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.maplab .g-dot-tag { fill: var(--ink); font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+.maplab .ln-c { stroke: var(--done); stroke-width: 2.5; stroke-linecap: round; }
+.maplab .fl-c { fill: var(--done); }
+.spacelab .ln-a, .spacelab .ln-b, .spacelab .ln-c { stroke-width: 3.5; }
+.maplab .ro .v { white-space: nowrap; }
+.ro-mat { align-items: center; }
+.mat {
+  display: grid; gap: 2px 14px; padding: 5px 11px; position: relative;
+  font-family: var(--f-mono); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.mat::before, .mat::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 5px;
+  border: 1.5px solid var(--ink-3);
+}
+.mat::before { left: 0; border-right: 0; }
+.mat::after { right: 0; border-left: 0; }
+.mc { min-width: 2.6ch; text-align: right; }
+.mc-0, .ro .v.mc-0 { color: var(--accent-ink); }
+.mc-1, .ro .v.mc-1 { color: var(--active); }
+.mc-2 { color: var(--done); }
+.map-say { margin: 2px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); min-height: 5em; }
+
 /* search demo */
 .searchgrid { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 22px; align-items: start; }
 .sliders { display: flex; flex-direction: column; gap: 13px; }
@@ -789,6 +828,15 @@ figcaption {
   .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 14px 18px 20px; }
   .rail[hidden] { display: none !important; }
   .railtoggle { display: inline-flex; }
+}
+/* The bar has five things in it and a phone has room for them only if each
+   gives a little. Without this the page is wider than the screen. */
+@media (max-width: 430px) {
+  .topbar { gap: 7px; padding: 0 10px; }
+  .brand { min-width: 0; }
+  .brand-mark { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+  .themetoggle button { padding-left: 8px; padding-right: 8px; }
+  .railtoggle { padding-left: 9px; padding-right: 9px; }
 }
 @media (max-width: 560px) {
   .prose { font-size: 16px; }

@@ -738,12 +738,418 @@ var Widgets = (function () {
     mount.appendChild(f.root);
   }
 
+  /* ==========================================================
+     Shared by the two transformation labs. A matrix is kept as the list of
+     its columns, because that is the reading lesson 1.4 teaches: column k is
+     where arrow k lands.
+     ========================================================== */
+  var stillMotion = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* The matrix as rows of numbers, each column in its arrow's colour. */
+  function matrixView() {
+    var root = el("div", "mat");
+    return {
+      root: root,
+      show: function (cols) {
+        root.textContent = "";
+        root.style.gridTemplateColumns = "repeat(" + cols.length + ", auto)";
+        cols[0].forEach(function (_, r) {
+          cols.forEach(function (c, k) {
+            root.appendChild(el("span", "mc mc-" + k, tidy(c[r])));
+          });
+        });
+      }
+    };
+  }
+  function tidy(n) {
+    var v = Math.round(n * 100) / 100;
+    return String(Object.is(v, -0) ? 0 : v).replace("-", "−");
+  }
+  function vec(v) { return "[" + v.map(tidy).join(", ") + "]"; }
+
+  /* Runs step(0..1), eased, and returns a function that stops it. */
+  function glide(ms, step, done) {
+    if (stillMotion) { step(1); if (done) done(); return function () {}; }
+    var t0 = null, id = requestAnimationFrame(function tick(now) {
+      if (t0 === null) t0 = now;
+      var u = Math.min(1, (now - t0) / ms);
+      step(u * u * (3 - 2 * u));
+      if (u < 1) id = requestAnimationFrame(tick); else if (done) done();
+    });
+    return function () { cancelAnimationFrame(id); };
+  }
+
+  /* From one set of columns to another. "turn" swings each arrow round at a
+     fixed length: sliding in a straight line would shrink the square halfway,
+     and a rotation never does that. */
+  function between(from, to, u, turn) {
+    return to.map(function (b, k) {
+      var a = from[k];
+      if (!turn) return b.map(function (q, r) { return a[r] + (q - a[r]) * u; });
+      var la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]);
+      var ta = Math.atan2(a[1], a[0]), d = Math.atan2(b[1], b[0]) - ta;
+      if (d > Math.PI) d -= 2 * Math.PI;
+      if (d <= -Math.PI) d += 2 * Math.PI;
+      var len = la + (lb - la) * u, th = ta + d * u;
+      return [len * Math.cos(th), len * Math.sin(th)].concat(
+        b.slice(2).map(function (q, r) { return a[r + 2] + (q - a[r + 2]) * u; }));
+    });
+  }
+
+  function arrowHead(node, x0, y0, x1, y1, size) {
+    var dx = x1 - x0, dy = y1 - y0, m = Math.hypot(dx, dy);
+    if (m < 2) { node.style.display = "none"; return; }
+    node.style.display = "";
+    var ux = dx / m, uy = dy / m, s = Math.min(size, m), w = s * 0.45;
+    node.setAttribute("points", [
+      [x1, y1],
+      [x1 - s * ux - w * uy, y1 - s * uy + w * ux],
+      [x1 - s * ux + w * uy, y1 - s * uy - w * ux]
+    ].map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "));
+  }
+
+  function line(node, a, b) {
+    node.setAttribute("x1", a[0].toFixed(1)); node.setAttribute("y1", a[1].toFixed(1));
+    node.setAttribute("x2", b[0].toFixed(1)); node.setAttribute("y2", b[1].toFixed(1));
+  }
+
+  /* ==========================================================
+     5. basis lab — drag the two arrows, and the grid follows
+     ========================================================== */
+  function basisLab(mount) {
+    var S = 340, O = S / 2, U = 34, LIM = 4.5;
+    var cols = [[1, 0], [0, 1]], v = [1, 1];
+    var stop = function () {};
+
+    var f = frame("Drag the two arrows", "the whole grid goes where they go");
+    var lab = el("div", "veclab maplab");
+    var plot = svg("svg", { viewBox: "0 0 " + S + " " + S, role: "group",
+      "aria-label": "A grid, and the two basis arrows. Moving an arrow moves the grid with it." });
+
+    for (var i = -5; i <= 5; i++) {
+      plot.appendChild(svg("line", { x1: O + i * U, y1: 0, x2: O + i * U, y2: S, class: "g-line" }));
+      plot.appendChild(svg("line", { x1: 0, y1: O + i * U, x2: S, y2: O + i * U, class: "g-line" }));
+    }
+    var moved = [];
+    for (i = -9; i <= 9; i++) [0, 1].forEach(function (k) {
+      var n = svg("line", { class: "g-moved" + (i ? "" : " g-moved-0") });
+      moved.push([n, k, i]);
+      plot.appendChild(n);
+    });
+    var square = svg("polygon", { class: "g-square" });
+    plot.appendChild(square);
+    var dot = svg("circle", { r: 5, class: "g-dot" });
+    var dotTag = svg("text", { class: "g-dot-tag" });
+    dotTag.textContent = "v";
+    plot.appendChild(dot);
+    plot.appendChild(dotTag);
+
+    var arms = ["a", "b"].map(function (key, k) {
+      var ln = svg("line", { class: "ln-" + key });
+      var hd = svg("polygon", { class: "fl-" + key });
+      var grip = svg("circle", { r: 13, class: "fl-" + key + " grip vec-handle", tabindex: "0",
+        role: "button", "aria-label": (k ? "Second" : "First") + " basis arrow. Use the arrow keys to move it." });
+      [ln, hd, grip].forEach(function (n) { plot.appendChild(n); });
+      grip.addEventListener("keydown", function (evt) {
+        var d = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, 0.25], ArrowDown: [0, -0.25] }[evt.key];
+        if (!d) return;
+        evt.preventDefault();
+        stop();
+        cols[k] = [snap(cols[k][0] + d[0]), snap(cols[k][1] + d[1])];
+        mark(null);
+        draw(true);
+      });
+      return { ln: ln, hd: hd, grip: grip };
+    });
+
+    /* ---- readouts ---- */
+    var side = el("div", "readouts");
+    var matBox = el("div", "ro ro-mat");
+    matBox.appendChild(el("span", "k", "M"));
+    var mat = matrixView();
+    matBox.appendChild(mat.root);
+    side.appendChild(matBox);
+    function readout(key, cls) {
+      var r = el("div", "ro");
+      r.appendChild(el("span", "k", key));
+      var n = el("span", "v" + (cls ? " " + cls : ""), "");
+      r.appendChild(n);
+      side.appendChild(r);
+      return n;
+    }
+    var ro0 = readout("[1, 0] lands at", "mc-0"), ro1 = readout("[0, 1] lands at", "mc-1");
+    var roV = readout("v [1, 1] lands at");
+    var say = el("p", "map-say");
+    say.setAttribute("aria-live", "polite");
+    side.appendChild(say);
+    lab.appendChild(plot);
+    lab.appendChild(side);
+    f.body.appendChild(lab);
+
+    /* ---- presets ---- */
+    var ctrls = el("div", "ctrls"), pills = [];
+    ctrls.appendChild(el("span", "ctrl-label", "send them to"));
+    [["start", [[1, 0], [0, 1]]], ["stretch", [[2, 0], [0, 3]]], ["lean", [[1, 0], [1, 1]]],
+     ["quarter turn", [[0, 1], [-1, 0]], true], ["mirror", [[-1, 0], [0, 1]]],
+     ["flatten", [[2, 1], [-1, -0.5]]]].forEach(function (row) {
+      var btn = el("button", "pill", row[0]);
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        stop();
+        var from = cols;
+        mark(btn);
+        stop = glide(900, function (u) { cols = between(from, row[1], u, row[2]); draw(u === 1); });
+      });
+      pills.push(btn);
+      ctrls.appendChild(btn);
+    });
+    function mark(btn) { pills.forEach(function (p) { p.classList.toggle("on", p === btn); }); }
+    f.body.appendChild(ctrls);
+
+    foot(f.root, [b("Try this: "),
+      "before you press anything, say where the corner v will land. Then press stretch, and check. " +
+      "Now drag one arrow on top of the other: what happens to the grid, and could you undo it?"]);
+
+    /* ---- drawing ---- */
+    function snap(n) { return Math.max(-LIM, Math.min(LIM, Math.round(n * 4) / 4)); }
+    function at(x, y) {
+      return [O + (x * cols[0][0] + y * cols[1][0]) * U, O - (x * cols[0][1] + y * cols[1][1]) * U];
+    }
+    function draw(settled) {
+      moved.forEach(function (m) {
+        line(m[0], m[1] ? at(-20, m[2]) : at(m[2], -20), m[1] ? at(20, m[2]) : at(m[2], 20));
+      });
+      square.setAttribute("points", [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (q) {
+        return at(q[0], q[1]).map(function (n) { return n.toFixed(1); }).join(",");
+      }).join(" "));
+      arms.forEach(function (arm, k) {
+        var tip = [O + cols[k][0] * U, O - cols[k][1] * U];
+        line(arm.ln, [O, O], tip);
+        arrowHead(arm.hd, O, O, tip[0], tip[1], 13);
+        arm.grip.setAttribute("cx", tip[0]);
+        arm.grip.setAttribute("cy", tip[1]);
+      });
+      var p = at(v[0], v[1]);
+      dot.setAttribute("cx", p[0]); dot.setAttribute("cy", p[1]);
+      dotTag.setAttribute("x", p[0] + 9); dotTag.setAttribute("y", p[1] - 8);
+
+      mat.show(cols);
+      ro0.textContent = vec(cols[0]);
+      ro1.textContent = vec(cols[1]);
+      roV.textContent = vec([v[0] * cols[0][0] + v[1] * cols[1][0], v[0] * cols[0][1] + v[1] * cols[1][1]]);
+      if (!settled) return;
+      var area = cols[0][0] * cols[1][1] - cols[0][1] * cols[1][0];
+      var text = Math.abs(area) < 1e-9
+        ? "The two arrows lie on one line, so the whole grid has fallen onto it. Lesson 1.5 is about why nothing can undo that."
+        : area < 0
+          ? "The square has been turned over, like a page. Straight lines are still straight, and the origin has not moved."
+          : "Straight lines stay straight and evenly spaced, and the origin has not moved.";
+      if (say.textContent !== text) say.textContent = text;
+    }
+
+    /* ---- dragging ---- */
+    var held = -1;
+    function pointAt(evt) {
+      var box = plot.getBoundingClientRect(), k = S / box.width;
+      return [((evt.clientX - box.left) * k - O) / U, (O - (evt.clientY - box.top) * k) / U];
+    }
+    plot.addEventListener("pointerdown", function (evt) {
+      var p = pointAt(evt), d = cols.map(function (c) { return Math.hypot(c[0] - p[0], c[1] - p[1]); });
+      var k = d[1] <= d[0] ? 1 : 0;
+      if (d[k] > 0.9) return;              // nowhere near an arrow tip: let the page scroll
+      held = k;
+      stop();
+      mark(null);
+      plot.setPointerCapture(evt.pointerId);
+      evt.preventDefault();
+    });
+    plot.addEventListener("pointermove", function (evt) {
+      if (held < 0) return;
+      cols[held] = pointAt(evt).map(snap);
+      draw(true);
+    });
+    ["pointerup", "pointercancel"].forEach(function (name) {
+      plot.addEventListener(name, function () { held = -1; });
+    });
+
+    mark(pills[0]);
+    draw(true);
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     6. space lab — the same reading, with room for a third number
+     ========================================================== */
+  function spaceLab(mount) {
+    var W = 460, H = 380, CX = 195, CY = 262, U = 82;
+    var yaw = -0.5, tilt = 0.4, swing = 0;   // the reader turns yaw; an animation only borrows swing
+    var START = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    var cols = START, sheet = false, stop = function () {};
+
+    var f = frame("The same thing in three dimensions", "drag the picture to walk around it");
+    var lab = el("div", "veclab maplab spacelab");
+    var plot = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", tabindex: "0" });
+
+    function add(tag, cls) { var n = svg(tag, { class: cls }); plot.appendChild(n); return n; }
+    var ground = [], moved = [];
+    for (var i = -3; i <= 3; i++) [0, 1].forEach(function (k) { ground.push([add("line", "g-line"), k, i]); });
+    for (i = -2; i <= 2; i++) [0, 1].forEach(function (k) { moved.push([add("line", "g-moved"), k, i]); });
+    var layer = svg("g", {});
+    plot.appendChild(layer);
+    /* Each face of the unit cube is one axis held at 0 or 1. */
+    var faces = [];
+    [0, 1, 2].forEach(function (axis) {
+      [0, 1].forEach(function (side) {
+        var o = [0, 1, 2].filter(function (q) { return q !== axis; });
+        var corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (c) {
+          var p = [0, 0, 0];
+          p[axis] = side; p[o[0]] = c[0]; p[o[1]] = c[1];
+          return p;
+        });
+        faces.push({ node: svg("polygon", { class: "g-face" }), at: corners, base: axis === 2 && side === 0 });
+      });
+    });
+    var arms = ["a", "b", "c"].map(function (key) {
+      return { ln: svg("line", { class: "ln-" + key }), hd: svg("polygon", { class: "fl-" + key }) };
+    });
+
+    /* ---- readouts ---- */
+    var side = el("div", "readouts");
+    var matBox = el("div", "ro ro-mat");
+    var matKey = el("span", "k", "");
+    matBox.appendChild(matKey);
+    var mat = matrixView();
+    matBox.appendChild(mat.root);
+    side.appendChild(matBox);
+    var say = el("p", "map-say");
+    say.setAttribute("aria-live", "polite");
+    side.appendChild(say);
+    lab.appendChild(plot);
+    lab.appendChild(side);
+    f.body.appendChild(lab);
+
+    var ctrls = el("div", "ctrls"), pills = [];
+    ctrls.appendChild(el("span", "ctrl-label", "send them to"));
+    [
+      ["start", START, "Three arrows, three columns. The cube is every point you can reach with between 0 and 1 of each arrow."],
+      ["stretch", [[1.5, 0, 0], [0, 1, 0], [0, 0, 2]], "Each arrow grew along its own direction, and the cube became a box."],
+      ["turn", [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], "The third arrow stayed where it was. It is the axle everything else turned around.", true],
+      ["lean", [[1, 0, 0], [0, 1, 0], [1, 0, 1]], "The floor did not move. Everything above it slid sideways, more the higher it was."],
+      ["flatten", [[1, 0, 0], [0, 1, 0], [1, 1, 0]], "The third arrow landed on the floor, so the cube did too. All the height is gone, and 1.5 asks whether you could get it back."],
+      ["a (3, 2)", [[1.5, 0, 1], [0, 1.5, 0.5], [0, 0, 0]], "Two columns, so two numbers go in. Three rows, so three come out: a flat sheet, standing in space.", false, true]
+    ].forEach(function (row) {
+      var btn = el("button", "pill", row[0]);
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        stop();
+        var from = cols;
+        pills.forEach(function (p) { p.classList.toggle("on", p === btn); });
+        sheet = !!row[4];
+        say.textContent = row[2];
+        /* A small swing of the camera while things move: depth is hard to see in a still picture. */
+        stop = glide(1200, function (u) {
+          cols = between(from, row[1], u, row[3]);
+          swing = 0.35 * Math.sin(Math.PI * u);
+          draw();
+        });
+      });
+      pills.push(btn);
+      ctrls.appendChild(btn);
+    });
+    f.body.appendChild(ctrls);
+
+    foot(f.root, [b("Try this: "),
+      "press flatten, then drag until you are looking along the floor. The cube has no thickness " +
+      "from any side. Then press a (3, 2), and find the angle where the sheet turns into a line."]);
+
+    /* ---- drawing ---- */
+    function apply(p) {
+      return [0, 1, 2].map(function (r) { return p[0] * cols[0][r] + p[1] * cols[1][r] + p[2] * cols[2][r]; });
+    }
+    /* World to screen: z up, and right-handed, so a quarter turn goes the same way it does in the
+       flat lab. The third number is depth: larger is nearer. */
+    function eye(p) {
+      var cy = Math.cos(yaw + swing), sy = Math.sin(yaw + swing), ct = Math.cos(tilt), st = Math.sin(tilt);
+      var x = p[0] * cy - p[1] * sy, y = p[0] * sy + p[1] * cy;
+      return [CX + x * U, CY - (y * st + p[2] * ct) * U, p[2] * st - y * ct];
+    }
+    function floorLine(k, i, reach) { return k ? [[-reach, i, 0], [reach, i, 0]] : [[i, -reach, 0], [i, reach, 0]]; }
+
+    function draw() {
+      ground.forEach(function (g) { var q = floorLine(g[1], g[2], 3).map(eye); line(g[0], q[0], q[1]); });
+      moved.forEach(function (g) {
+        var q = floorLine(g[1], g[2], 2).map(function (p) { return eye(apply(p)); });
+        line(g[0], q[0], q[1]);
+      });
+
+      var items = [];
+      faces.forEach(function (face) {
+        if (sheet && !face.base) return;
+        var q = face.at.map(function (p) { return eye(apply(p)); });
+        face.node.setAttribute("points", q.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "));
+        items.push([q.reduce(function (t, p) { return t + p[2]; }, 0) / 4, [face.node]]);
+      });
+      var o = eye([0, 0, 0]);
+      arms.forEach(function (arm, k) {
+        if (sheet && k === 2) return;
+        var tip = eye(cols[k]);
+        line(arm.ln, o, tip);
+        arrowHead(arm.hd, o[0], o[1], tip[0], tip[1], 14);
+        items.push([(o[2] + tip[2]) / 2 + 0.02, [arm.ln, arm.hd]]);
+      });
+      /* Far to near. The faces are see-through, so this only settles which tint is on top. */
+      items.sort(function (p, q) { return p[0] - q[0]; });
+      layer.textContent = "";
+      items.forEach(function (it) { it[1].forEach(function (n) { layer.appendChild(n); }); });
+
+      var shown = sheet ? cols.slice(0, 2) : cols;
+      mat.show(shown);
+      matKey.textContent = "M  (3, " + shown.length + ")";
+      plot.setAttribute("aria-label", "A cube in space, moved by a matrix whose columns are " +
+        shown.map(vec).join(", ") + ". Drag, or use the arrow keys, to look from another side.");
+    }
+
+    /* ---- looking around ---- */
+    var grab = null;
+    function look(dy, dt) {
+      yaw += dy;
+      tilt = Math.max(0, Math.min(1.45, tilt + dt));
+      draw();
+    }
+    plot.addEventListener("pointerdown", function (evt) {
+      grab = [evt.clientX, evt.clientY];
+      plot.setPointerCapture(evt.pointerId);
+    });
+    plot.addEventListener("pointermove", function (evt) {
+      if (!grab) return;
+      look((evt.clientX - grab[0]) * 0.01, (evt.clientY - grab[1]) * 0.008);
+      grab = [evt.clientX, evt.clientY];
+    });
+    ["pointerup", "pointercancel"].forEach(function (name) {
+      plot.addEventListener(name, function () { grab = null; });
+    });
+    plot.addEventListener("keydown", function (evt) {
+      var d = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[evt.key];
+      if (!d) return;
+      evt.preventDefault();
+      look(d[0], d[1]);
+    });
+
+    pills[0].classList.add("on");
+    say.textContent = "Three arrows, three columns. The cube is every point you can reach with between 0 and 1 of each arrow.";
+    draw();
+    mount.appendChild(f.root);
+  }
+
   /* ========================================================== */
   var BUILDERS = {
     vectorlab: vectorLab,
     dotsteps: dotSteps,
     search: searchDemo,
-    axislab: axisLab
+    axislab: axisLab,
+    basislab: basisLab,
+    spacelab: spaceLab
   };
 
   return {

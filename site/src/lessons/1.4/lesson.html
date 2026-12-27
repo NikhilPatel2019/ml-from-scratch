@@ -93,6 +93,8 @@
 
 <p>And knowing those two is enough to know where <em>everything</em> goes, because every vector is built from the basis. <code>v = [4, 5]</code> is 4 of the first arrow and 5 of the second, so afterwards it is 4 of wherever the first one went and 5 of wherever the second went: <code>4&#215;[2, 0] + 5&#215;[&#8722;1, 3] = [3, 15]</code>. The same arithmetic as before, read as a sentence.</p>
 
+<div data-widget="basislab"></div>
+
 <p>Exercise 3 has you build this rather than take it from me, and the shape is the interesting part. <code>M</code> is <code>(d_out, d_in)</code>, and one image per input axis is <code>(d_in, d_out)</code>. Those are not the same shape.</p>
 
 <h2>Rows and columns: the convention clash</h2>
@@ -149,7 +151,7 @@
 <figcaption>Put <code>s = 0</code> in the second rule and you get <code>f(0) = 0</code>: a linear function can never move the origin. A bias does, which is why <code>M @ v + c</code> has its own name &#8212; <strong>affine</strong> &#8212; and why exercise 4 spends its time here.</figcaption>
 </figure>
 
-<p>If you drew a grid on the plane and applied a matrix to every point, the grid lines would stay straight, stay parallel and stay evenly spaced, and the origin would not move. That is the picture those two rules make, and it is what 3Blue1Brown's chapter 3 animates.</p>
+<p>If you drew a grid on the plane and applied a matrix to every point, the grid lines would stay straight, stay parallel and stay evenly spaced, and the origin would not move. That is the picture those two rules make. You have already moved it with your own hands above, and it is what 3Blue1Brown's chapter 3 animates.</p>
 
 <h2>Decide where the basis goes, and the matrix writes itself</h2>
 
@@ -182,6 +184,10 @@
 </svg>
 <figcaption>None of those needed a formula. You decided where two arrows go, and the matrix is those two arrows written as columns. The shear pins the bottom edge and slides the top one; vertical lines tilt and horizontal ones do not move.</figcaption>
 </figure>
+
+<p>Nothing in that rule mentions two. Give each arrow a third number and the grid becomes space, the square becomes a cube, and the columns still say where the arrows land. The last button is the <code>(3, 2)</code> matrix from the top of the page, the one that takes 2-D in and gives 3-D out.</p>
+
+<div data-widget="spacelab"></div>
 
 <h2>Turning by an angle</h2>
 
