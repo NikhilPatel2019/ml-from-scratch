@@ -263,7 +263,7 @@ def published_videos() -> dict[str, dict]:
         for shape, vid in ids.items():
             if shape not in ("wide", "tall") or not re.fullmatch(r"[\w-]{11}", vid):
                 sys.exit(f"{path}: {shape}: {vid!r} is not a YouTube video id (11 characters)")
-        if not ids:
+        if not ids or "trailer_for" in video:       # a trailer is for YouTube; the lesson gets the film
             continue
         if video["lesson"] in out:
             sys.exit(f"{path}: lesson {video['lesson']} already has a video")

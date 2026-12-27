@@ -1,16 +1,16 @@
-/* Turn a scene into two MP4s: wide for laptops and televisions, tall for phones.
+/* Turn a scene into finished films, with sound, subtitles and a YouTube description.
  *
- *   node videos/render.mjs two-arrows                  -> videos/out/two-arrows-wide.mp4 and -tall.mp4
- *   node videos/render.mjs two-arrows --wide           only that shape; --tall for the other
- *   node videos/render.mjs two-arrows --sound          new sound on the pictures from last time
- *   node videos/render.mjs two-arrows --stills 2,9,21  a few seconds as pictures, to check first
+ *   node videos/render.mjs what-a-matrix-does                  every shape the scene has
+ *   node videos/render.mjs what-a-matrix-does --only flat,ml   redraw those chapters, keep the rest
+ *   node videos/render.mjs what-a-matrix-does --sound          new sound on the pictures from last time
+ *   node videos/render.mjs what-a-matrix-does --stills 2,9,21  a few seconds as pictures, to check first
+ *   node videos/render.mjs two-arrows --tall                   one shape; --wide for the other
  *
- * Needs Node 22+, Chrome (set CHROME_PATH if it is somewhere unusual) and ffmpeg.
- * Nothing to install: a scene is a pure function of time, so several tabs can each
- * draw every n-th frame, and ffmpeg puts them in order.
+ * Everything lands in videos/out/. Needs Node 22+, Chrome (set CHROME_PATH if it is somewhere
+ * unusual) and ffmpeg, and nothing to install: a scene is a pure function of time, so several
+ * tabs can each draw every n-th frame, and ffmpeg puts them in order.
  *
- * The voice is one recording per line of the scene's script, in the scene's voice/
- * folder: 01.wav, 02.wav and so on. m4a and mp3 work too. A line with no recording is silent.
+ * The voice is one recording per line, in the scene's voice/ folder, made by voice.py.
  */
 
 import { spawn } from "node:child_process";
@@ -19,32 +19,41 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { soundBed, subtitles } from "./sound.mjs";
+import { RATE, soundBed, subtitles, wav } from "./sound.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [name, ...flags] = process.argv.slice(2);
 const folder = join(HERE, name || "");
-if (!name || !existsSync(join(folder, "scene.js"))) throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--sound | --stills 1,2,3]");
-const scene = new Function(`${readFileSync(join(folder, "scene.js"), "utf8")}; return SCENE;`)();
+if (!name || !existsSync(join(folder, "scene.js"))) {
+  throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--only key,key | --sound | --stills 1,2,3]");
+}
+const value = (flag) => (flags.includes(flag) ? flags[flags.indexOf(flag) + 1].split(",") : null);
+
+/* The page loads its scripts in this order, and so does this. */
+const page = readFileSync(join(folder, "index.html"), "utf8");
+const sources = [...page.matchAll(/<script src="([^"]+)"/g)].map((m) => join(folder, m[1])).filter(existsSync);
+const scene = new Function(`${sources.map((f) => readFileSync(f, "utf8")).join("\n;\n")}\n; return SCENE;`)();
+const BREATH = 0.25;                 // in a film with fixed times, a line is spoken this long after its caption
+const lines = scene.lines ??
+  scene.script.map(([from, to, , say], i) => ({ id: String(i + 1).padStart(2, "0"), say, at: from + BREATH, limit: to }));
+
 const asked = Object.keys(scene.shapes).filter((s) => flags.includes(`--${s}`));
 const shapes = asked.length ? asked : Object.keys(scene.shapes);
 const TABS = 4;
-const BREATH = 0.25;                 // a line is spoken this long after its caption appears
-
-const out = join(HERE, "out");
-const temp = mkdtempSync(join(tmpdir(), "short-"));
-const picture = (shape) => join(out, `${name}-${shape}.picture.mp4`);
+const out = join(HERE, "out"), parts = join(out, "parts");
+const temp = mkdtempSync(join(tmpdir(), "film-"));
 const final = (shape) => join(out, `${name}-${shape}.mp4`);
-mkdirSync(out, { recursive: true });
+mkdirSync(parts, { recursive: true });
 
-function run(command, args) {
+function run(command, args, input) {
   return new Promise((ok, no) => {
-    const child = spawn(command, args);
-    let text = "", errors = "";
-    child.stdout.on("data", (d) => { text += d; });
+    const child = spawn(command, args), chunks = [];
+    let errors = "";
+    child.stdout.on("data", (d) => chunks.push(d));
     child.stderr.on("data", (d) => { errors += d; });
     child.on("error", no);
-    child.on("exit", (code) => (code ? no(new Error(`${command} exited with ${code}\n${errors}`)) : ok(text)));
+    child.on("close", (code) => (code ? no(new Error(`${command} exited with ${code}\n${errors}`)) : ok({ out: Buffer.concat(chunks), log: errors })));
+    if (input) child.stdin.end(input);
   });
 }
 const ffmpeg = (...args) => run("ffmpeg", ["-v", "error", "-y", ...args]);
@@ -122,77 +131,124 @@ async function renderStills(times) {
   });
 }
 
-async function renderPicture(shape) {
-  const total = Math.round(scene.duration * scene.fps);
-  await withChrome(async (open) => {
-    const tabs = await Promise.all(Array.from({ length: TABS }, () => open(shape)));
-    await Promise.all(tabs.map(async (frame, k) => {
-      for (let n = k; n < total; n += TABS) {
-        writeFileSync(join(temp, `${shape}-${String(n).padStart(5, "0")}.jpg`), await frame(n / scene.fps));
-      }
-    }));
+/* A film is drawn a chapter at a time, and each finished chapter is kept. */
+function pieces(shape) {
+  const at = (t) => Math.round(t * scene.fps);
+  return (scene.chapters ?? [{ key: "all", from: 0, to: scene.duration }]).map((c) => {
+    const first = at(c.from), count = at(c.to) - first;
+    return { key: c.key, first, count, file: join(parts, `${name}-${shape}-${c.key}-${count}.mp4`) };
   });
-  await ffmpeg("-framerate", String(scene.fps), "-i", join(temp, `${shape}-%05d.jpg`),
-    "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", picture(shape));
+}
+async function renderPictures() {
+  const only = value("--only");
+  const jobs = shapes.flatMap((shape) => pieces(shape)
+    .filter((p) => !existsSync(p.file) || (!flags.includes("--sound") && (!only || only.includes(p.key))))
+    .map((p) => ({ ...p, shape })));
+  if (!jobs.length) return;
+  await withChrome(async (open) => {
+    let tabs = [], shown = null, encoding = Promise.resolve();
+    for (const job of jobs) {
+      if (job.shape !== shown) { tabs = await Promise.all(Array.from({ length: TABS }, () => open(job.shape))); shown = job.shape; }
+      const frames = mkdtempSync(join(temp, "frames-"));
+      await Promise.all(tabs.map(async (frame, k) => {
+        for (let n = k; n < job.count; n += TABS) {
+          writeFileSync(join(frames, `${String(n).padStart(5, "0")}.jpg`), await frame((job.first + n) / scene.fps));
+        }
+      }));
+      /* Encode this chapter while the next one is being drawn, and never two at once. */
+      await encoding;
+      encoding = ffmpeg("-framerate", String(scene.fps), "-i", join(frames, "%05d.jpg"),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", job.file)
+        .then(() => { rmSync(frames, { recursive: true, force: true }); console.log(`${job.shape} ${job.key}: ${(job.count / scene.fps).toFixed(1)} s`); });
+      encoding.catch(() => {});
+    }
+    await encoding;
+  });
 }
 
 /* ---------- sound ---------- */
-async function spokenLines() {
-  const dir = join(folder, "voice");
-  const files = existsSync(dir) ? readdirSync(dir) : [];
+async function voiceTrack() {
+  const dir = join(folder, "voice"), files = existsSync(dir) ? readdirSync(dir) : [];
+  const track = new Float32Array(Math.ceil(scene.duration * RATE)), queue = [...lines];
   const quiet = "silenceremove=start_periods=1:start_threshold=-45dB";
-  const lines = await Promise.all(scene.script.map(async ([from, to, , say], i) => {
-    const number = String(i + 1).padStart(2, "0");
-    const file = files.find((f) => new RegExp(`^${number}\\.(wav|m4a|mp3)$`, "i").test(f));
-    if (!file) return null;
-    /* Cut the silence at both ends, so a line starts on time however it was recorded. */
-    const clean = join(temp, `voice-${number}.wav`);
-    await ffmpeg("-i", join(dir, file), "-af", `highpass=f=70,${quiet},areverse,${quiet},areverse,aresample=48000`, "-ac", "1", clean);
-    const seconds = Number(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clean]));
-    return { number, say, clean, at: from + BREATH, over: from + BREATH + seconds - to, seconds };
+  let spoken = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let l; (l = queue.shift());) {
+      const file = files.find((f) => new RegExp(`^${l.id}\\.(wav|m4a|mp3)$`, "i").test(f));
+      if (!file) continue;
+      const { out: raw } = await ffmpeg("-i", join(dir, file), "-af", `highpass=f=70,${quiet},areverse,${quiet},areverse`,
+        "-ac", "1", "-ar", String(RATE), "-f", "f32le", "-");
+      const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+      const start = Math.round(l.at * RATE);
+      for (let i = 0; i < samples.length && start + i < track.length; i++) track[start + i] += samples[i];
+      const over = l.at + samples.length / RATE - (l.limit ?? Infinity);
+      if (over > 0) console.warn(`line ${l.id} runs ${over.toFixed(1)} s past its caption: "${l.say}"`);
+      spoken++;
+    }
   }));
-  const found = lines.filter(Boolean);
-  for (const l of found) {
-    if (l.over > 0) console.warn(`line ${l.number} runs ${l.over.toFixed(1)} s past its caption: "${l.say}"`);
-  }
-  if (found.length < lines.length) console.warn(`voice: ${found.length} of ${lines.length} lines recorded`);
-  return found;
+  if (spoken < lines.length) console.warn(`voice: ${spoken} of ${lines.length} lines recorded`);
+  return track;
 }
 
 async function addSound() {
-  const bed = join(temp, "bed.wav");
+  const bed = join(temp, "bed.wav"), voice = join(temp, "voice.wav"), mixed = join(temp, "mixed.wav"), track = join(temp, "track.m4a");
   writeFileSync(bed, soundBed(scene));
-  const voice = await spokenLines();
-  const inputs = [bed, ...voice.map((l) => l.clean)].flatMap((f) => ["-i", f]);
-  const level = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]";     // the level YouTube plays at
-  const graph = voice.length
-    ? voice.map((l, i) => `[${i + 1}]adelay=${Math.round(l.at * 1000)}[v${i}];`).join("") +
-      voice.map((_, i) => `[v${i}]`).join("") + `amix=inputs=${voice.length}:normalize=0,apad,pan=stereo|c0=c0|c1=c0,asplit[say][key];` +
-      /* The bed steps back while someone is speaking. */
-      `[0][key]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[under];[under][say]amix=inputs=2:duration=first:normalize=0,${level}`
-    : `[0]${level}`;
-  const track = join(temp, "track.m4a");
-  await ffmpeg(...inputs, "-filter_complex", graph, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-t", String(scene.duration), track);
+  const said = await voiceTrack();
+  writeFileSync(voice, wav(said, said));
+  /* The bed steps back while someone is speaking. */
+  await ffmpeg("-i", bed, "-i", voice, "-filter_complex",
+    "[1]asplit[say][key];[0][key]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[under];[under][say]amix=inputs=2:duration=first:normalize=0[a]",
+    "-map", "[a]", "-c:a", "pcm_f32le", mixed);
+  /* One gain for the whole film, to the level YouTube plays at. Anything that adapts as it
+     goes would turn the music up in the pauses, which are there for thinking. */
+  const { log } = await run("ffmpeg", ["-hide_banner", "-i", mixed, "-af", "ebur128", "-f", "null", "-"]);
+  const loudness = Number([...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop()[1]);
+  await ffmpeg("-i", mixed, "-af", `volume=${(-14 - loudness).toFixed(2)}dB,alimiter=limit=0.84:level=false`, "-c:a", "aac", "-b:a", "192k",
+    "-t", String(scene.duration), track);
   for (const shape of shapes) {
-    await ffmpeg("-i", picture(shape), "-i", track, "-c", "copy", "-movflags", "+faststart", final(shape));
-    console.log(`${final(shape)}  ${scene.duration} s, ${voice.length} spoken lines`);
-  }
-  writeFileSync(join(out, `${name}.srt`), subtitles(scene));
-  const about = join(folder, "video.json");
-  if (existsSync(about)) {
-    const video = JSON.parse(readFileSync(about, "utf8"));
-    if (video.seconds !== scene.duration) writeFileSync(about, `${JSON.stringify({ ...video, seconds: scene.duration }, null, 2)}\n`);
+    const list = join(temp, `${shape}.txt`);
+    writeFileSync(list, pieces(shape).map((p) => `file '${p.file.replaceAll("\\", "/")}'`).join("\n"));
+    await ffmpeg("-f", "concat", "-safe", "0", "-i", list, "-i", track, "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", final(shape));
+    console.log(`${final(shape)}  ${stamp(scene.duration)}`);
   }
 }
 
+/* ---------- words to upload ---------- */
+function stamp(s) { return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`; }
+function filmOf(folderName) {
+  const file = join(HERE, folderName, "video.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+function link(video) {
+  if (video?.youtube.wide) return `https://youtu.be/${video.youtube.wide}`;
+  return video?.youtube.tall ? `https://youtube.com/shorts/${video.youtube.tall}` : null;
+}
+/* The description names the films this one leans on or leads to, once they are published. */
+function describe() {
+  writeFileSync(join(out, `${name}.srt`), subtitles(lines, scene.script));
+  const about = join(folder, "video.json");
+  if (!existsSync(about)) return;
+  const video = JSON.parse(readFileSync(about, "utf8"));
+  if (video.seconds !== scene.duration) {
+    video.seconds = scene.duration;
+    writeFileSync(about, `${JSON.stringify(video, null, 2)}\n`);
+  }
+  const related = [["Watch first", video.needs], ["Watch next", video.next]].map(([title, films]) => {
+    const rows = (films ?? []).map((f) => ({ why: f.why, film: filmOf(f.film) })).filter((f) => link(f.film));
+    return rows.length ? `${title}:\n${rows.map((r) => `- ${r.film.title}: ${link(r.film)}\n  ${r.why}`).join("\n")}` : null;
+  });
+  const chapters = scene.chapters ? `Chapters:\n${scene.chapters.map((c) => `${stamp(c.from)} ${c.title}`).join("\n")}` : null;
+  const text = [video.upload.description, chapters, ...related, video.upload.footer].filter(Boolean).join("\n\n");
+  writeFileSync(join(out, `${name}.description.txt`), `${text}\n`);
+}
+
 try {
-  if (flags.includes("--stills")) await renderStills(flags[flags.indexOf("--stills") + 1].split(","));
+  if (flags.includes("--stills")) await renderStills(value("--stills"));
   else {
-    for (const shape of shapes) {
-      if (!flags.includes("--sound") || !existsSync(picture(shape))) await renderPicture(shape);
-    }
+    await renderPictures();
     await addSound();
+    describe();
   }
 } finally {
   for (let i = 0; i < 20 && existsSync(temp); i++) {

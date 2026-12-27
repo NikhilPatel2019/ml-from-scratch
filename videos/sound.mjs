@@ -4,10 +4,10 @@
  * A scene lists its cues: [seconds, kind, ...settings]. They come from the same numbers
  * that move the picture, so a sound cannot drift away from what it belongs to.
  *
- *   [t, "note", hz, pan]               something lands: a soft wooden note
- *   [from, "slide", to, hz, hz, pan]   something moves: a quiet tone that follows it
- *   [t, "thud"]                        something hits the floor
- *   [from, "pad", to, [hz, ...]]       the held chord underneath, fading in and out
+ *   [t, "note", hz, pan, gain]               something lands: a soft wooden note
+ *   [from, "slide", to, hz, hz, pan, gain]   something moves: a quiet tone that follows it
+ *   [t, "thud"]                              something hits the floor
+ *   [from, "pad", to, [hz, ...], gain]       the held chord underneath, fading in and out
  */
 
 export const RATE = 48000;
@@ -29,15 +29,15 @@ export function soundBed(scene) {
   }
 
   const make = {
-    note(t, hz, pan = 0) {
-      add(t, 1.6, pan, (s, u) => 0.2 * Math.min(1, s / 0.004) * (1 - u) *
+    note(t, hz, pan = 0, gain = 1) {
+      add(t, 1.6, pan, (s, u) => 0.2 * gain * Math.min(1, s / 0.004) * (1 - u) *
         (Math.sin(TAU * hz * s) * Math.exp(-s * 4.5) + 0.28 * Math.sin(TAU * hz * 3.95 * s) * Math.exp(-s * 16)));
     },
-    slide(t, to, a, b, pan = 0) {
+    slide(t, to, a, b, pan = 0, gain = 1) {
       let phase = 0;
       add(t, to - t, pan, (s, u) => {
         phase += TAU * (a + (b - a) * u * u * (3 - 2 * u)) / RATE;
-        return 0.045 * Math.sin(Math.PI * u) ** 2 * (Math.sin(phase) + 0.3 * Math.sin(2 * phase));
+        return 0.045 * gain * Math.sin(Math.PI * u) ** 2 * (Math.sin(phase) + 0.3 * Math.sin(2 * phase));
       });
     },
     thud(t) {
@@ -47,10 +47,10 @@ export function soundBed(scene) {
         return 0.42 * Math.min(1, s / 0.003) * (1 - u) * Math.exp(-s * 7) * Math.sin(phase);
       });
     },
-    pad(t, to, chord) {
+    pad(t, to, chord, gain = 1) {
       const fade = 1.1;
       chord.forEach((hz, k) => {
-        add(t, to - t, (k - (chord.length - 1) / 2) * 0.35, (s) => 0.03 *
+        add(t, to - t, (k - (chord.length - 1) / 2) * 0.35, (s) => 0.03 * gain *
           Math.min(1, s / fade, Math.max(0, (to - t - s) / fade)) * (0.8 + 0.2 * Math.sin(TAU * 0.13 * s + k)) *
           (Math.sin(TAU * hz * s) + 0.5 * Math.sin(TAU * hz * 1.003 * s) + 0.18 * Math.sin(TAU * hz * 2 * s)));
       });
@@ -63,7 +63,7 @@ export function soundBed(scene) {
   return wav(left, right);
 }
 
-function wav(left, right) {
+export function wav(left, right) {
   const n = left.length, out = Buffer.alloc(44 + n * 4);
   out.write("RIFF", 0); out.writeUInt32LE(36 + n * 4, 4); out.write("WAVEfmt ", 8);
   out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(2, 22);
@@ -77,8 +77,24 @@ function wav(left, right) {
   return out;
 }
 
-/* What is said, as a subtitle file to upload beside the video. */
-export function subtitles(scene) {
+/* What is said, as a subtitle file to upload beside the video. A long line becomes several
+ * subtitles, each on screen for its share of the time. */
+export function subtitles(lines, script) {
   const stamp = (s) => new Date(Math.round(s * 1000)).toISOString().slice(11, 23).replace(".", ",");
-  return scene.script.map(([from, to, , say], i) => `${i + 1}\n${stamp(from)} --> ${stamp(to)}\n${say}\n`).join("\n");
+  const cues = lines.flatMap((l, i) => {
+    if (script) return [[script[i][0], script[i][1], l.say]];
+    const parts = [];
+    for (const sentence of l.say.match(/[^.?:]+[.?:]?\s*/g)) {
+      const last = parts.at(-1);
+      if (last && (last + sentence).trim().length <= 84) parts[parts.length - 1] += sentence;
+      else parts.push(sentence);
+    }
+    let t = l.at;
+    return parts.map((p) => {
+      const from = t;
+      t += l.seconds * (p.length / l.say.length);
+      return [from, t, p.trim()];
+    });
+  });
+  return cues.map(([from, to, say], i) => `${i + 1}\n${stamp(from)} --> ${stamp(to)}\n${say}\n`).join("\n");
 }
