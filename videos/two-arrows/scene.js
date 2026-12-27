@@ -11,20 +11,36 @@ var SCENE = (function () {
 
   var W = 1080, H = 1920, FPS = 30;
   /* The app covers the bottom fifth and the right edge of a short with its own
-     buttons, so nothing that has to be read goes below y = 1500. */
+     buttons, so nothing that has to be read goes below y = 1500.
+     Each line: from, to, the caption, and what the voice says. Coordinates are shown and not
+     spoken: "one, three" is heard as thirteen. */
   var SCRIPT = [
-    [0.0, 3.4, ["A matrix is not", "a block of numbers."]],
-    [3.4, 7.0, ["Start with two arrows:", "one step right, one step up."]],
-    [7.0, 10.6, ["The first column says where", "the first arrow lands."]],
-    [10.6, 14.2, ["The second column,", "the second arrow."]],
-    [14.2, 18.0, ["And the whole grid", "goes with them."]],
-    [18.0, 23.4, ["Where does [1, 1] go?", "One of each arrow."]],
-    [23.4, 28.6, ["Three arrows work", "the same way."]],
-    [28.6, 33.4, ["Drop the third arrow", "onto the floor…"]],
-    [33.4, 38.0, ["…and all the height is gone.", "No matrix can bring it back."]],
-    [38.0, 42.5, ["The columns are", "where the arrows land."]]
+    [0.0, 3.4, ["A matrix is not", "a block of numbers."],
+     "A matrix is not a block of numbers."],
+    [3.4, 7.0, ["Start with two arrows:", "one step right, one step up."],
+     "Start with two arrows. One step right, one step up."],
+    [7.0, 10.6, ["The first column says where", "the first arrow lands."],
+     "The first column says where the first arrow lands."],
+    [10.6, 14.2, ["The second column,", "the second arrow."],
+     "The second column does the same for the second arrow."],
+    [14.2, 18.0, ["And the whole grid", "goes with them."],
+     "And the whole grid goes with them."],
+    [18.0, 23.4, ["Where does [1, 1] go?", "One of each arrow."],
+     "So where does this corner go? One of the first arrow, plus one of the second."],
+    [23.4, 28.6, ["Three arrows work", "the same way."],
+     "Three arrows work the same way, with a third column."],
+    [28.6, 33.4, ["Drop the third arrow", "onto the floor…"],
+     "Drop the third arrow onto the floor, and the cube goes with it."],
+    [33.4, 38.0, ["…and all the height is gone.", "No matrix can bring it back."],
+     "All the height is gone, and no matrix can bring it back."],
+    [38.0, 42.5, ["The columns are", "where the arrows land."],
+     "The columns are where the arrows land."]
   ];
   var DURATION = SCRIPT[SCRIPT.length - 1][1];
+
+  /* When each thing moves. The drawing and the sound both read these. */
+  var BEAT = { first: [7.7, 9.2], second: [11.3, 12.8], grid: [14.7, 16.9], walk: [19.4, 20.8],
+               tall: [24.6, 26.4], drop: [29.6, 31.6], level: [33.9, 36.6], close: 38.4 };
 
   var C = { bg: "#10171E", ink: "#E4EAEE", ink2: "#A2B2BE", ink3: "#8598A2", rule: "#26333E",
             a: "#4FC3D4", b: "#D9A040", c: "#5CB884" };
@@ -38,6 +54,7 @@ var SCENE = (function () {
   /* ---------- time ---------- */
   function clamp(u) { return Math.max(0, Math.min(1, u)); }
   function ease(t, from, to) { var u = clamp((t - from) / (to - from)); return u * u * u * (u * (6 * u - 15) + 10); }
+  function over(t, beat) { return ease(t, beat[0], beat[1]); }
   function shown(t, from, to) { return Math.min(ease(t, from, from + 0.45), 1 - ease(t, to - 0.35, to)); }
   function mix(a, b, u) { return a + (b - a) * u; }
   function mixAll(a, b, u) { return a.map(function (col, k) { return col.map(function (n, r) { return mix(n, b[k][r], u); }); }); }
@@ -111,8 +128,8 @@ var SCENE = (function () {
       return [ox + (p[0] * cols[0][0] + p[1] * cols[1][0]) * U, oy - (p[0] * cols[0][1] + p[1] * cols[1][1]) * U];
     }
     var I = [[1, 0], [0, 1]];
-    var arms = [mixAll([I[0]], [M[0]], ease(t, 7.7, 9.2))[0], mixAll([I[1]], [M[1]], ease(t, 11.3, 12.8))[0]];
-    var grid = mixAll(I, M, ease(t, 14.7, 16.9));
+    var arms = [mixAll([I[0]], [M[0]], over(t, BEAT.first))[0], mixAll([I[1]], [M[1]], over(t, BEAT.second))[0]];
+    var grid = mixAll(I, M, over(t, BEAT.grid));
 
     g.save();
     g.beginPath(); g.rect(60, 560, W - 120, 720); g.clip();
@@ -127,7 +144,7 @@ var SCENE = (function () {
 
     var o = [ox, oy], tips = arms.map(function (c) { return [ox + c[0] * U, oy - c[1] * U]; });
     /* One of each arrow, laid end to end, lands on [1, 3]. */
-    var walk = ease(t, 19.4, 20.8), land = ease(t, 20.8, 21.3);
+    var walk = over(t, BEAT.walk), land = ease(t, BEAT.walk[1], BEAT.walk[1] + 0.5);
     if (walk > 0) {
       var end = [tips[0][0] + (tips[1][0] - ox) * walk, tips[0][1] + (tips[1][1] - oy) * walk];
       g.setLineDash([2, 18]);
@@ -147,10 +164,10 @@ var SCENE = (function () {
 
   /* ---------- the 3-D half: 23.4 s to 38 s ---------- */
   function solid(g, t, alpha) {
-    var cols = mixAll(mixAll(I3, TALL, ease(t, 24.6, 26.4)), FLAT, ease(t, 29.6, 31.6));
+    var cols = mixAll(mixAll(I3, TALL, over(t, BEAT.tall)), FLAT, over(t, BEAT.drop));
     /* The camera ends at floor level. From above, a flattened cube can pass for a low box;
        from the side it is one line, and nobody has to take the caption's word for it. */
-    var yaw = -0.95 + (t - 23.4) * 0.07, tilt = mix(0.44, 0, ease(t, 33.9, 36.6)), U = 225, cx = 385, cy = 1100;
+    var yaw = -0.95 + (t - 23.4) * 0.07, tilt = mix(0.44, 0, over(t, BEAT.level)), U = 225, cx = 385, cy = 1100;
     var cyaw = Math.cos(yaw), syaw = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
     /* z up and right-handed, matching the site's space lab. Third number: larger is nearer. */
     function eye(p) {
@@ -195,7 +212,7 @@ var SCENE = (function () {
     if (three > 0) solid(g, t, three);
 
     /* The matrix opens large, then steps down to sit under the picture. */
-    var down = ease(t, 3.1, 4.3), gone = 1 - ease(t, 18.0, 18.5), back = ease(t, 38.4, 39.2);
+    var down = ease(t, 3.1, 4.3), gone = 1 - ease(t, 18.0, 18.5), back = ease(t, BEAT.close, BEAT.close + 0.8);
     if (t < 18.6) {
       matrix(g, M, mix(W / 2, W / 2 - 40, down), mix(1000, 1430, down), mix(150, 62, down),
         [shown(t, 7, 10.8), shown(t, 10.6, 14.4)], Math.min(ease(t, 0.15, 0.8), gone));
@@ -215,6 +232,25 @@ var SCENE = (function () {
     });
   }
 
-  return { width: W, height: H, fps: FPS, duration: DURATION, draw: draw,
+  /* Each arrow has a note, a G major chord between them. The chord underneath turns minor
+     while the cube is flat, and comes home at the end. */
+  var G4 = 392, B4 = 493.9, D5 = 587.3;
+  var CUES = [
+    [0, "pad", 29.2, [98, 146.8, 246.9]],
+    [3.7, "note", G4, 0.25], [4.1, "note", B4, -0.25],
+    [BEAT.first[0], "slide", BEAT.first[1], G4 / 2, G4, 0.3], [BEAT.first[1], "note", G4, 0.3],
+    [BEAT.second[0], "slide", BEAT.second[1], B4 / 2, B4, -0.3], [BEAT.second[1], "note", B4, -0.3],
+    [BEAT.grid[0], "slide", BEAT.grid[1], 98, 196, 0], [BEAT.grid[1], "note", G4 / 2, 0],
+    [BEAT.walk[0], "note", G4, 0.3], [BEAT.walk[1], "note", B4, 0.1], [BEAT.walk[1] + 0.16, "note", D5, 0.1],
+    [23.8, "note", G4, 0.3], [24.0, "note", B4, 0], [24.2, "note", D5, -0.3],
+    [BEAT.tall[0], "slide", BEAT.tall[1], D5 / 2, D5, 0],
+    [28.4, "pad", 38.6, [82.4, 123.5, 196]],
+    [BEAT.drop[0], "slide", BEAT.drop[1], D5, D5 / 4, 0], [BEAT.drop[1] - 0.25, "thud"],
+    [BEAT.level[0], "slide", BEAT.level[1], 164.8, 82.4, 0],
+    [37.8, "pad", DURATION, [98, 146.8, 246.9]],
+    [BEAT.close, "note", G4, 0.3], [BEAT.close + 0.18, "note", B4, -0.3], [BEAT.close + 0.36, "note", D5, 0]
+  ];
+
+  return { script: SCRIPT, cues: CUES, width: W, height: H, fps: FPS, duration: DURATION, draw: draw,
            fonts: ["500 74px Newsreader", "600 58px Newsreader", '400 33px "IBM Plex Mono"', '500 42px "IBM Plex Mono"', '600 62px "IBM Plex Mono"'] };
 })();

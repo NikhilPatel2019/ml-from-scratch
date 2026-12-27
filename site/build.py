@@ -248,6 +248,26 @@ def code_spans(text: str) -> list:
     return out
 
 
+def published_shorts() -> dict[str, dict]:
+    """Lesson id -> its short video, for every short that is on YouTube.
+
+    Each folder in videos/ says which lesson it belongs to. Its "youtube" id is
+    null until the video is published, and a lesson shows nothing until then:
+    the page never offers a video that is not there.
+    """
+    out: dict[str, dict] = {}
+    for path in sorted((ROOT / "videos").glob("*/video.json")):
+        video = json.loads(path.read_text(encoding="utf-8"))
+        if not video.get("youtube"):
+            continue
+        if not re.fullmatch(r"[\w-]{11}", video["youtube"]):
+            sys.exit(f"{path}: {video['youtube']!r} is not a YouTube video id (11 characters)")
+        if video["lesson"] in out:
+            sys.exit(f"{path}: lesson {video['lesson']} already has a short")
+        out[video["lesson"]] = {k: video[k] for k in ("title", "why", "seconds", "youtube")}
+    return out
+
+
 def main() -> int:
     curriculum = json.loads(
         (ROOT / "lessons" / "curriculum.json").read_text(encoding="utf-8")
@@ -276,6 +296,8 @@ def main() -> int:
         ]
     }
 
+    shorts = published_shorts()
+
     # Practice lists exercises from every written lesson, so they travel with the
     # curriculum data rather than being restated in the page.
     for phase, raw_phase in zip(trimmed["phases"], curriculum["phases"], strict=True):
@@ -293,6 +315,8 @@ def main() -> int:
                     if side.exists():
                         loaded = json.loads(side.read_text(encoding="utf-8"))
                         les[key] = loaded.get(key, loaded)
+                if les["id"] in shorts:
+                    les["short"] = shorts[les["id"]]
                 # The Compare step closes by pointing at the lesson's own
                 # stretch file. No stretch.py, no card.
                 if les["dir"]:

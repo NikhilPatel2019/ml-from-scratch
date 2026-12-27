@@ -887,9 +887,46 @@
   }
 
   /* ---------- step 1 ---------- */
+  /* This site's own short for the lesson. Nothing is asked of YouTube until play
+     is pressed, and then it plays here, away from the feed that comes after it. */
+  function shortRow(v) {
+    var url = "https://www.youtube.com/shorts/" + v.youtube;
+    var row = el("div", "watch-row short-row");
+    var play = el("button", "short-play", "▶");
+    play.type = "button";
+    play.setAttribute("aria-label", "Play: " + v.title);
+    row.appendChild(play);
+    var body = el("div", "watch-body");
+    var top = el("span", "watch-top");
+    top.appendChild(el("span", "watch-title", v.title));
+    top.appendChild(el("span", "watch-len", Math.round(v.seconds) + " s · made for this lesson"));
+    body.appendChild(top);
+    body.appendChild(el("span", "watch-why", v.why));
+    row.appendChild(body);
+    var out = el("a", "watch-out", "↗");
+    out.href = url;
+    out.target = "_blank";
+    out.rel = "noopener";
+    out.setAttribute("aria-label", "Open on YouTube: " + v.title);
+    row.appendChild(out);
+    play.addEventListener("click", function () {
+      /* YouTube refuses to play inside a page opened straight from disk. */
+      if (!/^https?:$/.test(location.protocol)) { window.open(url, "_blank", "noopener"); return; }
+      var f = el("iframe", "short-frame");
+      f.src = "https://www.youtube-nocookie.com/embed/" + v.youtube + "?autoplay=1&playsinline=1&rel=0";
+      f.title = v.title;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      row.classList.add("is-playing");
+      row.replaceChild(f, play);
+      f.focus();
+    });
+    return row;
+  }
+
   function watchBlock(l) {
-    var w = l.watch;
-    if (!w || !(w.before || []).length) return null;
+    var w = l.watch || {};
+    if (!l.short && !(w.before || []).length) return null;
 
     var box = el("div", "watch");
     var head = el("div", "watch-head");
@@ -899,7 +936,8 @@
     box.appendChild(head);
 
     var list = el("div", "watch-list");
-    w.before.forEach(function (v, i) {
+    if (l.short) list.appendChild(shortRow(l.short));
+    (w.before || []).forEach(function (v, i) {
       var a = el("a", "watch-row");
       a.href = v.url;
       a.target = "_blank";

@@ -1082,6 +1082,15 @@ figcaption {
 .watch-len { font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-3); }
 .watch-why { display: block; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); margin-top: 4px; max-width: 64ch; }
 .watch-out { font-family: var(--f-mono); font-size: 13px; color: var(--accent); flex: none; padding-top: 3px; }
+.short-play {
+  appearance: none; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); font-size: 12px; line-height: 1; padding: 0 0 0 2px;
+  margin-right: 12px;                /* so its title lines up with the numbered rows */
+}
+.short-play:hover { filter: brightness(1.1); }
+a.watch-out { text-decoration: none; }
+.short-row.is-playing { flex-wrap: wrap; }
+.short-frame { flex: none; width: min(270px, 100%); aspect-ratio: 9 / 16; border: 0; border-radius: 10px; background: #10171E; }
 .watch-careful { padding: 13px 20px; display: flex; gap: 11px; align-items: flex-start; }
 .watch-careful-k {
   font-family: var(--f-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .07em;
@@ -6206,9 +6215,46 @@ var Widgets = (function () {
   }
 
   /* ---------- step 1 ---------- */
+  /* This site's own short for the lesson. Nothing is asked of YouTube until play
+     is pressed, and then it plays here, away from the feed that comes after it. */
+  function shortRow(v) {
+    var url = "https://www.youtube.com/shorts/" + v.youtube;
+    var row = el("div", "watch-row short-row");
+    var play = el("button", "short-play", "▶");
+    play.type = "button";
+    play.setAttribute("aria-label", "Play: " + v.title);
+    row.appendChild(play);
+    var body = el("div", "watch-body");
+    var top = el("span", "watch-top");
+    top.appendChild(el("span", "watch-title", v.title));
+    top.appendChild(el("span", "watch-len", Math.round(v.seconds) + " s · made for this lesson"));
+    body.appendChild(top);
+    body.appendChild(el("span", "watch-why", v.why));
+    row.appendChild(body);
+    var out = el("a", "watch-out", "↗");
+    out.href = url;
+    out.target = "_blank";
+    out.rel = "noopener";
+    out.setAttribute("aria-label", "Open on YouTube: " + v.title);
+    row.appendChild(out);
+    play.addEventListener("click", function () {
+      /* YouTube refuses to play inside a page opened straight from disk. */
+      if (!/^https?:$/.test(location.protocol)) { window.open(url, "_blank", "noopener"); return; }
+      var f = el("iframe", "short-frame");
+      f.src = "https://www.youtube-nocookie.com/embed/" + v.youtube + "?autoplay=1&playsinline=1&rel=0";
+      f.title = v.title;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      row.classList.add("is-playing");
+      row.replaceChild(f, play);
+      f.focus();
+    });
+    return row;
+  }
+
   function watchBlock(l) {
-    var w = l.watch;
-    if (!w || !(w.before || []).length) return null;
+    var w = l.watch || {};
+    if (!l.short && !(w.before || []).length) return null;
 
     var box = el("div", "watch");
     var head = el("div", "watch-head");
@@ -6218,7 +6264,8 @@ var Widgets = (function () {
     box.appendChild(head);
 
     var list = el("div", "watch-list");
-    w.before.forEach(function (v, i) {
+    if (l.short) list.appendChild(shortRow(l.short));
+    (w.before || []).forEach(function (v, i) {
       var a = el("a", "watch-row");
       a.href = v.url;
       a.target = "_blank";

@@ -1,0 +1,84 @@
+/* The sound under a short, made from arithmetic. No samples and no music, so there is
+ * nothing to license.
+ *
+ * A scene lists its cues: [seconds, kind, ...settings]. They come from the same numbers
+ * that move the picture, so a sound cannot drift away from what it belongs to.
+ *
+ *   [t, "note", hz, pan]               something lands: a soft wooden note
+ *   [from, "slide", to, hz, hz, pan]   something moves: a quiet tone that follows it
+ *   [t, "thud"]                        something hits the floor
+ *   [from, "pad", to, [hz, ...]]       the held chord underneath, fading in and out
+ */
+
+export const RATE = 48000;
+const TAU = Math.PI * 2;
+
+export function soundBed(scene) {
+  const n = Math.ceil(scene.duration * RATE);
+  const left = new Float32Array(n), right = new Float32Array(n);
+
+  /* wave(t, u): the sample t seconds in, with u running 0..1 over the whole sound. */
+  function add(from, seconds, pan, wave) {
+    const start = Math.round(from * RATE), count = Math.round(seconds * RATE);
+    const l = Math.cos((pan + 1) * Math.PI / 4), r = Math.sin((pan + 1) * Math.PI / 4);
+    for (let i = Math.max(0, -start); i < count && start + i < n; i++) {
+      const s = wave(i / RATE, i / count);
+      left[start + i] += s * l;
+      right[start + i] += s * r;
+    }
+  }
+
+  const make = {
+    note(t, hz, pan = 0) {
+      add(t, 1.6, pan, (s, u) => 0.2 * Math.min(1, s / 0.004) * (1 - u) *
+        (Math.sin(TAU * hz * s) * Math.exp(-s * 4.5) + 0.28 * Math.sin(TAU * hz * 3.95 * s) * Math.exp(-s * 16)));
+    },
+    slide(t, to, a, b, pan = 0) {
+      let phase = 0;
+      add(t, to - t, pan, (s, u) => {
+        phase += TAU * (a + (b - a) * u * u * (3 - 2 * u)) / RATE;
+        return 0.045 * Math.sin(Math.PI * u) ** 2 * (Math.sin(phase) + 0.3 * Math.sin(2 * phase));
+      });
+    },
+    thud(t) {
+      let phase = 0;
+      add(t, 0.7, 0, (s, u) => {
+        phase += TAU * (48 + 70 * Math.exp(-s * 22)) / RATE;
+        return 0.42 * Math.min(1, s / 0.003) * (1 - u) * Math.exp(-s * 7) * Math.sin(phase);
+      });
+    },
+    pad(t, to, chord) {
+      const fade = 1.1;
+      chord.forEach((hz, k) => {
+        add(t, to - t, (k - (chord.length - 1) / 2) * 0.35, (s) => 0.03 *
+          Math.min(1, s / fade, Math.max(0, (to - t - s) / fade)) * (0.8 + 0.2 * Math.sin(TAU * 0.13 * s + k)) *
+          (Math.sin(TAU * hz * s) + 0.5 * Math.sin(TAU * hz * 1.003 * s) + 0.18 * Math.sin(TAU * hz * 2 * s)));
+      });
+    },
+  };
+  for (const [t, kind, ...rest] of scene.cues) {
+    if (!make[kind]) throw new Error(`unknown cue: ${kind}`);
+    make[kind](t, ...rest);
+  }
+  return wav(left, right);
+}
+
+function wav(left, right) {
+  const n = left.length, out = Buffer.alloc(44 + n * 4);
+  out.write("RIFF", 0); out.writeUInt32LE(36 + n * 4, 4); out.write("WAVEfmt ", 8);
+  out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(2, 22);
+  out.writeUInt32LE(RATE, 24); out.writeUInt32LE(RATE * 4, 28); out.writeUInt16LE(4, 32); out.writeUInt16LE(16, 34);
+  out.write("data", 36); out.writeUInt32LE(n * 4, 40);
+  const clip = (s) => Math.round(Math.max(-1, Math.min(1, s)) * 32767);
+  for (let i = 0; i < n; i++) {
+    out.writeInt16LE(clip(left[i]), 44 + i * 4);
+    out.writeInt16LE(clip(right[i]), 46 + i * 4);
+  }
+  return out;
+}
+
+/* What is said, as a subtitle file to upload beside the video. */
+export function subtitles(scene) {
+  const stamp = (s) => new Date(Math.round(s * 1000)).toISOString().slice(11, 23).replace(".", ",");
+  return scene.script.map(([from, to, , say], i) => `${i + 1}\n${stamp(from)} --> ${stamp(to)}\n${say}\n`).join("\n");
+}

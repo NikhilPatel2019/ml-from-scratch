@@ -1,57 +1,97 @@
-/* Turn a scene into an MP4, or into a few stills to check first.
+/* Turn a scene into an MP4.
  *
- *   node videos/render.mjs two-arrows                  -> videos/out/two-arrows.mp4
- *   node videos/render.mjs two-arrows --stills 2,9,21  -> videos/out/two-arrows-2.jpg ...
+ *   node videos/render.mjs two-arrows                  picture and sound -> videos/out/two-arrows.mp4
+ *   node videos/render.mjs two-arrows --sound          new sound on the picture from last time
+ *   node videos/render.mjs two-arrows --stills 2,9,21  a few seconds as pictures, to check first
  *
  * Needs Node 22+, Chrome (set CHROME_PATH if it is somewhere unusual) and ffmpeg.
  * Nothing to install: a scene is a pure function of time, so several tabs can each
  * draw every n-th frame, and ffmpeg puts them in order.
+ *
+ * The voice is one recording per line of the scene's script, in the scene's voice/
+ * folder: 01.wav, 02.wav and so on. m4a and mp3 work too. A line with no recording is silent.
  */
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { soundBed, subtitles } from "./sound.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [name, flag, list] = process.argv.slice(2);
-const page = join(HERE, name || "", "index.html");
-if (!name || !existsSync(page)) throw new Error("usage: node videos/render.mjs <folder in videos/> [--stills 1,2,3]");
+const folder = join(HERE, name || "");
+if (!name || !existsSync(join(folder, "scene.js"))) throw new Error("usage: node videos/render.mjs <folder in videos/> [--sound | --stills 1,2,3]");
+const scene = new Function(`${readFileSync(join(folder, "scene.js"), "utf8")}; return SCENE;`)();
 const TABS = 4;
+const BREATH = 0.25;                 // a line is spoken this long after its caption appears
 
-const chromePath = [process.env.CHROME_PATH,
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
-if (!chromePath) throw new Error("Chrome not found: set CHROME_PATH");
-
+const out = join(HERE, "out");
 const temp = mkdtempSync(join(tmpdir(), "short-"));
-const chrome = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(temp, "profile")}`,
-  "--no-first-run", "--disable-background-timer-throttling", "about:blank"], { stdio: "ignore" });
+const picture = join(out, `${name}.picture.mp4`);
+const final = join(out, `${name}.mp4`);
+mkdirSync(out, { recursive: true });
 
-async function portOf() {
-  const file = join(temp, "profile", "DevToolsActivePort");
-  for (let i = 0; i < 100; i++) {
-    if (existsSync(file)) {
-      const port = readFileSync(file, "utf8").split("\n")[0].trim();
-      if (port) return port;
+function run(command, args) {
+  return new Promise((ok, no) => {
+    const child = spawn(command, args);
+    let text = "", errors = "";
+    child.stdout.on("data", (d) => { text += d; });
+    child.stderr.on("data", (d) => { errors += d; });
+    child.on("error", no);
+    child.on("exit", (code) => (code ? no(new Error(`${command} exited with ${code}\n${errors}`)) : ok(text)));
+  });
+}
+const ffmpeg = (...args) => run("ffmpeg", ["-v", "error", "-y", ...args]);
+
+/* ---------- picture ---------- */
+async function withChrome(work) {
+  const path = [process.env.CHROME_PATH,
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
+  if (!path) throw new Error("Chrome not found: set CHROME_PATH");
+  const profile = join(temp, "profile");
+  const chrome = spawn(path, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
+    "--no-first-run", "--disable-background-timer-throttling", "about:blank"], { stdio: "ignore" });
+  const closed = new Promise((ok) => chrome.on("exit", ok));
+  let port;
+  try {
+    for (let i = 0; i < 100 && !port; i++) {
+      const file = join(profile, "DevToolsActivePort");
+      port = existsSync(file) && readFileSync(file, "utf8").split("\n")[0].trim();
+      if (!port) await sleep(100);
     }
-    await sleep(100);
+    if (!port) throw new Error("Chrome did not start");
+    return await work(() => openTab(port));
+  } finally {
+    /* Ask Chrome to quit. Killing it on Windows leaves its helpers holding the profile folder. */
+    try {
+      const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      const socket = await connect(webSocketDebuggerUrl);
+      socket.send(JSON.stringify({ id: 1, method: "Browser.close" }));
+    } catch {
+      chrome.kill();
+    }
+    await Promise.race([closed, sleep(5000)]);
   }
-  throw new Error("Chrome did not start");
+}
+
+function connect(url) {
+  const socket = new WebSocket(url);
+  return new Promise((ok, no) => { socket.onopen = () => ok(socket); socket.onerror = no; });
 }
 
 async function openTab(port) {
-  const url = pathToFileURL(page).href + "#still";
+  const url = `${pathToFileURL(join(folder, "index.html")).href}#still`;
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: "PUT" })).json();
-  const socket = new WebSocket(tab.webSocketDebuggerUrl);
-  await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; });
+  const socket = await connect(tab.webSocketDebuggerUrl);
   const waiting = new Map();
   let id = 0;
   socket.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m); waiting.delete(m.id); };
-  const run = async (expression) => {
+  const evaluate = async (expression) => {
     const reply = await new Promise((ok) => {
       waiting.set(++id, ok);
       socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
@@ -60,54 +100,93 @@ async function openTab(port) {
     if (!result || exceptionDetails) throw new Error(exceptionDetails?.exception?.description ?? JSON.stringify(reply));
     return result.value;
   };
-  for (let i = 0; i < 100 && !(await run("typeof frame === 'function'")); i++) await sleep(50);
-  if (!(await run("ready"))) console.warn("warning: a font did not load, so the fallback will show");
-  return run;
+  for (let i = 0; i < 100 && !(await evaluate("typeof frame === 'function'")); i++) await sleep(50);
+  if (!(await evaluate("ready"))) console.warn("warning: a font did not load, so the fallback will show");
+  return async (t) => Buffer.from(await evaluate(`frame(${t})`), "base64");
+}
+
+async function renderStills(times) {
+  await withChrome(async (open) => {
+    const frame = await open();
+    for (const t of times) {
+      const file = join(out, `${name}-${t}.jpg`);
+      writeFileSync(file, await frame(Number(t)));
+      console.log(file);
+    }
+  });
+}
+
+async function renderPicture() {
+  const total = Math.round(scene.duration * scene.fps);
+  await withChrome(async (open) => {
+    const tabs = await Promise.all(Array.from({ length: TABS }, open));
+    await Promise.all(tabs.map(async (frame, k) => {
+      for (let n = k; n < total; n += TABS) {
+        writeFileSync(join(temp, `${String(n).padStart(5, "0")}.jpg`), await frame(n / scene.fps));
+      }
+    }));
+  });
+  await ffmpeg("-framerate", String(scene.fps), "-i", join(temp, "%05d.jpg"),
+    "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", picture);
+}
+
+/* ---------- sound ---------- */
+async function spokenLines() {
+  const dir = join(folder, "voice");
+  const files = existsSync(dir) ? readdirSync(dir) : [];
+  const quiet = "silenceremove=start_periods=1:start_threshold=-45dB";
+  const lines = await Promise.all(scene.script.map(async ([from, to, , say], i) => {
+    const number = String(i + 1).padStart(2, "0");
+    const file = files.find((f) => new RegExp(`^${number}\\.(wav|m4a|mp3)$`, "i").test(f));
+    if (!file) return null;
+    /* Cut the silence at both ends, so a line starts on time however it was recorded. */
+    const clean = join(temp, `voice-${number}.wav`);
+    await ffmpeg("-i", join(dir, file), "-af", `highpass=f=70,${quiet},areverse,${quiet},areverse,aresample=48000`, "-ac", "1", clean);
+    const seconds = Number(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clean]));
+    return { number, say, clean, at: from + BREATH, over: from + BREATH + seconds - to, seconds };
+  }));
+  const found = lines.filter(Boolean);
+  for (const l of found) {
+    if (l.over > 0) console.warn(`line ${l.number} runs ${l.over.toFixed(1)} s past its caption: "${l.say}"`);
+  }
+  if (found.length < lines.length) console.warn(`voice: ${found.length} of ${lines.length} lines recorded`);
+  return found;
+}
+
+async function addSound() {
+  const bed = join(temp, "bed.wav");
+  writeFileSync(bed, soundBed(scene));
+  const voice = await spokenLines();
+  const inputs = [picture, bed, ...voice.map((l) => l.clean)].flatMap((f) => ["-i", f]);
+  const level = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]";     // the level YouTube plays at
+  const graph = voice.length
+    ? voice.map((l, i) => `[${i + 2}]adelay=${Math.round(l.at * 1000)}[v${i}];`).join("") +
+      voice.map((_, i) => `[v${i}]`).join("") + `amix=inputs=${voice.length}:normalize=0,apad,pan=stereo|c0=c0|c1=c0,asplit[say][key];` +
+      /* The bed steps back while someone is speaking. */
+      `[1][key]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[under];[under][say]amix=inputs=2:duration=first:normalize=0,${level}`
+    : `[1]${level}`;
+  await ffmpeg(...inputs, "-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+    "-t", String(scene.duration), "-movflags", "+faststart", final);
+  writeFileSync(join(out, `${name}.srt`), subtitles(scene));
+  const about = join(folder, "video.json");
+  if (existsSync(about)) {
+    const video = JSON.parse(readFileSync(about, "utf8"));
+    if (video.seconds !== scene.duration) writeFileSync(about, `${JSON.stringify({ ...video, seconds: scene.duration }, null, 2)}\n`);
+  }
+  console.log(`${final}  ${scene.duration} s, ${voice.length} spoken lines`);
 }
 
 try {
-  const port = await portOf();
-  const out = join(HERE, "out");
-  mkdirSync(out, { recursive: true });
-  const first = await openTab(port);
-
-  if (flag === "--stills") {
-    for (const t of list.split(",")) {
-      const file = join(out, `${name}-${t}.jpg`);
-      writeFileSync(file, Buffer.from(await first(`frame(${Number(t)})`), "base64"));
-      console.log(file);
-    }
-  } else {
-    const { fps, total } = await first("({ fps: SCENE.fps, total: Math.round(SCENE.duration * SCENE.fps) })");
-    const tabs = [first, ...(await Promise.all(Array.from({ length: TABS - 1 }, () => openTab(port))))];
-    await Promise.all(tabs.map(async (run, k) => {
-      for (let n = k; n < total; n += tabs.length) {
-        writeFileSync(join(temp, `${String(n).padStart(5, "0")}.jpg`), Buffer.from(await run(`frame(${n / fps})`), "base64"));
-      }
-    }));
-    const file = join(out, `${name}.mp4`);
-    const code = await new Promise((ok) => spawn("ffmpeg", ["-v", "error", "-y", "-framerate", String(fps), "-i", join(temp, "%05d.jpg"),
-      "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", file],
-      { stdio: "inherit" }).on("exit", ok));
-    if (code) throw new Error(`ffmpeg exited with ${code}`);
-    console.log(`${file}  ${total} frames, ${(total / fps).toFixed(1)} s`);
+  if (flag === "--stills") await renderStills(list.split(","));
+  else {
+    if (flag !== "--sound" || !existsSync(picture)) await renderPicture();
+    await addSound();
   }
 } finally {
-  /* Ask Chrome to quit. Killing it on Windows leaves its helpers holding the profile folder. */
-  const closed = new Promise((ok) => chrome.on("exit", ok));
-  try {
-    const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${await portOf()}/json/version`)).json();
-    const socket = new WebSocket(webSocketDebuggerUrl);
-    await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; });
-    socket.send(JSON.stringify({ id: 1, method: "Browser.close" }));
-  } catch {
-    chrome.kill();
-  }
-  await Promise.race([closed, sleep(5000)]);
   for (let i = 0; i < 20 && existsSync(temp); i++) {
     try { rmSync(temp, { recursive: true, force: true }); } catch { await sleep(250); }
   }
   if (existsSync(temp)) console.warn(`could not remove ${temp}`);
 }
-process.exit(process.exitCode ?? 0);
+process.exit(0);
