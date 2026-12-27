@@ -1,0 +1,220 @@
+/* "A matrix is two arrows" — a vertical short from lesson 1.4.
+ *
+ * Everything on screen is a function of t, in seconds. draw(ctx, t) paints one
+ * frame and remembers nothing, so the browser preview and the rendered file
+ * cannot differ. To change the wording or the timing, edit SCRIPT.
+ *
+ * The numbers are lesson 1.4's own: M = [[2, -1], [0, 3]], and M @ [1, 1] = [1, 3].
+ */
+var SCENE = (function () {
+  "use strict";
+
+  var W = 1080, H = 1920, FPS = 30;
+  /* The app covers the bottom fifth and the right edge of a short with its own
+     buttons, so nothing that has to be read goes below y = 1500. */
+  var SCRIPT = [
+    [0.0, 3.4, ["A matrix is not", "a block of numbers."]],
+    [3.4, 7.0, ["Start with two arrows:", "one step right, one step up."]],
+    [7.0, 10.6, ["The first column says where", "the first arrow lands."]],
+    [10.6, 14.2, ["The second column,", "the second arrow."]],
+    [14.2, 18.0, ["And the whole grid", "goes with them."]],
+    [18.0, 23.4, ["Where does [1, 1] go?", "One of each arrow."]],
+    [23.4, 28.6, ["Three arrows work", "the same way."]],
+    [28.6, 33.4, ["Drop the third arrow", "onto the floor…"]],
+    [33.4, 38.0, ["…and all the height is gone.", "No matrix can bring it back."]],
+    [38.0, 42.5, ["The columns are", "where the arrows land."]]
+  ];
+  var DURATION = SCRIPT[SCRIPT.length - 1][1];
+
+  var C = { bg: "#10171E", ink: "#E4EAEE", ink2: "#A2B2BE", ink3: "#8598A2", rule: "#26333E",
+            a: "#4FC3D4", b: "#D9A040", c: "#5CB884" };
+  var ARROW = [C.a, C.b, C.c];
+  var DISPLAY = '"Newsreader", Georgia, serif', MONO = '"IBM Plex Mono", Consolas, monospace';
+  var M = [[2, 0], [-1, 3]];                          // as columns
+  var I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  var TALL = [[1.4, 0, 0], [0, 1, 0], [0, 0, 1.7]];
+  var FLAT = [[1.4, 0, 0], [0, 1, 0], [0.6, 0.5, 0]];
+
+  /* ---------- time ---------- */
+  function clamp(u) { return Math.max(0, Math.min(1, u)); }
+  function ease(t, from, to) { var u = clamp((t - from) / (to - from)); return u * u * u * (u * (6 * u - 15) + 10); }
+  function shown(t, from, to) { return Math.min(ease(t, from, from + 0.45), 1 - ease(t, to - 0.35, to)); }
+  function mix(a, b, u) { return a + (b - a) * u; }
+  function mixAll(a, b, u) { return a.map(function (col, k) { return col.map(function (n, r) { return mix(n, b[k][r], u); }); }); }
+
+  /* ---------- drawing ---------- */
+  function segment(g, p, q, color, width, alpha) {
+    g.globalAlpha = alpha == null ? 1 : alpha;
+    g.strokeStyle = color; g.lineWidth = width; g.lineCap = "round";
+    g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+    g.globalAlpha = 1;
+  }
+  function arrow(g, p, q, color, width, alpha) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], m = Math.hypot(dx, dy);
+    if (m < 3) return;
+    var ux = dx / m, uy = dy / m, s = Math.min(width * 3.4, m), w = s * 0.46;
+    segment(g, p, [q[0] - ux * s * 0.8, q[1] - uy * s * 0.8], color, width, alpha);
+    g.globalAlpha = alpha == null ? 1 : alpha;
+    g.fillStyle = color;
+    g.beginPath(); g.moveTo(q[0], q[1]);
+    g.lineTo(q[0] - ux * s - uy * w, q[1] - uy * s + ux * w);
+    g.lineTo(q[0] - ux * s + uy * w, q[1] - uy * s - ux * w);
+    g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  }
+  function polygon(g, pts, color, fill, line) {
+    g.beginPath();
+    pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+    g.closePath();
+    g.globalAlpha = fill; g.fillStyle = color; g.fill();
+    g.globalAlpha = line; g.strokeStyle = color; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+    g.globalAlpha = 1;
+  }
+  function text(g, s, x, y, font, color, align, alpha) {
+    g.globalAlpha = alpha == null ? 1 : alpha;
+    g.font = font; g.fillStyle = color; g.textAlign = align || "center"; g.textBaseline = "alphabetic";
+    g.fillText(s, x, y);
+    g.globalAlpha = 1;
+  }
+  function tidy(n) {
+    var v = Math.round(n * 10) / 10;
+    return String(Object.is(v, -0) ? 0 : v).replace("-", "−");
+  }
+
+  /* The matrix, each column in its arrow's colour. lit[k] runs 0..1. */
+  function matrix(g, cols, x, y, size, lit, alpha) {
+    var rows = cols[0].length, cw = size * (cols.length > 2 ? 2.25 : 1.75), rh = size * 1.32;
+    var w = cw * cols.length, h = rh * rows, left = x - w / 2, top = y - h / 2;
+    g.globalAlpha = alpha; g.strokeStyle = C.ink3; g.lineWidth = 5; g.lineCap = "butt";
+    [[left - 8, 1], [left + w + 8, -1]].forEach(function (s) {
+      g.beginPath();
+      g.moveTo(s[0] + 20 * s[1], top); g.lineTo(s[0], top); g.lineTo(s[0], top + h); g.lineTo(s[0] + 20 * s[1], top + h);
+      g.stroke();
+    });
+    cols.forEach(function (col, k) {
+      var cx = left + cw * (k + 0.5);
+      if (lit[k] > 0) {
+        g.globalAlpha = alpha * lit[k] * 0.16; g.fillStyle = ARROW[k];
+        g.beginPath(); g.roundRect(cx - cw * 0.44, top + 6, cw * 0.88, h - 12, 16); g.fill();
+      }
+      col.forEach(function (n, r) {
+        text(g, tidy(n), cx, top + rh * (r + 0.5) + size * 0.34, "600 " + size + "px " + MONO, ARROW[k], "center", alpha);
+      });
+    });
+    g.globalAlpha = 1;
+  }
+
+  /* ---------- the flat half: 3.4 s to 23.4 s ---------- */
+  function flat(g, t, alpha) {
+    var U = 118, ox = 500, oy = 1030;
+    function at(p, cols) {
+      return [ox + (p[0] * cols[0][0] + p[1] * cols[1][0]) * U, oy - (p[0] * cols[0][1] + p[1] * cols[1][1]) * U];
+    }
+    var I = [[1, 0], [0, 1]];
+    var arms = [mixAll([I[0]], [M[0]], ease(t, 7.7, 9.2))[0], mixAll([I[1]], [M[1]], ease(t, 11.3, 12.8))[0]];
+    var grid = mixAll(I, M, ease(t, 14.7, 16.9));
+
+    g.save();
+    g.beginPath(); g.rect(60, 560, W - 120, 720); g.clip();
+    var i, k;
+    for (i = -9; i <= 9; i++) for (k = 0; k < 2; k++) {
+      var p = k ? [-30, i] : [i, -30], q = k ? [30, i] : [i, 30];
+      segment(g, at(p, I), at(q, I), C.rule, 2, alpha);
+      segment(g, at(p, grid), at(q, grid), C.a, i ? 2 : 3.5, alpha * (i ? 0.42 : 0.7));
+    }
+    polygon(g, [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (c) { return at(c, grid); }), C.a, 0.16 * alpha, 0.8 * alpha);
+    g.restore();
+
+    var o = [ox, oy], tips = arms.map(function (c) { return [ox + c[0] * U, oy - c[1] * U]; });
+    /* One of each arrow, laid end to end, lands on [1, 3]. */
+    var walk = ease(t, 19.4, 20.8), land = ease(t, 20.8, 21.3);
+    if (walk > 0) {
+      var end = [tips[0][0] + (tips[1][0] - ox) * walk, tips[0][1] + (tips[1][1] - oy) * walk];
+      g.setLineDash([2, 18]);
+      segment(g, tips[0], end, C.b, 9, alpha);
+      g.setLineDash([]);
+    }
+    arrow(g, o, tips[0], C.a, 12, alpha);
+    arrow(g, o, tips[1], C.b, 12, alpha);
+    if (land > 0) {
+      var d = at([1, 1], M);
+      g.globalAlpha = alpha * land; g.fillStyle = C.ink;
+      g.beginPath(); g.arc(d[0], d[1], 15 * land, 0, 7); g.fill(); g.globalAlpha = 1;
+      text(g, "[1, 3]", d[0] + 34, d[1] + 14, "600 50px " + MONO, C.ink, "left", alpha * land);
+      text(g, "[2, 0] + [−1, 3] = [1, 3]", W / 2 - 40, 1360, "500 42px " + MONO, C.ink2, "center", alpha * land);
+    }
+  }
+
+  /* ---------- the 3-D half: 23.4 s to 38 s ---------- */
+  function solid(g, t, alpha) {
+    var cols = mixAll(mixAll(I3, TALL, ease(t, 24.6, 26.4)), FLAT, ease(t, 29.6, 31.6));
+    /* The camera ends at floor level. From above, a flattened cube can pass for a low box;
+       from the side it is one line, and nobody has to take the caption's word for it. */
+    var yaw = -0.95 + (t - 23.4) * 0.07, tilt = mix(0.44, 0, ease(t, 33.9, 36.6)), U = 225, cx = 385, cy = 1100;
+    var cyaw = Math.cos(yaw), syaw = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+    /* z up and right-handed, matching the site's space lab. Third number: larger is nearer. */
+    function eye(p) {
+      var x = p[0] * cyaw - p[1] * syaw, y = p[0] * syaw + p[1] * cyaw;
+      return [cx + x * U, cy - (y * st + p[2] * ct) * U, p[2] * st - y * ct];
+    }
+    function move(p) { return [0, 1, 2].map(function (r) { return p[0] * cols[0][r] + p[1] * cols[1][r] + p[2] * cols[2][r]; }); }
+
+    g.save();
+    g.beginPath(); g.rect(60, 540, W - 120, 800); g.clip();
+    for (var i = -4; i <= 5; i++) {
+      segment(g, eye([-4, i, 0]), eye([5, i, 0]), C.a, 2, alpha * 0.2);
+      segment(g, eye([i, -4, 0]), eye([i, 5, 0]), C.a, 2, alpha * 0.2);
+    }
+    var items = [];
+    [0, 1, 2].forEach(function (axis) {
+      [0, 1].forEach(function (side) {
+        var o = [0, 1, 2].filter(function (n) { return n !== axis; });
+        var q = [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (c) {
+          var p = [0, 0, 0]; p[axis] = side; p[o[0]] = c[0]; p[o[1]] = c[1];
+          return eye(move(p));
+        });
+        items.push([q.reduce(function (s, p) { return s + p[2]; }, 0) / 4, function () { polygon(g, q, C.a, 0.11 * alpha, 0.75 * alpha); }]);
+      });
+    });
+    var zero = eye([0, 0, 0]);
+    cols.forEach(function (c, k) {
+      var tip = eye(c);
+      items.push([(zero[2] + tip[2]) / 2 + 0.05, function () { arrow(g, zero, tip, ARROW[k], 13, alpha); }]);
+    });
+    items.sort(function (p, q) { return p[0] - q[0]; }).forEach(function (it) { it[1](); });
+    g.restore();
+    matrix(g, cols, W / 2 - 40, 1440, 50, [0, 0, shown(t, 28.8, 38)], alpha);
+  }
+
+  function draw(g, t) {
+    g.fillStyle = C.bg;
+    g.fillRect(0, 0, W, H);
+
+    var two = shown(t, 3.4, 23.4), three = shown(t, 23.4, 38);
+    if (two > 0) flat(g, t, two);
+    if (three > 0) solid(g, t, three);
+
+    /* The matrix opens large, then steps down to sit under the picture. */
+    var down = ease(t, 3.1, 4.3), gone = 1 - ease(t, 18.0, 18.5), back = ease(t, 38.4, 39.2);
+    if (t < 18.6) {
+      matrix(g, M, mix(W / 2, W / 2 - 40, down), mix(1000, 1430, down), mix(150, 62, down),
+        [shown(t, 7, 10.8), shown(t, 10.6, 14.4)], Math.min(ease(t, 0.15, 0.8), gone));
+    }
+    if (back > 0) {
+      matrix(g, M, W / 2, 900, 130, [1, 1], back);
+      text(g, "ML From Scratch", W / 2, 1270, "600 58px " + DISPLAY, C.ink, "center", back);
+      text(g, "lesson 1.4 · matrices as transformations", W / 2, 1335, "400 33px " + MONO, C.ink2, "center", back);
+    }
+
+    SCRIPT.forEach(function (line) {
+      var a = line[1] === DURATION ? ease(t, line[0], line[0] + 0.45) : shown(t, line[0], line[1]);
+      if (a <= 0) return;
+      line[2].forEach(function (s, i) {
+        text(g, s, W / 2, 330 + i * 88 + (1 - a) * 14, "500 74px " + DISPLAY, C.ink, "center", a);
+      });
+    });
+  }
+
+  return { width: W, height: H, fps: FPS, duration: DURATION, draw: draw,
+           fonts: ["500 74px Newsreader", "600 58px Newsreader", '400 33px "IBM Plex Mono"', '500 42px "IBM Plex Mono"', '600 62px "IBM Plex Mono"'] };
+})();
