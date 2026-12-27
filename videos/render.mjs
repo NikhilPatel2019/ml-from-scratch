@@ -56,7 +56,8 @@ async function withChrome(work) {
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
   if (!path) throw new Error("Chrome not found: set CHROME_PATH");
-  const profile = join(temp, "profile");
+  /* A folder of its own each time: a used one still names the last Chrome's port. */
+  const profile = mkdtempSync(join(temp, "profile-"));
   const chrome = spawn(path, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--disable-background-timer-throttling", "about:blank"], { stdio: "ignore" });
   const closed = new Promise((ok) => chrome.on("exit", ok));
