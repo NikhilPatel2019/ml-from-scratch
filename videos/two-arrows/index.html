@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; background: #0a0f14; }
-  canvas { height: calc(100vh - 70px); width: auto; border-radius: 12px; }
+  canvas { max-height: calc(100vh - 70px); max-width: calc(100vw - 30px); margin: auto; border-radius: 12px; }
   input { width: 100%; accent-color: #4FC3D4; }
 </style>
 </head>
@@ -16,21 +16,23 @@
 <input type="range" min="0" step="0.01" value="0" aria-label="Time in seconds. Space plays and pauses.">
 <script src="scene.js"></script>
 <script>
-  /* Preview: open this file in a browser. Space plays and pauses, the slider scrubs. */
+  /* Preview: open this file in a browser. Space plays and pauses, the slider scrubs. The
+     shape follows the window; add ?shape=tall or ?shape=wide to choose. */
   var canvas = document.querySelector("canvas"), bar = document.querySelector("input");
-  canvas.width = SCENE.width; canvas.height = SCENE.height;
+  var shape = new URLSearchParams(location.search).get("shape") || (innerWidth > innerHeight ? "wide" : "tall");
+  canvas.width = SCENE.shapes[shape].width; canvas.height = SCENE.shapes[shape].height;
   var g = canvas.getContext("2d"), t = 0, playing = !location.hash, last = 0;
   bar.max = SCENE.duration;
   window.ready = Promise.all(SCENE.fonts.map(function (f) { return document.fonts.load(f, "Aa0−…·"); }))
-    .then(function (sets) { SCENE.draw(g, 0); return sets.every(function (s) { return s.length > 0; }); });
+    .then(function (sets) { SCENE.draw(g, 0, shape); return sets.every(function (s) { return s.length > 0; }); });
   /* render.mjs calls this once per frame. */
-  window.frame = function (time) { SCENE.draw(g, time); return canvas.toDataURL("image/jpeg", 0.96).slice(23); };
-  bar.addEventListener("input", function () { playing = false; t = Number(bar.value); SCENE.draw(g, t); });
+  window.frame = function (time) { SCENE.draw(g, time, shape); return canvas.toDataURL("image/jpeg", 0.96).slice(23); };
+  bar.addEventListener("input", function () { playing = false; t = Number(bar.value); SCENE.draw(g, t, shape); });
   addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); playing = !playing; last = 0; } });
   requestAnimationFrame(function tick(now) {
     if (playing) {
       if (last) t = (t + (now - last) / 1000) % SCENE.duration;
-      SCENE.draw(g, t);
+      SCENE.draw(g, t, shape);
       bar.value = t;
     }
     last = now;

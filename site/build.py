@@ -248,23 +248,26 @@ def code_spans(text: str) -> list:
     return out
 
 
-def published_shorts() -> dict[str, dict]:
-    """Lesson id -> its short video, for every short that is on YouTube.
+def published_videos() -> dict[str, dict]:
+    """Lesson id -> its own video, for every video that is on YouTube.
 
-    Each folder in videos/ says which lesson it belongs to. Its "youtube" id is
-    null until the video is published, and a lesson shows nothing until then:
-    the page never offers a video that is not there.
+    Each folder in videos/ says which lesson it belongs to. A video exists in two
+    shapes, wide and tall, and each has a YouTube id once it is published and null
+    until then. A lesson with neither shows nothing: the page never offers a video
+    that is not there.
     """
     out: dict[str, dict] = {}
     for path in sorted((ROOT / "videos").glob("*/video.json")):
         video = json.loads(path.read_text(encoding="utf-8"))
-        if not video.get("youtube"):
+        ids = {shape: vid for shape, vid in video["youtube"].items() if vid}
+        for shape, vid in ids.items():
+            if shape not in ("wide", "tall") or not re.fullmatch(r"[\w-]{11}", vid):
+                sys.exit(f"{path}: {shape}: {vid!r} is not a YouTube video id (11 characters)")
+        if not ids:
             continue
-        if not re.fullmatch(r"[\w-]{11}", video["youtube"]):
-            sys.exit(f"{path}: {video['youtube']!r} is not a YouTube video id (11 characters)")
         if video["lesson"] in out:
-            sys.exit(f"{path}: lesson {video['lesson']} already has a short")
-        out[video["lesson"]] = {k: video[k] for k in ("title", "why", "seconds", "youtube")}
+            sys.exit(f"{path}: lesson {video['lesson']} already has a video")
+        out[video["lesson"]] = {**{k: video[k] for k in ("title", "why", "seconds")}, "youtube": ids}
     return out
 
 
@@ -296,7 +299,7 @@ def main() -> int:
         ]
     }
 
-    shorts = published_shorts()
+    videos = published_videos()
 
     # Practice lists exercises from every written lesson, so they travel with the
     # curriculum data rather than being restated in the page.
@@ -315,8 +318,8 @@ def main() -> int:
                     if side.exists():
                         loaded = json.loads(side.read_text(encoding="utf-8"))
                         les[key] = loaded.get(key, loaded)
-                if les["id"] in shorts:
-                    les["short"] = shorts[les["id"]]
+                if les["id"] in videos:
+                    les["video"] = videos[les["id"]]
                 # The Compare step closes by pointing at the lesson's own
                 # stretch file. No stretch.py, no card.
                 if les["dir"]:

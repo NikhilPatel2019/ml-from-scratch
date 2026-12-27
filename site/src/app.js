@@ -887,12 +887,19 @@
   }
 
   /* ---------- step 1 ---------- */
-  /* This site's own short for the lesson. Nothing is asked of YouTube until play
-     is pressed, and then it plays here, away from the feed that comes after it. */
-  function shortRow(v) {
-    var url = "https://www.youtube.com/shorts/" + v.youtube;
-    var row = el("div", "watch-row short-row");
-    var play = el("button", "short-play", "▶");
+  /* This site's own video for the lesson. It exists wide and tall, and the page plays the
+     one that fits the screen. Nothing is asked of YouTube until play is pressed, and then
+     it plays here, away from whatever would come after it. */
+  function videoRow(v) {
+    function shape() {
+      var phone = window.matchMedia("(max-width: 560px)").matches;
+      return v.youtube[phone ? "tall" : "wide"] ? (phone ? "tall" : "wide") : (v.youtube.wide ? "wide" : "tall");
+    }
+    function address(s) {
+      return "https://www.youtube.com/" + (s === "tall" ? "shorts/" : "watch?v=") + v.youtube[s];
+    }
+    var row = el("div", "watch-row video-row");
+    var play = el("button", "video-play", "▶");
     play.type = "button";
     play.setAttribute("aria-label", "Play: " + v.title);
     row.appendChild(play);
@@ -904,18 +911,20 @@
     body.appendChild(el("span", "watch-why", v.why));
     row.appendChild(body);
     var out = el("a", "watch-out", "↗");
-    out.href = url;
+    out.href = address(shape());
     out.target = "_blank";
     out.rel = "noopener";
     out.setAttribute("aria-label", "Open on YouTube: " + v.title);
     row.appendChild(out);
     play.addEventListener("click", function () {
+      var s = shape();
       /* YouTube refuses to play inside a page opened straight from disk. */
-      if (!/^https?:$/.test(location.protocol)) { window.open(url, "_blank", "noopener"); return; }
-      var f = el("iframe", "short-frame");
-      f.src = "https://www.youtube-nocookie.com/embed/" + v.youtube + "?autoplay=1&playsinline=1&rel=0";
+      if (!/^https?:$/.test(location.protocol)) { window.open(address(s), "_blank", "noopener"); return; }
+      var f = el("iframe", "video-frame is-" + s);
+      f.src = "https://www.youtube-nocookie.com/embed/" + v.youtube[s] + "?autoplay=1&playsinline=1&rel=0";
       f.title = v.title;
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
       row.classList.add("is-playing");
       row.replaceChild(f, play);
@@ -926,7 +935,7 @@
 
   function watchBlock(l) {
     var w = l.watch || {};
-    if (!l.short && !(w.before || []).length) return null;
+    if (!l.video && !(w.before || []).length) return null;
 
     var box = el("div", "watch");
     var head = el("div", "watch-head");
@@ -936,7 +945,7 @@
     box.appendChild(head);
 
     var list = el("div", "watch-list");
-    if (l.short) list.appendChild(shortRow(l.short));
+    if (l.video) list.appendChild(videoRow(l.video));
     (w.before || []).forEach(function (v, i) {
       var a = el("a", "watch-row");
       a.href = v.url;

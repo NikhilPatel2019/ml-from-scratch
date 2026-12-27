@@ -1,6 +1,6 @@
-/* "A matrix is two arrows" — a vertical short from lesson 1.4.
+/* "A matrix is two arrows" — the idea in lesson 1.4.
  *
- * Everything on screen is a function of t, in seconds. draw(ctx, t) paints one
+ * Everything on screen is a function of t, in seconds. draw(ctx, t, shape) paints one
  * frame and remembers nothing, so the browser preview and the rendered file
  * cannot differ. To change the wording or the timing, edit SCRIPT.
  *
@@ -9,10 +9,31 @@
 var SCENE = (function () {
   "use strict";
 
-  var W = 1080, H = 1920, FPS = 30;
-  /* The app covers the bottom fifth and the right edge of a short with its own
-     buttons, so nothing that has to be read goes below y = 1500.
-     Each line: from, to, the caption, and what the voice says. Coordinates are shown and not
+  var FPS = 30;
+  /* The same film in two shapes: wide for laptops and televisions, tall for phones. Only
+     where things sit differs. The Shorts app covers the bottom fifth of a tall video with
+     its own buttons, so nothing that has to be read goes below y = 1500 there. */
+  var SHAPES = {
+    wide: {
+      width: 1920, height: 1080,
+      caption: { x: 120, y: 340, lead: 80, size: 64, align: "left" },
+      flat: { U: 190, x: 1310, y: 800, k: 1.4, box: [960, 0, 960, 1080], fade: 200 },
+      solid: { U: 300, x: 1090, y: 760, k: 1.3, box: [960, 0, 960, 1080], fade: 200 },
+      open: { x: 1400, y: 540, size: 190 }, two: { x: 270, y: 620, size: 78 }, three: { x: 345, y: 650, size: 64 },
+      sum: { x: 120, y: 600, size: 44, align: "left" },
+      close: { x: 1400, y: 540, size: 170 }, brand: { x: 120, y: 620, size: 52, align: "left" }
+    },
+    tall: {
+      width: 1080, height: 1920,
+      caption: { x: 540, y: 330, lead: 88, size: 74, align: "center" },
+      flat: { U: 118, x: 500, y: 1030, k: 1, box: [60, 560, 960, 720], fade: 0 },
+      solid: { U: 225, x: 385, y: 1100, k: 1, box: [60, 540, 960, 800], fade: 0 },
+      open: { x: 540, y: 1000, size: 150 }, two: { x: 500, y: 1430, size: 62 }, three: { x: 500, y: 1440, size: 50 },
+      sum: { x: 500, y: 1360, size: 42, align: "center" },
+      close: { x: 540, y: 900, size: 130 }, brand: { x: 540, y: 1270, size: 58, align: "center" }
+    }
+  };
+  /* Each line: from, to, the caption, and what the voice says. Coordinates are shown and not
      spoken: "one, three" is heard as thirteen. */
   var SCRIPT = [
     [0.0, 3.4, ["A matrix is not", "a block of numbers."],
@@ -121,9 +142,22 @@ var SCENE = (function () {
     g.globalAlpha = 1;
   }
 
+  /* The part of the frame the picture may use. In the wide shape it runs off three edges of
+     the screen, and on the fourth the grid fades out before it reaches the words. */
+  function openWindow(g, area) {
+    g.save();
+    g.beginPath(); g.rect.apply(g, area.box); g.clip();
+  }
+  function fadeGrid(g, area) {
+    if (!area.fade) return;
+    var x = area.box[0], veil = g.createLinearGradient(x, 0, x + area.fade, 0);
+    veil.addColorStop(0, C.bg); veil.addColorStop(1, C.bg + "00");
+    g.fillStyle = veil; g.fillRect(x, area.box[1], area.fade, area.box[3]);
+  }
+
   /* ---------- the flat half: 3.4 s to 23.4 s ---------- */
-  function flat(g, t, alpha) {
-    var U = 118, ox = 500, oy = 1030;
+  function flat(g, t, alpha, L) {
+    var U = L.flat.U, ox = L.flat.x, oy = L.flat.y, k0 = L.flat.k;
     function at(p, cols) {
       return [ox + (p[0] * cols[0][0] + p[1] * cols[1][0]) * U, oy - (p[0] * cols[0][1] + p[1] * cols[1][1]) * U];
     }
@@ -131,14 +165,14 @@ var SCENE = (function () {
     var arms = [mixAll([I[0]], [M[0]], over(t, BEAT.first))[0], mixAll([I[1]], [M[1]], over(t, BEAT.second))[0]];
     var grid = mixAll(I, M, over(t, BEAT.grid));
 
-    g.save();
-    g.beginPath(); g.rect(60, 560, W - 120, 720); g.clip();
+    openWindow(g, L.flat);
     var i, k;
     for (i = -9; i <= 9; i++) for (k = 0; k < 2; k++) {
       var p = k ? [-30, i] : [i, -30], q = k ? [30, i] : [i, 30];
       segment(g, at(p, I), at(q, I), C.rule, 2, alpha);
       segment(g, at(p, grid), at(q, grid), C.a, i ? 2 : 3.5, alpha * (i ? 0.42 : 0.7));
     }
+    fadeGrid(g, L.flat);
     polygon(g, [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (c) { return at(c, grid); }), C.a, 0.16 * alpha, 0.8 * alpha);
     g.restore();
 
@@ -147,27 +181,28 @@ var SCENE = (function () {
     var walk = over(t, BEAT.walk), land = ease(t, BEAT.walk[1], BEAT.walk[1] + 0.5);
     if (walk > 0) {
       var end = [tips[0][0] + (tips[1][0] - ox) * walk, tips[0][1] + (tips[1][1] - oy) * walk];
-      g.setLineDash([2, 18]);
-      segment(g, tips[0], end, C.b, 9, alpha);
+      g.setLineDash([2, 18 * k0]);
+      segment(g, tips[0], end, C.b, 9 * k0, alpha);
       g.setLineDash([]);
     }
-    arrow(g, o, tips[0], C.a, 12, alpha);
-    arrow(g, o, tips[1], C.b, 12, alpha);
+    arrow(g, o, tips[0], C.a, 12 * k0, alpha);
+    arrow(g, o, tips[1], C.b, 12 * k0, alpha);
     if (land > 0) {
       var d = at([1, 1], M);
       g.globalAlpha = alpha * land; g.fillStyle = C.ink;
-      g.beginPath(); g.arc(d[0], d[1], 15 * land, 0, 7); g.fill(); g.globalAlpha = 1;
+      g.beginPath(); g.arc(d[0], d[1], 15 * k0 * land, 0, 7); g.fill(); g.globalAlpha = 1;
       text(g, "[1, 3]", d[0] + 34, d[1] + 14, "600 50px " + MONO, C.ink, "left", alpha * land);
-      text(g, "[2, 0] + [−1, 3] = [1, 3]", W / 2 - 40, 1360, "500 42px " + MONO, C.ink2, "center", alpha * land);
+      text(g, "[2, 0] + [−1, 3] = [1, 3]", L.sum.x, L.sum.y, "500 " + L.sum.size + "px " + MONO, C.ink2, L.sum.align, alpha * land);
     }
   }
 
   /* ---------- the 3-D half: 23.4 s to 38 s ---------- */
-  function solid(g, t, alpha) {
+  function solid(g, t, alpha, L) {
     var cols = mixAll(mixAll(I3, TALL, over(t, BEAT.tall)), FLAT, over(t, BEAT.drop));
     /* The camera ends at floor level. From above, a flattened cube can pass for a low box;
        from the side it is one line, and nobody has to take the caption's word for it. */
-    var yaw = -0.95 + (t - 23.4) * 0.07, tilt = mix(0.44, 0, over(t, BEAT.level)), U = 225, cx = 385, cy = 1100;
+    var yaw = -0.95 + (t - 23.4) * 0.07, tilt = mix(0.44, 0, over(t, BEAT.level));
+    var U = L.solid.U, cx = L.solid.x, cy = L.solid.y;
     var cyaw = Math.cos(yaw), syaw = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
     /* z up and right-handed, matching the site's space lab. Third number: larger is nearer. */
     function eye(p) {
@@ -176,12 +211,12 @@ var SCENE = (function () {
     }
     function move(p) { return [0, 1, 2].map(function (r) { return p[0] * cols[0][r] + p[1] * cols[1][r] + p[2] * cols[2][r]; }); }
 
-    g.save();
-    g.beginPath(); g.rect(60, 540, W - 120, 800); g.clip();
+    openWindow(g, L.solid);
     for (var i = -4; i <= 5; i++) {
       segment(g, eye([-4, i, 0]), eye([5, i, 0]), C.a, 2, alpha * 0.2);
       segment(g, eye([i, -4, 0]), eye([i, 5, 0]), C.a, 2, alpha * 0.2);
     }
+    fadeGrid(g, L.solid);
     var items = [];
     [0, 1, 2].forEach(function (axis) {
       [0, 1].forEach(function (side) {
@@ -196,38 +231,40 @@ var SCENE = (function () {
     var zero = eye([0, 0, 0]);
     cols.forEach(function (c, k) {
       var tip = eye(c);
-      items.push([(zero[2] + tip[2]) / 2 + 0.05, function () { arrow(g, zero, tip, ARROW[k], 13, alpha); }]);
+      items.push([(zero[2] + tip[2]) / 2 + 0.05, function () { arrow(g, zero, tip, ARROW[k], 13 * L.solid.k, alpha); }]);
     });
     items.sort(function (p, q) { return p[0] - q[0]; }).forEach(function (it) { it[1](); });
     g.restore();
-    matrix(g, cols, W / 2 - 40, 1440, 50, [0, 0, shown(t, 28.8, 38)], alpha);
+    matrix(g, cols, L.three.x, L.three.y, L.three.size, [0, 0, shown(t, 28.8, 38)], alpha);
   }
 
-  function draw(g, t) {
+  function draw(g, t, shape) {
+    var L = SHAPES[shape];
     g.fillStyle = C.bg;
-    g.fillRect(0, 0, W, H);
+    g.fillRect(0, 0, L.width, L.height);
 
     var two = shown(t, 3.4, 23.4), three = shown(t, 23.4, 38);
-    if (two > 0) flat(g, t, two);
-    if (three > 0) solid(g, t, three);
+    if (two > 0) flat(g, t, two, L);
+    if (three > 0) solid(g, t, three, L);
 
-    /* The matrix opens large, then steps down to sit under the picture. */
+    /* The matrix opens large, then steps aside for the picture. */
     var down = ease(t, 3.1, 4.3), gone = 1 - ease(t, 18.0, 18.5), back = ease(t, BEAT.close, BEAT.close + 0.8);
     if (t < 18.6) {
-      matrix(g, M, mix(W / 2, W / 2 - 40, down), mix(1000, 1430, down), mix(150, 62, down),
+      matrix(g, M, mix(L.open.x, L.two.x, down), mix(L.open.y, L.two.y, down), mix(L.open.size, L.two.size, down),
         [shown(t, 7, 10.8), shown(t, 10.6, 14.4)], Math.min(ease(t, 0.15, 0.8), gone));
     }
     if (back > 0) {
-      matrix(g, M, W / 2, 900, 130, [1, 1], back);
-      text(g, "ML From Scratch", W / 2, 1270, "600 58px " + DISPLAY, C.ink, "center", back);
-      text(g, "lesson 1.4 · matrices as transformations", W / 2, 1335, "400 33px " + MONO, C.ink2, "center", back);
+      matrix(g, M, L.close.x, L.close.y, L.close.size, [1, 1], back);
+      /* The channel's name and nothing more. Which lesson this belongs to is the job of the
+         title, the description and the playlist, which can change without a new upload. */
+      text(g, "ML From Scratch", L.brand.x, L.brand.y, "600 " + L.brand.size + "px " + DISPLAY, C.ink2, L.brand.align, back);
     }
 
     SCRIPT.forEach(function (line) {
       var a = line[1] === DURATION ? ease(t, line[0], line[0] + 0.45) : shown(t, line[0], line[1]);
       if (a <= 0) return;
       line[2].forEach(function (s, i) {
-        text(g, s, W / 2, 330 + i * 88 + (1 - a) * 14, "500 74px " + DISPLAY, C.ink, "center", a);
+        text(g, s, L.caption.x, L.caption.y + i * L.caption.lead + (1 - a) * 14, "500 " + L.caption.size + "px " + DISPLAY, C.ink, L.caption.align, a);
       });
     });
   }
@@ -251,6 +288,6 @@ var SCENE = (function () {
     [BEAT.close, "note", G4, 0.3], [BEAT.close + 0.18, "note", B4, -0.3], [BEAT.close + 0.36, "note", D5, 0]
   ];
 
-  return { script: SCRIPT, cues: CUES, width: W, height: H, fps: FPS, duration: DURATION, draw: draw,
-           fonts: ["500 74px Newsreader", "600 58px Newsreader", '400 33px "IBM Plex Mono"', '500 42px "IBM Plex Mono"', '600 62px "IBM Plex Mono"'] };
+  return { script: SCRIPT, cues: CUES, shapes: SHAPES, fps: FPS, duration: DURATION, draw: draw,
+           fonts: ["500 74px Newsreader", "600 58px Newsreader", '500 42px "IBM Plex Mono"', '600 62px "IBM Plex Mono"'] };
 })();

@@ -1,7 +1,8 @@
-/* Turn a scene into an MP4.
+/* Turn a scene into two MP4s: wide for laptops and televisions, tall for phones.
  *
- *   node videos/render.mjs two-arrows                  picture and sound -> videos/out/two-arrows.mp4
- *   node videos/render.mjs two-arrows --sound          new sound on the picture from last time
+ *   node videos/render.mjs two-arrows                  -> videos/out/two-arrows-wide.mp4 and -tall.mp4
+ *   node videos/render.mjs two-arrows --wide           only that shape; --tall for the other
+ *   node videos/render.mjs two-arrows --sound          new sound on the pictures from last time
  *   node videos/render.mjs two-arrows --stills 2,9,21  a few seconds as pictures, to check first
  *
  * Needs Node 22+, Chrome (set CHROME_PATH if it is somewhere unusual) and ffmpeg.
@@ -21,17 +22,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { soundBed, subtitles } from "./sound.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const [name, flag, list] = process.argv.slice(2);
+const [name, ...flags] = process.argv.slice(2);
 const folder = join(HERE, name || "");
-if (!name || !existsSync(join(folder, "scene.js"))) throw new Error("usage: node videos/render.mjs <folder in videos/> [--sound | --stills 1,2,3]");
+if (!name || !existsSync(join(folder, "scene.js"))) throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--sound | --stills 1,2,3]");
 const scene = new Function(`${readFileSync(join(folder, "scene.js"), "utf8")}; return SCENE;`)();
+const asked = Object.keys(scene.shapes).filter((s) => flags.includes(`--${s}`));
+const shapes = asked.length ? asked : Object.keys(scene.shapes);
 const TABS = 4;
 const BREATH = 0.25;                 // a line is spoken this long after its caption appears
 
 const out = join(HERE, "out");
 const temp = mkdtempSync(join(tmpdir(), "short-"));
-const picture = join(out, `${name}.picture.mp4`);
-const final = join(out, `${name}.mp4`);
+const picture = (shape) => join(out, `${name}-${shape}.picture.mp4`);
+const final = (shape) => join(out, `${name}-${shape}.mp4`);
 mkdirSync(out, { recursive: true });
 
 function run(command, args) {
@@ -65,7 +68,7 @@ async function withChrome(work) {
       if (!port) await sleep(100);
     }
     if (!port) throw new Error("Chrome did not start");
-    return await work(() => openTab(port));
+    return await work((shape) => openTab(port, shape));
   } finally {
     /* Ask Chrome to quit. Killing it on Windows leaves its helpers holding the profile folder. */
     try {
@@ -84,8 +87,8 @@ function connect(url) {
   return new Promise((ok, no) => { socket.onopen = () => ok(socket); socket.onerror = no; });
 }
 
-async function openTab(port) {
-  const url = `${pathToFileURL(join(folder, "index.html")).href}#still`;
+async function openTab(port, shape) {
+  const url = `${pathToFileURL(join(folder, "index.html")).href}?shape=${shape}#still`;
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: "PUT" })).json();
   const socket = await connect(tab.webSocketDebuggerUrl);
   const waiting = new Map();
@@ -107,28 +110,30 @@ async function openTab(port) {
 
 async function renderStills(times) {
   await withChrome(async (open) => {
-    const frame = await open();
-    for (const t of times) {
-      const file = join(out, `${name}-${t}.jpg`);
-      writeFileSync(file, await frame(Number(t)));
-      console.log(file);
+    for (const shape of shapes) {
+      const frame = await open(shape);
+      for (const t of times) {
+        const file = join(out, `${name}-${shape}-${t}.jpg`);
+        writeFileSync(file, await frame(Number(t)));
+        console.log(file);
+      }
     }
   });
 }
 
-async function renderPicture() {
+async function renderPicture(shape) {
   const total = Math.round(scene.duration * scene.fps);
   await withChrome(async (open) => {
-    const tabs = await Promise.all(Array.from({ length: TABS }, open));
+    const tabs = await Promise.all(Array.from({ length: TABS }, () => open(shape)));
     await Promise.all(tabs.map(async (frame, k) => {
       for (let n = k; n < total; n += TABS) {
-        writeFileSync(join(temp, `${String(n).padStart(5, "0")}.jpg`), await frame(n / scene.fps));
+        writeFileSync(join(temp, `${shape}-${String(n).padStart(5, "0")}.jpg`), await frame(n / scene.fps));
       }
     }));
   });
-  await ffmpeg("-framerate", String(scene.fps), "-i", join(temp, "%05d.jpg"),
+  await ffmpeg("-framerate", String(scene.fps), "-i", join(temp, `${shape}-%05d.jpg`),
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", picture);
+    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", picture(shape));
 }
 
 /* ---------- sound ---------- */
@@ -158,29 +163,34 @@ async function addSound() {
   const bed = join(temp, "bed.wav");
   writeFileSync(bed, soundBed(scene));
   const voice = await spokenLines();
-  const inputs = [picture, bed, ...voice.map((l) => l.clean)].flatMap((f) => ["-i", f]);
+  const inputs = [bed, ...voice.map((l) => l.clean)].flatMap((f) => ["-i", f]);
   const level = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]";     // the level YouTube plays at
   const graph = voice.length
-    ? voice.map((l, i) => `[${i + 2}]adelay=${Math.round(l.at * 1000)}[v${i}];`).join("") +
+    ? voice.map((l, i) => `[${i + 1}]adelay=${Math.round(l.at * 1000)}[v${i}];`).join("") +
       voice.map((_, i) => `[v${i}]`).join("") + `amix=inputs=${voice.length}:normalize=0,apad,pan=stereo|c0=c0|c1=c0,asplit[say][key];` +
       /* The bed steps back while someone is speaking. */
-      `[1][key]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[under];[under][say]amix=inputs=2:duration=first:normalize=0,${level}`
-    : `[1]${level}`;
-  await ffmpeg(...inputs, "-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-    "-t", String(scene.duration), "-movflags", "+faststart", final);
+      `[0][key]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[under];[under][say]amix=inputs=2:duration=first:normalize=0,${level}`
+    : `[0]${level}`;
+  const track = join(temp, "track.m4a");
+  await ffmpeg(...inputs, "-filter_complex", graph, "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-t", String(scene.duration), track);
+  for (const shape of shapes) {
+    await ffmpeg("-i", picture(shape), "-i", track, "-c", "copy", "-movflags", "+faststart", final(shape));
+    console.log(`${final(shape)}  ${scene.duration} s, ${voice.length} spoken lines`);
+  }
   writeFileSync(join(out, `${name}.srt`), subtitles(scene));
   const about = join(folder, "video.json");
   if (existsSync(about)) {
     const video = JSON.parse(readFileSync(about, "utf8"));
     if (video.seconds !== scene.duration) writeFileSync(about, `${JSON.stringify({ ...video, seconds: scene.duration }, null, 2)}\n`);
   }
-  console.log(`${final}  ${scene.duration} s, ${voice.length} spoken lines`);
 }
 
 try {
-  if (flag === "--stills") await renderStills(list.split(","));
+  if (flags.includes("--stills")) await renderStills(flags[flags.indexOf("--stills") + 1].split(","));
   else {
-    if (flag !== "--sound" || !existsSync(picture)) await renderPicture();
+    for (const shape of shapes) {
+      if (!flags.includes("--sound") || !existsSync(picture(shape))) await renderPicture(shape);
+    }
     await addSound();
   }
 } finally {
