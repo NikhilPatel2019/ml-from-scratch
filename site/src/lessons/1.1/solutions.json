@@ -21,7 +21,7 @@
       "name": "magnitude_loop",
       "headline": "Pythagoras, nothing more",
       "mechanism": "The length of [3, 4] is the hypotenuse of a right triangle with legs 3 and 4. Squaring removes signs so direction cannot cancel length out; the root brings the answer back to the original units.",
-      "code": "def magnitude_loop(v: list[float]) -> float:\n    squared = [x ** 2 for x in v]\n    return math.sqrt(sum(squared))",
+      "code": "import math\n\n\ndef magnitude_loop(v: list[float]) -> float:\n    squared = [x ** 2 for x in v]\n    return math.sqrt(sum(squared))",
       "why": "A comprehension plus sum() is idiomatic Python and allowed here — exercise 1 already proved you can accumulate by hand, and the point of this one is Pythagoras. Using a generator, sum(x ** 2 for x in v), is marginally better for very long inputs since it never materialises the intermediate list."
     },
     {

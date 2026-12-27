@@ -119,7 +119,7 @@
   <text x="40" y="234" class="lbl-sm">(n, d_in) against (d_out, d_in) puts d_in opposite d_out, which fails.</text>
   <text x="40" y="256" class="lbl-sm">Write down the other arrangements, transposes included. One ends at (n, d_out).</text>
 </svg>
-<figcaption>Do not try both orders until one stops raising an error. On a square matrix both orders run and only one is right &#8212; the 1.3 <code>keepdims</code> lesson in new clothes. This is exercise 2, and when you read <code>x @ W.T</code> in someone's PyTorch code, it is this.</figcaption>
+<figcaption>Do not try both orders until one stops raising an error. On a square matrix both orders run and only one is right &#8212; the 1.3 <code>keepdims</code> lesson in new clothes. This is exercise 2, and once you have written it you will recognise it in every PyTorch layer you read.</figcaption>
 </figure>
 
 <h2>What "linear" actually means</h2>
@@ -267,7 +267,7 @@
 
   <text x="40" y="196" class="lbl-sm">Numbers, dots and sums have all been happily commutative until now. Matrix products are not.</text>
 </svg>
-<figcaption>Turning 90&#176; and then mirroring the first axis is not the same transformation as mirroring and then turning, and the matrix product reflects that: swapping the order changes the answer. This is the first operation in the curriculum where that is true.</figcaption>
+<figcaption>Turning 90&#176; and then mirroring the first axis is not the same transformation as mirroring and then turning, and the matrix product reflects that: swapping the order changes the answer. You have met this once before: in 1.2, projecting <code>a</code> onto <code>b</code> was not projecting <code>b</code> onto <code>a</code>.</figcaption>
 </figure>
 
 <h2>Why this makes neural networks click</h2>

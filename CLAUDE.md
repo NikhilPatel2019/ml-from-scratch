@@ -62,7 +62,7 @@ answer.
 
 ```
 lessons/
-  curriculum.json          the single source of truth: 5 phases, 55 lessons
+  curriculum.json          the single source of truth: 5 phases, 58 lessons
   reading-list.json        curated resources, with a reason for each
   01-foundations/01-vectors/
     README.md              the lesson, long form

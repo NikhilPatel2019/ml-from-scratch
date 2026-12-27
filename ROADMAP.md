@@ -64,7 +64,7 @@ every choice you made.
 - [ ] **3.4  Build an autograd engine from scratch** — the crown jewel. ~150 lines that explain all of PyTorch
 - [ ] **3.5  Train a real network on your own engine**
 - [ ] **3.6  PyTorch** — tensors, autograd, `nn.Module`, the canonical training loop
-- [ ] **3.7  Optimisers** — SGD → momentum → RMSProp → Adam, and what each one fixes
+- [ ] **3.7  Optimisers** — SGD → momentum → RMSProp → Adam → AdamW → Muon, and what each one fixes
 - [ ] **3.8  Making deep nets trainable** — initialisation, vanishing/exploding gradients, batch and layer norm
 - [ ] **3.9  Regularisation in deep learning** — dropout, weight decay, early stopping, augmentation
 - [ ] **3.10 Convolutional networks** — build one, then classify images
@@ -84,13 +84,15 @@ every choice you made.
 - [ ] **4.3  The transformer block** — encoder vs decoder, residuals, the full architecture
 - [ ] **4.4  Tokenisation** — implement byte-pair encoding
 - [ ] **4.5  Build GPT from scratch** — and train it on a small corpus
-- [ ] **4.6  Pretraining and scaling laws** — what "emergence" does and does not mean
-- [ ] **4.7  Fine-tuning** — full fine-tune, LoRA/PEFT, instruction tuning
-- [ ] **4.8  Alignment** — RLHF and DPO
-- [ ] **4.9  Inference** — sampling, temperature, top-k/top-p, KV cache, quantisation
-- [ ] **4.10 Embeddings, vector search, and RAG** — done properly, not cargo-culted
-- [ ] **4.11 Evals** — the most underrated skill in applied AI
-- [ ] **4.12 Agents and tool use** — the current frontier
+- [ ] **4.6  From GPT-2 to today's models** — rotary positions, RMSNorm, SwiGLU, mixture of experts, swapped into the GPT you wrote
+- [ ] **4.7  Pretraining and scaling laws** — where the text comes from, and what "emergence" does and does not mean
+- [ ] **4.8  Fine-tuning** — full fine-tune, LoRA/PEFT, instruction tuning
+- [ ] **4.9  Alignment** — RLHF and DPO
+- [ ] **4.10 Reasoning models** — reinforcement learning with rewards you can verify, GRPO, inference-time scaling
+- [ ] **4.11 Inference** — sampling, temperature, top-k/top-p, KV cache, grouped-query attention, quantisation
+- [ ] **4.12 Embeddings, vector search, and RAG** — done properly, not cargo-culted
+- [ ] **4.13 Evals** — the most underrated skill in applied AI
+- [ ] **4.14 Agents and tool use** — the current frontier
 
 **Milestone:** a working GPT you wrote line by line, generating text.
 
@@ -98,9 +100,11 @@ every choice you made.
 
 ## Phase 5 — Production, then specialise
 
-- [ ] Serving, latency, cost, monitoring, drift
-- [ ] Reproducibility and experiment tracking
-- [ ] Then pick a depth: computer vision · NLP · reinforcement learning · diffusion and generative models · ML systems
+- [ ] **5.1  Serving and inference in production** — latency, throughput, cost, batching
+- [ ] **5.2  Monitoring and drift** — detecting decay, and deciding when to retrain
+- [ ] **5.3  Reproducibility and experiment tracking** — data, code and weights, versioned together
+- [ ] **5.4  Diffusion and generative models** — a small one from scratch
+- [ ] Then pick a depth: computer vision · NLP · reinforcement learning · generative models · ML systems
 
 ---
 
@@ -120,7 +124,7 @@ a great deal.
 - *The Hundred-Page Machine Learning Book*, Andriy Burkov — short and honest; read it after Phase 2
 
 **Deep learning**
-- Andrej Karpathy, *Neural Networks: Zero to Hero* — https://karpathy.ai/zero-to-hero.html — builds micrograd, then GPT, from scratch. This is the spine of Phases 2 and 3
+- Andrej Karpathy, *Neural Networks: Zero to Hero* — https://karpathy.ai/zero-to-hero.html — builds micrograd, then GPT, from scratch. This is the spine of Phases 3 and 4
 - *Hands-On Machine Learning* (3rd ed.), Aurélien Géron — the best single practical book in the field
 - *Dive into Deep Learning* — https://d2l.ai — free, runnable, rigorous
 
@@ -140,19 +144,26 @@ a great deal.
 **Phase 4 depth (LLMs)**
 - Sebastian Raschka, *Build a Large Language Model (From Scratch)* — https://sebastianraschka.com/llms-from-scratch/ — plus the author's own chapter-by-chapter live-coding playlist. The closest thing in print to what Phase 4 does.
 - Vizuara, *Building LLMs from Scratch* — https://www.youtube.com/@vizuara — Dr. Raj Dandekar (MIT PhD) lecturing through Raschka's book. Visual intuition first, then the maths, then the code.
-- Stanford CS336, *Language Modeling from Scratch* — the most serious course on this list: tokeniser, architecture, training, systems and inference, built end to end. Genuinely hard, and the right target *after* Phase 3. Do not start here.
+- Stanford CS336, *Language Modeling from Scratch* — https://cs336.stanford.edu — the most serious course on this list: tokeniser, architecture, training, systems and inference, built end to end. Genuinely hard, and the right target *after* Phase 4. Do not start here.
+- Andrej Karpathy, *microgpt* — https://karpathy.ai/microgpt.html — a whole GPT, training and inference, in one dependency-free Python file. Read it the day you finish 4.5.
+- Andrej Karpathy, *nanochat* — https://github.com/karpathy/nanochat — the full pipeline around that GPT, from tokeniser to a chat interface.
+- *Transformer Explainer*, Georgia Tech — https://poloclub.github.io/transformer-explainer/ — GPT-2 running live in the browser, with every number inspectable. Keep it open during 4.1 to 4.3.
+- Sebastian Raschka, *Build a Reasoning Model (From Scratch)* — https://sebastianraschka.com/reasoning-from-scratch/ — the companion to lesson 4.10.
 
-**Applied AI, Phase 4–4**
+**Generative models (5.4)**
+- MIT, *Introduction to Flow Matching and Diffusion Models* — https://diffusion.csail.mit.edu/2026/ — self-contained notes, and labs that build a diffusion model step by step.
+
+**Applied AI, Phases 4–5**
 - Chip Huyen, *AI Engineering: Building Applications with Foundation Models* (2025) — https://github.com/chiphuyen/aie-book — evaluation, dataset and prompt engineering, RAG, agents, finetuning, inference cost and latency. The best single reference for building *with* models rather than building them.
 - `jamwithai/production-agentic-rag-course` — https://github.com/jamwithai/production-agentic-rag-course — a seven-week production RAG build (FastAPI, Postgres, OpenSearch, Airflow, Langfuse, LangGraph). Notably teaches BM25 keyword search *before* embeddings, which is the right order and rarely done.
-- `FareedKhan-dev/all-agentic-architectures` — https://github.com/FareedKhan-dev/all-agentic-architectures — 35 agent patterns as runnable code. A catalogue for lesson 4.12, not a place to learn from cold.
+- `FareedKhan-dev/all-agentic-architectures` — https://github.com/FareedKhan-dev/all-agentic-architectures — 35 agent patterns as runnable code. A catalogue for lesson 4.14, not a place to learn from cold.
 
 **Practice**
 - Kaggle Learn and competitions — https://www.kaggle.com/learn
-- Papers with Code — https://paperswithcode.com
+- Hugging Face, *Trending Papers* — https://huggingface.co/papers/trending — where Papers with Code redirects since it closed in 2025
 
-**A second voice on Phases 0–1, if you want one**
-- Andrew Ng, *Machine Learning Specialization* (DeepLearning.AI) — https://www.deeplearning.ai/specializations/machine-learning — three courses, ~95 hours, the most famous ML course there is, and genuinely good. It covers roughly the same ground as our Phases 0–1 but from the opposite direction: intuition and library usage first, mechanism mostly left inside the framework, exercises largely fill-in-the-blank. Useful as a *parallel* explanation. It is not a substitute for building the thing yourself, which is the whole premise of this repository.
+**A second voice on Phases 1–2, if you want one**
+- Andrew Ng, *Machine Learning Specialization* (DeepLearning.AI) — https://www.deeplearning.ai/specializations/machine-learning — three courses, ~95 hours, the most famous ML course there is, and genuinely good. It covers roughly the same ground as our Phases 1–2 but from the opposite direction: intuition and library usage first, mechanism mostly left inside the framework, exercises largely fill-in-the-blank. Useful as a *parallel* explanation. It is not a substitute for building the thing yourself, which is the whole premise of this repository.
 
 **Adjacent, and not on this path**
-- NPTEL, *Artificial Intelligence: Search Methods for Problem Solving* — Prof. Deepak Khemani, IIT Madras — https://onlinecourses.nptel.ac.in/noc26_cs182/ — classical symbolic AI: state-space search, A*, minimax, constraint satisfaction. Excellent, and a genuinely different subject from machine learning — no statistics, no gradients, no data. Worth taking one day for the breadth. It will not help with anything in this roadmap.
+- NPTEL, *Artificial Intelligence: Search Methods for Problem Solving* — Prof. Deepak Khemani, IIT Madras — https://nptel.ac.in/courses/106106226 — classical symbolic AI: state-space search, A*, minimax, constraint satisfaction. Excellent, and a genuinely different subject from machine learning — no statistics, no gradients, no data. Worth taking one day for the breadth. It will not help with anything in this roadmap.

@@ -107,8 +107,7 @@ def reject(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
     Together, project and reject split a into two pieces that add back to a
     exactly: the part lying along b, and the part that does not. That split is
-    the idea behind PCA, behind least squares, and behind what an attention
-    head does when it decides how much of one token to mix into another.
+    the idea behind PCA and behind least squares.
     """
     raise NotImplementedError("exercise 5")
 

@@ -18,7 +18,7 @@ You will write your own automatic differentiation engine — roughly 150 lines t
 | `3.4` | Build an autograd engine | The crown jewel of this phase. A computation graph, a backward pass, and everything PyTorch does, in miniature. | planned |
 | `3.5` | Train a network on your own engine | Your code, your gradients, a real classification problem, and a loss curve that goes down. | planned |
 | `3.6` | PyTorch | Tensors, autograd, nn.Module and the canonical training loop — now with nothing left to take on faith. | planned |
-| `3.7` | Optimisers | SGD, momentum, RMSProp, Adam — and precisely what problem each one was invented to fix. | planned |
+| `3.7` | Optimisers | SGD, momentum, RMSProp, Adam, AdamW and Muon — and precisely what problem each one was invented to fix. | planned |
 | `3.8` | Making deep networks trainable | Initialisation, vanishing and exploding gradients, batch normalisation and layer normalisation. | planned |
 | `3.9` | Regularisation in deep learning | Dropout, weight decay, early stopping and augmentation — keeping a large model honest. | planned |
 | `3.10` | Convolutional networks | Build one from scratch, understand what a filter learns, then classify real images. | planned |

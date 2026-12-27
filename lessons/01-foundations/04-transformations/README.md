@@ -150,9 +150,7 @@ Two things worth knowing about it afterwards:
 - On a square `M` the wrong arrangement raises nothing and returns numbers that
   are wrong in a way you cannot see. This is the 1.3 `keepdims` lesson wearing
   new clothes, and it will keep happening for the rest of your career.
-- When you read `x @ W.T` in someone's PyTorch code, that is this, and now you
-  know why the `.T` is there. Frameworks store a layer's matrix as
-  `(out_features, in_features)` for exactly the reason above.
+- Once you have written it, you will recognise it in every PyTorch layer you read.
 
 ## What "linear" actually means
 
@@ -295,9 +293,9 @@ mirror: [1, 1] -> [-1, 1]       turn:   [-1, 1] -> [-1, -1]
 
 `[1, 1]` and `[-1, -1]` are not the same point. `A` then `B` and `B` then `A`
 are different transformations, and the matrix product reflects that: swapping
-the order of a product changes the answer. This is the first operation you have
-met where that is true — numbers, dot products and additions have all been
-happily commutative until now.
+the order of a product changes the answer. Numbers, dot products and additions
+do not care about order. Projection in 1.2 did: `a` onto `b` was not `b` onto
+`a`. Matrix products are the case you will meet most often.
 
 ## Why this makes neural networks click
 

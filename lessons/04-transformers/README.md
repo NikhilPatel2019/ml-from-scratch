@@ -17,13 +17,15 @@ Attention derived rather than memorised, a byte-pair tokeniser you implement you
 | `4.3` | The transformer block | Residual connections, normalisation, feed-forward layers, and encoder versus decoder. | planned |
 | `4.4` | Tokenisation | Implement byte-pair encoding, then discover why so many odd model behaviours start right here. | planned |
 | `4.5` | Build GPT from scratch | The full architecture, written line by line and trained on a small corpus until it generates text. | planned |
-| `4.6` | Pretraining and scaling laws | What 'emergence' does and does not mean, and how compute, data and parameters trade off. | planned |
-| `4.7` | Fine-tuning | Full fine-tuning, LoRA and PEFT, and instruction tuning — adapting a model you did not train. | planned |
-| `4.8` | Alignment | RLHF and DPO: how a text predictor becomes something you can hold a conversation with. | planned |
-| `4.9` | Inference | Sampling, temperature, top-k and top-p, the KV cache, and quantisation. | planned |
-| `4.10` | Embeddings, vector search and RAG | Retrieval done properly rather than cargo-culted — and this is where lesson 1.1 comes back around. | planned |
-| `4.11` | Evaluations | The most underrated skill in applied AI, and the one that separates demos from products. | planned |
-| `4.12` | Agents and tool use | The current frontier: planning, tool calling, and where it genuinely does not work yet. | planned |
+| `4.6` | From GPT-2 to today's models | Take the GPT you wrote and swap its parts for the ones current open models use: rotary positions, RMSNorm, SwiGLU, then a mixture of experts. Measure what each swap buys. | planned |
+| `4.7` | Pretraining and scaling laws | Where training text comes from and how it is filtered, what 'emergence' does and does not mean, and how compute, data and parameters trade off. | planned |
+| `4.8` | Fine-tuning | Full fine-tuning, LoRA and PEFT, and instruction tuning — adapting a model you did not train. | planned |
+| `4.9` | Alignment | RLHF and DPO: how a text predictor becomes something you can hold a conversation with. | planned |
+| `4.10` | Reasoning models | Reinforcement learning when the answer can be checked: rewards you can verify, GRPO, and what thinking for longer buys at inference time. | planned |
+| `4.11` | Inference | Sampling, temperature, top-k and top-p, the KV cache, grouped-query attention, and quantisation. | planned |
+| `4.12` | Embeddings, vector search and RAG | Retrieval done properly rather than cargo-culted — and this is where lesson 1.1 comes back around. | planned |
+| `4.13` | Evaluations | The most underrated skill in applied AI, and the one that separates demos from products. | planned |
+| `4.14` | Agents and tool use | The current frontier: planning, tool calling, and where it genuinely does not work yet. | planned |
 
 ---
 

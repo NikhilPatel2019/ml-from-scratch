@@ -252,16 +252,16 @@
       "note": "Where you find out whether it transfers. The micro-courses are thin; the competitions and public notebooks are the real material."
     },
     {
-      "id": "papers-with-code",
+      "id": "hugging-face-trending-papers",
       "kind": "article",
-      "title": "Papers with Code",
-      "url": "https://paperswithcode.com",
+      "title": "Hugging Face, Trending Papers",
+      "url": "https://huggingface.co/papers/trending",
       "lessons": [],
       "phases": [
         2
       ],
-      "by": "Papers with Code",
-      "note": "A paper with the implementation attached. The fastest route from 'I read about this' to 'I ran this'."
+      "by": "Hugging Face",
+      "note": "New papers with their code linked. It took over from Papers with Code, which closed in 2025 and whose address now lands here."
     },
     {
       "id": "andrew-ng-machine-learning-specialization-de",
@@ -280,7 +280,7 @@
       "id": "nptel-artificial-intelligence-search-methods",
       "kind": "course",
       "title": "NPTEL, Artificial Intelligence: Search Methods for Problem Solving — Prof. Deepak Khemani, IIT Madras",
-      "url": "https://onlinecourses.nptel.ac.in/noc26_cs182/",
+      "url": "https://nptel.ac.in/courses/106106226",
       "lessons": [],
       "phases": [],
       "by": "Deepak Khemani, IIT Madras",
@@ -299,6 +299,95 @@
       ],
       "by": "Keith Galli",
       "note": "One sitting, and lesson 1.1 stops being about NumPy syntax and starts being about vectors. Watch it first if you have never used arrays."
+    },
+    {
+      "id": "transformer-explainer",
+      "kind": "interactive",
+      "title": "Transformer Explainer",
+      "url": "https://poloclub.github.io/transformer-explainer/",
+      "lessons": [
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "phases": [
+        4
+      ],
+      "by": "Georgia Tech",
+      "note": "GPT-2 running live in the browser, with every number inspectable. Change the text and watch the attention weights move."
+    },
+    {
+      "id": "karpathy-microgpt",
+      "kind": "article",
+      "title": "Andrej Karpathy, microgpt",
+      "url": "https://karpathy.ai/microgpt.html",
+      "lessons": [
+        "4.5"
+      ],
+      "phases": [
+        4
+      ],
+      "by": "Andrej Karpathy",
+      "note": "A whole GPT, training and inference, in one Python file with no dependencies. Read it the day yours works, and compare."
+    },
+    {
+      "id": "karpathy-nanochat",
+      "kind": "repo",
+      "title": "Andrej Karpathy, nanochat",
+      "url": "https://github.com/karpathy/nanochat",
+      "lessons": [
+        "4.7",
+        "4.8"
+      ],
+      "phases": [
+        4
+      ],
+      "by": "Andrej Karpathy",
+      "note": "Everything around the GPT: tokeniser, pretraining, fine-tuning, evaluation and a chat interface, small enough to read."
+    },
+    {
+      "id": "raschka-reasoning-from-scratch",
+      "kind": "book",
+      "title": "Sebastian Raschka, Build a Reasoning Model (From Scratch)",
+      "url": "https://sebastianraschka.com/reasoning-from-scratch/",
+      "lessons": [
+        "4.10"
+      ],
+      "phases": [
+        4
+      ],
+      "by": "Sebastian Raschka",
+      "note": "Starts from a small pretrained model and adds inference-time scaling, reinforcement learning and distillation, one piece at a time."
+    },
+    {
+      "id": "stanford-cs336",
+      "kind": "course",
+      "title": "Stanford CS336, Language Modeling from Scratch",
+      "url": "https://cs336.stanford.edu",
+      "lessons": [
+        "4.6",
+        "4.7",
+        "4.10"
+      ],
+      "phases": [
+        4
+      ],
+      "by": "Percy Liang, Tatsunori Hashimoto",
+      "note": "Lectures and assignments, in public. Hard, and the right target after phase 4 rather than during it."
+    },
+    {
+      "id": "mit-flow-matching-diffusion",
+      "kind": "course",
+      "title": "MIT, Introduction to Flow Matching and Diffusion Models",
+      "url": "https://diffusion.csail.mit.edu/2026/",
+      "lessons": [
+        "5.4"
+      ],
+      "phases": [
+        5
+      ],
+      "by": "MIT CSAIL",
+      "note": "Self-contained notes, and labs that build a diffusion model step by step."
     }
   ]
 }

@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-green">
-  <img alt="Lessons" src="https://img.shields.io/badge/lessons-55-blue">
+  <img alt="Lessons" src="https://img.shields.io/badge/lessons-58-blue">
   <img alt="Status: in progress" src="https://img.shields.io/badge/status-in%20progress-orange">
   <a href="https://github.com/NikhilPatel2019/ml-from-scratch/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/NikhilPatel2019/ml-from-scratch/actions/workflows/ci.yml/badge.svg"></a>
 </p>
@@ -21,7 +21,7 @@
 
 ## What this is
 
-A complete path from "I have never written a derivative" to "I built a GPT and I understand every line of it". Fifty-five lessons across five phases.
+A complete path from "I have never written a derivative" to "I built a GPT and I understand every line of it". Fifty-eight lessons across five phases.
 
 It is not a course. There are no videos to sit through and no lectures. Each lesson is a written explanation, a set of function stubs, and a test suite that tells you when you got it right. **You write every line of code.** That constraint is the entire pedagogy — in a field this saturated with copy-pasteable tutorials, the only reliable signal that you understand something is that you produced it.
 
@@ -35,7 +35,7 @@ If you want to ship an LLM feature by Friday, this is the wrong repository — g
 
 ## How it works
 
-Every lesson is one directory containing four things:
+Every lesson is one directory:
 
 | File | What it is |
 |---|---|
@@ -44,6 +44,7 @@ Every lesson is one directory containing four things:
 | `test_exercises.py` | The tests. Do not edit these. |
 | `watch.md` | Curated videos and reading, ordered, with notes on when to watch each. |
 | `notes.md` | Questions you answer in your own words when you finish. |
+| `stretch.py` | Optional and not scored: one step further. |
 
 The tests check *how* you solved it, not only the answer — some exercises reject NumPy so you implement the mechanism yourself, and others reject `for` loops so you learn to think in arrays.
 
@@ -73,7 +74,7 @@ progress
 
   Phase 2  Classical Machine Learning       ░░░░░░░░░░░░░░░░░░░░░░░░   0/13   0%
   ...
-  Overall  ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  1/55 lessons  (2%)
+  Overall  ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  1/58 lessons  (2%)
 
   Next up: 1.2 — Vector geometry
 ```
@@ -90,11 +91,11 @@ Progress is **not self-reported.** A lesson counts as complete when its tests pa
 
 | Phase | Title | Lessons | What you end up with |
 |---:|---|---:|---|
-| 0 | [Foundations](lessons/01-foundations) | 13 | Minimise a function you have never seen, from scratch |
-| 1 | [Classical ML](lessons/02-classical-ml) | 13 | A raw CSV taken to a validated, honestly-evaluated model |
-| 2 | [Deep Learning](lessons/03-deep-learning) | 14 | Your own autograd engine, training your own network |
-| 3 | [Transformers and LLMs](lessons/04-transformers) | 12 | A working GPT you wrote line by line |
-| 4 | [Production](lessons/05-production) | 3 | A model deployed, monitored, and understood |
+| 1 | [Foundations](lessons/01-foundations) | 13 | Minimise a function you have never seen, from scratch |
+| 2 | [Classical ML](lessons/02-classical-ml) | 13 | A raw CSV taken to a validated, honestly-evaluated model |
+| 3 | [Deep Learning](lessons/03-deep-learning) | 14 | Your own autograd engine, training your own network |
+| 4 | [Transformers and LLMs](lessons/04-transformers) | 14 | A working GPT you wrote line by line |
+| 5 | [Production](lessons/05-production) | 4 | A model deployed, monitored, and understood |
 
 Full detail, including the reference library, is in **[ROADMAP.md](ROADMAP.md)**.
 
@@ -103,11 +104,11 @@ Full detail, including the reference library, is in **[ROADMAP.md](ROADMAP.md)**
 ```
 lessons/                  the curriculum
   curriculum.json         single source of truth: every phase and lesson
-  00-foundations/         Phase 1 — the maths, built in code
-  01-classical-ml/        Phase 2
-  02-deep-learning/       Phase 3
-  03-transformers/        Phase 4
-  04-production/          Phase 5
+  01-foundations/         Phase 1 — the maths, built in code
+  02-classical-ml/        Phase 2
+  03-deep-learning/       Phase 3
+  04-transformers/        Phase 4
+  05-production/          Phase 5
 src/mlfs/                 the tooling
   cli.py                  the `progress` dashboard
   harness.py              shared test runner used by every lesson

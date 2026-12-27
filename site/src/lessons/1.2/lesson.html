@@ -152,11 +152,10 @@
 <ul>
   <li><strong>Least squares regression</strong> finds the projection of your data onto the space your model can reach. The rejection is the residual — your error.</li>
   <li><strong>PCA</strong> (lesson 2.12) finds the directions that leave the smallest rejection. That is all "principal component" means.</li>
-  <li><strong>Attention</strong> in a transformer decides how much of one token's vector to mix into another. The amount is a dot product; the mixing is projection.</li>
   <li><strong>Gram-Schmidt</strong>, which you meet near QR decomposition, is literally "project, subtract the projection, repeat".</li>
 </ul>
 
-<p>You are writing four lines. They come back for the rest of the curriculum.</p>
+<p>You are writing four lines. They come back for the rest of the curriculum. (Attention, in phase 4, reuses the dot product but not the split: dot products decide the weights, and the mixing is a weighted average.)</p>
 
 <h2>Where these formulas come from</h2>
 

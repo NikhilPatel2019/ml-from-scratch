@@ -191,12 +191,12 @@ not" is one of the most reused moves in the field:
   your model can reach. The rejection is the residual — your error.
 - **PCA** (lesson 2.12) finds the directions that leave the smallest rejection.
   That is all "principal component" means.
-- **Attention** in a transformer decides how much of one token's vector to mix
-  into another. The amount is a dot product; the mixing is projection.
 - **Gram-Schmidt**, which you will meet if you go near QR decomposition, is
   literally "project, subtract the projection, repeat".
 
 You are writing four lines. They come back for the rest of the curriculum.
+(Attention, in phase 4, reuses the dot product but not the split: dot products
+decide the weights, and the mixing is a weighted average.)
 
 ## Never compare floats with ==
 

@@ -1376,9 +1376,7 @@
     panel.appendChild(sh);
 
     panel.appendChild(el("p", "step-lead",
-      c.total + " functions in exercises.py. They come in pairs: each does the same " +
-      "maths twice, once by hand so you own the mechanism, once vectorised so you can " +
-      "actually use it. " + (c.fromRunner
+      c.total + " functions in exercises.py, each with its own test. " + (c.fromRunner
         ? "The runner owns these rows."
         : "Tick each one off as its tests pass.")));
 
@@ -1393,15 +1391,6 @@
       p.appendChild(el("code", null, "no loops"));
       p.appendChild(document.createTextNode(
         ", a Python loop over a NumPy array costs roughly 200× in speed."));
-    }));
-
-    panel.appendChild(noteBox("Then run the benchmark", function (p) {
-      p.appendChild(document.createTextNode("Once every test passes, "));
-      p.appendChild(el("code", null, "python " + (l.dir || "") + "/exercises.py"));
-      p.appendChild(document.createTextNode(
-        " times your loop against your vectorised version over two million elements. " +
-        "Expect 100–200×. That number is why ML is written in NumPy and not in loops — " +
-        "and a GPU widens it by roughly another 100×."));
     }));
 
     /* Whatever else the lesson author wrote for this step goes below. */
