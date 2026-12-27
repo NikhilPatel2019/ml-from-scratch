@@ -38,7 +38,8 @@ because "one, three" is heard as thirteen. Never show how an exercise is solved.
   save it as `voice/d8.m4a` under the line's name, and run `voice.py` again to measure it.
 - **Render.** `node videos/render.mjs what-a-matrix-does` writes the film, its subtitles and
   its YouTube description, with chapters, to `videos/out/`. `--only flat,ml` redraws those
-  chapters and keeps the rest. `--sound` changes only the sound. `--stills 2,9,21` writes
+  chapters and keeps the rest. `--resume` carries on after an interruption, such as the
+  computer going to sleep. `--sound` changes only the sound. `--stills 2,9,21` writes
   those seconds as pictures.
 
 Rendering needs Node 22 or later, Chrome and ffmpeg, and nothing to install. The notes and

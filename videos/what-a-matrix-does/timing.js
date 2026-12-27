@@ -139,5 +139,161 @@ var TIMING = {
  "e2": {
   "seconds": 11.079,
   "said": "af_heart 0.92: Notice what stayed the same. Straight lines are still straight. Lines that ran side by side still do. The gaps between them are still even. And the origin has not moved."
+ },
+ "e3": {
+  "seconds": 11.738,
+  "said": "af_heart 0.92: That is not luck. Adding one more blue arrow to a recipe always moves you by the same amount, wherever you started from. So the sheet can stretch, and it can tilt, but it can never bend."
+ },
+ "e4": {
+  "seconds": 4.503,
+  "said": "af_heart 0.92: A movement like this is called linear. That is the linear, in linear algebra."
+ },
+ "f1": {
+  "seconds": 8.888,
+  "said": "af_heart 0.92: You may have been taught a different method at school. Go along a row, go down the vector, multiply in pairs, and add. Let us try it on our first point."
+ },
+ "f2": {
+  "seconds": 6.473,
+  "said": "af_heart 0.92: Top row. Two times two is four. Minus one times one is minus one. Together, that makes three."
+ },
+ "f3": {
+  "seconds": 6.014,
+  "said": "af_heart 0.92: Bottom row. Zero times two is nothing. Three times one is three. So that makes three as well."
+ },
+ "f4": {
+  "seconds": 7.118,
+  "said": "af_heart 0.92: Three across, three up. It is the same answer as before, because it is the same arithmetic, done in a different order."
+ },
+ "f5": {
+  "seconds": 5.1,
+  "said": "af_heart 0.92: So use the rows when you want to calculate. Use the columns when you want to understand."
+ },
+ "g1": {
+  "seconds": 7.697,
+  "said": "af_heart 0.92: Let us practise reading. I will show you a matrix. Look at its two columns, and picture where the arrows go, before I show you."
+ },
+ "g2": {
+  "seconds": 1.289,
+  "said": "af_heart 0.92: Here is the first one."
+ },
+ "g2b": {
+  "seconds": 6.776,
+  "said": "af_heart 0.92: The blue arrow becomes twice as long. The orange arrow stays where it was. So everything gets twice as wide."
+ },
+ "g3": {
+  "seconds": 0.903,
+  "said": "af_heart 0.92: The second one."
+ },
+ "g3b": {
+  "seconds": 7.347,
+  "said": "af_heart 0.92: This time blue stays, and orange leans over to the right. The bottom edge does not move, and the top slides sideways."
+ },
+ "g4": {
+  "seconds": 0.87,
+  "said": "af_heart 0.92: The third one."
+ },
+ "g4b": {
+  "seconds": 4.595,
+  "said": "af_heart 0.92: Blue flips over to point left, and orange stays. So this matrix is a mirror."
+ },
+ "g5": {
+  "seconds": 0.908,
+  "said": "af_heart 0.92: And the last one."
+ },
+ "g5b": {
+  "seconds": 7.978,
+  "said": "af_heart 0.92: Blue now points up. Orange now points left. Both arrows have made a quarter turn, so the whole picture has made a quarter turn."
+ },
+ "g6": {
+  "seconds": 4.713,
+  "said": "af_heart 0.92: Notice that you did not need four formulas. Each time, you read two arrows."
+ },
+ "i1": {
+  "seconds": 6.303,
+  "said": "af_heart 0.92: Now for a strange one. Blue goes two right, and one up. Orange goes one left, and half a step down."
+ },
+ "i2": {
+  "seconds": 8.726,
+  "said": "af_heart 0.92: Look at the arrows. They both lie along the same line. So every recipe you make from them stays on that line, and the whole sheet is crushed onto it."
+ },
+ "i3": {
+  "seconds": 12.557,
+  "said": "af_heart 0.92: Something has been lost here, and it is worth seeing exactly what. Take the point one right, two up. One blue takes us out along the line. Two orange bring us all the way back. We land on the origin."
+ },
+ "i4": {
+  "seconds": 5.886,
+  "said": "af_heart 0.92: But the origin also lands on the origin. Two different starting points, and one landing point."
+ },
+ "i5": {
+  "seconds": 6.724,
+  "said": "af_heart 0.92: So if I tell you that a point ended up here, you cannot tell me where it came from. No matrix can undo this one."
+ },
+ "i6": {
+  "seconds": 6.598,
+  "said": "af_heart 0.92: A matrix like this is called singular, and you can spot one from its columns. They point along the same line."
+ },
+ "j1": {
+  "seconds": 6.308,
+  "said": "af_heart 0.92: Does this only work on flat paper? Not at all. Let us add a third arrow, pointing straight up off the page."
+ },
+ "j2": {
+  "seconds": 8.325,
+  "said": "af_heart 0.92: Three arrows, so the matrix has three columns. And each arrow now needs three numbers: how far right, how far back, and how far up."
+ },
+ "j3": {
+  "seconds": 6.073,
+  "said": "af_heart 0.92: The rule has not changed. Each column says where one arrow lands, and all of space follows along."
+ },
+ "j4": {
+  "seconds": 5.066,
+  "said": "af_heart 0.92: It can go flat, too. Drop the third arrow onto the floor, and the cube goes down with it."
+ },
+ "j5": {
+  "seconds": 5.934,
+  "said": "af_heart 0.92: Now look along the floor from the side. There is no height left at all, and no matrix can bring it back."
+ },
+ "k1": {
+  "seconds": 5.481,
+  "said": "af_heart 0.92: So why does machine learning use matrices everywhere? Because data is made of arrows too."
+ },
+ "k2": {
+  "seconds": 9.873,
+  "said": "af_heart 0.92: Describe a house by its size and its age, and you have two numbers. That is one arrow, or one point on the sheet. A thousand houses are a thousand points."
+ },
+ "k3": {
+  "seconds": 9.067,
+  "said": "af_heart 0.92: A layer in a neural network moves all of those points with a matrix. Then it adds a shift, and a small bend, and passes them on to the next layer."
+ },
+ "k4": {
+  "seconds": 14.495,
+  "said": "af_heart 0.92: Nobody picks the numbers in that matrix by hand. Training means changing them a little at a time. That moves the arrows, and the points follow, until they land somewhere useful. Here, the two groups end up on two sides of a line."
+ },
+ "k5": {
+  "seconds": 7.316,
+  "said": "af_heart 0.92: When you hear that a model has billions of numbers inside it, most of them are sitting in matrices, telling arrows where to land."
+ },
+ "l1": {
+  "seconds": 2.997,
+  "said": "af_heart 0.92: Let us bring it together. There are three things to remember."
+ },
+ "l2": {
+  "seconds": 3.144,
+  "said": "af_heart 0.92: One. The columns of a matrix are where the arrows land."
+ },
+ "l3": {
+  "seconds": 3.692,
+  "said": "af_heart 0.92: Two. Every point keeps its recipe, and follows the arrows."
+ },
+ "l4": {
+  "seconds": 5.423,
+  "said": "af_heart 0.92: Three. If the arrows fall onto one line, everything goes flat, and you cannot get it back."
+ },
+ "l5": {
+  "seconds": 8.022,
+  "said": "af_heart 0.92: Here is one to take away with you. What does this matrix do? Read its columns, ask where each arrow lands, and tell me in the comments."
+ },
+ "l6": {
+  "seconds": 10.024,
+  "said": "af_heart 0.92: If you would like to write this yourself, in code, there is a free lesson linked below. And the next question is a good one: how do you undo a matrix? Thank you for watching."
  }
 };

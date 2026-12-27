@@ -2,6 +2,7 @@
  *
  *   node videos/render.mjs what-a-matrix-does                  every shape the scene has
  *   node videos/render.mjs what-a-matrix-does --only flat,ml   redraw those chapters, keep the rest
+ *   node videos/render.mjs what-a-matrix-does --resume         carry on after an interruption: draw only what is missing
  *   node videos/render.mjs what-a-matrix-does --sound          new sound on the pictures from last time
  *   node videos/render.mjs what-a-matrix-does --stills 2,9,21  a few seconds as pictures, to check first
  *   node videos/render.mjs two-arrows --tall                   one shape; --wide for the other
@@ -25,7 +26,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const [name, ...flags] = process.argv.slice(2);
 const folder = join(HERE, name || "");
 if (!name || !existsSync(join(folder, "scene.js"))) {
-  throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--only key,key | --sound | --stills 1,2,3]");
+  throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--only key,key | --resume | --sound | --stills 1,2,3]");
 }
 const value = (flag) => (flags.includes(flag) ? flags[flags.indexOf(flag) + 1].split(",") : null);
 
@@ -106,8 +107,10 @@ async function openTab(port, shape) {
   let id = 0;
   socket.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m); waiting.delete(m.id); };
   const evaluate = async (expression) => {
-    const reply = await new Promise((ok) => {
-      waiting.set(++id, ok);
+    /* If the computer sleeps, Chrome may never answer again. Stop, and say how to carry on. */
+    const reply = await new Promise((ok, no) => {
+      const lost = setTimeout(no, 90_000, new Error("Chrome stopped answering. Run again with --resume."));
+      waiting.set(++id, (m) => { clearTimeout(lost); ok(m); });
       socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
     });
     const { result, exceptionDetails } = reply.result ?? {};
@@ -143,7 +146,7 @@ function pieces(shape) {
 async function renderPictures() {
   const only = value("--only");
   const jobs = shapes.flatMap((shape) => pieces(shape)
-    .filter((p) => !existsSync(p.file) || (!flags.includes("--sound") && (!only || only.includes(p.key))))
+    .filter((p) => !existsSync(p.file) || (!flags.includes("--sound") && !flags.includes("--resume") && (!only || only.includes(p.key))))
     .map((p) => ({ ...p, shape })));
   if (!jobs.length) return;
   await withChrome(async (open) => {
