@@ -483,11 +483,267 @@ var Widgets = (function () {
     mount.appendChild(f.root);
   }
 
+  /* ==========================================================
+     4. axis lab — name an axis, watch it disappear
+     ========================================================== */
+  function axisLab(mount) {
+    var CW = 46, CH = 38, GAP = 6;          // one cell, and the space between cells
+    var LEFT = 30, TOP = 26, SEP = 18;      // room for the axis labels; gap before results
+    var STEP = 520, MOVE = 420;             // ms between rows arriving; ms for one to travel
+    var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    var n = 2, d = 3;                       // the lesson's own table: [[1, 2, 3], [4, 5, 6]]
+    var op = "x";                           // "x" shows the table; "all", 0 or 1 sums it
+    var keep = false;
+    var timers = [];
+    var X = [], cells = [], res = [];
+
+    var f = frame("Name an axis, watch it disappear", "X.sum(axis=…) on the table above");
+
+    var scroller = el("div", "ax-wrap");
+    var stage = el("div", "ax-stage");
+    stage.setAttribute("role", "img");
+    scroller.appendChild(stage);
+    f.body.appendChild(scroller);
+
+    var line = el("div", "ax-shape");
+    line.setAttribute("aria-live", "polite");
+    f.body.appendChild(line);
+
+    /* ---- controls ---- */
+    var ctrls = el("div", "ctrls");
+    var opBtns = [];
+    ctrls.appendChild(el("span", "ctrl-label", "call"));
+    [["X", "x"], ["sum()", "all"], ["sum(axis=0)", 0], ["sum(axis=1)", 1]].forEach(function (row) {
+      var btn = el("button", "pill", row[0]);
+      btn.type = "button";
+      btn.addEventListener("click", function () { op = row[1]; run(); });
+      opBtns.push([btn, row[1]]);
+      ctrls.appendChild(btn);
+    });
+    var keepBtn = el("button", "pill", "keepdims");
+    keepBtn.type = "button";
+    keepBtn.setAttribute("aria-pressed", "false");
+    keepBtn.addEventListener("click", function () { keep = !keep; run(); });
+    ctrls.appendChild(keepBtn);
+    f.body.appendChild(ctrls);
+
+    var size = el("div", "ctrls");
+    function stepper(label, get, set, lo, hi) {
+      size.appendChild(el("span", "ctrl-label", label));
+      [["−", -1], ["+", 1]].forEach(function (row) {
+        var btn = el("button", "pill", row[0]);
+        btn.type = "button";
+        btn.setAttribute("aria-label", (row[1] < 0 ? "fewer " : "more ") + label);
+        btn.addEventListener("click", function () {
+          var v = get() + row[1];
+          if (v < lo || v > hi) return;
+          set(v);
+          build();
+          run();
+        });
+        size.appendChild(btn);
+      });
+    }
+    stepper("rows", function () { return n; }, function (v) { n = v; }, 1, 4);
+    stepper("columns", function () { return d; }, function (v) { d = v; }, 1, 5);
+    f.body.appendChild(size);
+
+    foot(f.root, [b("Try this: "),
+      "make it 3 × 2 — the same six numbers in a different shape — and say each result's shape " +
+      "before you press. Start from the tuple, strike out the axis you name, and read what is left. " +
+      "Then try 1 × 4 with axis=0: no number changes, and the shape still does."]);
+
+    /* ---- geometry ---- */
+    function cx(j) { return LEFT + j * (CW + GAP); }
+    function cy(i) { return TOP + i * (CH + GAP); }
+    function resX() { return cx(d) - GAP + SEP; }   // the column of row totals
+    function resY() { return cy(n) - GAP + SEP; }   // the row of column totals
+
+    function place(node, x, y) {
+      node.style.left = x + "px";
+      node.style.top = y + "px";
+      node.style.width = CW + "px";
+      node.style.height = CH + "px";
+    }
+
+    var lab0, lab1, ruleH, ruleV;
+
+    function build() {
+      clear();
+      stage.textContent = "";
+      X = []; cells = []; res = [];
+      for (var i = 0; i < n; i++) {
+        X.push([]);
+        cells.push([]);
+        for (var j = 0; j < d; j++) {
+          X[i].push(i * d + j + 1);
+          var ghost = el("div", "ax-ghost", String(X[i][j]));
+          place(ghost, cx(j), cy(i));
+          stage.appendChild(ghost);
+          var c = el("div", "ax-cell", String(X[i][j]));
+          place(c, cx(j), cy(i));
+          stage.appendChild(c);
+          cells[i].push(c);
+        }
+      }
+
+      lab1 = el("div", "ax-lab", "axis 1 →");
+      lab1.style.left = LEFT + "px";
+      lab1.style.top = "4px";
+      lab0 = el("div", "ax-lab ax-lab-v", "axis 0 →");
+      lab0.style.left = "6px";
+      lab0.style.top = TOP + "px";
+      stage.appendChild(lab1);
+      stage.appendChild(lab0);
+
+      ruleH = el("div", "ax-rule");
+      ruleH.style.left = LEFT + "px";
+      ruleH.style.top = (resY() - SEP / 2) + "px";
+      ruleH.style.width = (cx(d) - GAP - LEFT) + "px";
+      ruleH.style.height = "1px";
+      ruleV = el("div", "ax-rule");
+      ruleV.style.left = (resX() - SEP / 2) + "px";
+      ruleV.style.top = TOP + "px";
+      ruleV.style.width = "1px";
+      ruleV.style.height = (cy(n) - GAP - TOP) + "px";
+      stage.appendChild(ruleH);
+      stage.appendChild(ruleV);
+
+      stage.style.width = (resX() + CW + 4) + "px";
+      stage.style.height = (resY() + CH + 4) + "px";
+    }
+
+    function clear() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+    function later(ms, fn) {
+      if (still) fn(); else timers.push(setTimeout(fn, ms));
+    }
+
+    /* ---- the shape line ---- */
+    function tuple(dims) {
+      var t = el("span", "tup");
+      t.appendChild(document.createTextNode("("));
+      dims.forEach(function (dim, k) {
+        if (k) t.appendChild(document.createTextNode(", "));
+        t.appendChild(el("span", dim.cls || null, String(dim.v)));
+      });
+      t.appendChild(document.createTextNode(dims.length === 1 ? ",)" : ")"));
+      return t;
+    }
+
+    function shapeLine() {
+      line.textContent = "";
+      var named = op === "all" ? [0, 1] : op === "x" ? [] : [op];
+      var before = [n, d].map(function (v, k) {
+        return { v: v, cls: named.indexOf(k) > -1 ? "gone" : null };
+      });
+      line.appendChild(el("span", "k", "X.shape"));
+      line.appendChild(tuple(before));
+      if (op === "x") {
+        line.appendChild(el("span", "hint", "pick a sum and watch which number goes"));
+        return;
+      }
+      var after = [];
+      [n, d].forEach(function (v, k) {
+        if (named.indexOf(k) === -1) after.push({ v: v });
+        else if (keep) after.push({ v: 1, cls: "kept" });
+      });
+      var call = "X.sum(" + (op === "all" ? "" : "axis=" + op) +
+        (keep ? (op === "all" ? "" : ", ") + "keepdims=True" : "") + ")";
+      line.appendChild(el("span", "arrow", "→"));
+      line.appendChild(el("code", "k", call + ".shape"));
+      var out = tuple(after);
+      out.classList.add("res");
+      line.appendChild(out);
+
+      var words = op === "all"
+        ? "Both axes named, so both disappear."
+        : "axis " + op + " named, so the " + (op === 0 ? n : d) + " " +
+          (keep ? "shrinks to 1 instead of disappearing." : "disappears.");
+      line.appendChild(el("span", "why", words));
+      stage.setAttribute("aria-label", "A " + n + " by " + d + " table. " + call +
+        " gives shape " + out.textContent + ".");
+    }
+
+    /* ---- the motion ---- */
+    function run() {
+      clear();
+      opBtns.forEach(function (row) { row[0].classList.toggle("on", row[1] === op); });
+      keepBtn.classList.toggle("on", keep);
+      keepBtn.setAttribute("aria-pressed", keep ? "true" : "false");
+      res.forEach(function (r) { r.remove(); });
+      res = [];
+      cells.forEach(function (row) {
+        row.forEach(function (c) { c.style.transform = ""; c.classList.remove("gone"); });
+      });
+      lab0.classList.toggle("hot", op === 0 || op === "all");
+      lab1.classList.toggle("hot", op === 1 || op === "all");
+      ruleH.classList.toggle("on", op === 0 || op === "all");
+      ruleV.classList.toggle("on", op === 1 || op === "all");
+      shapeLine();
+      if (op === "x") {
+        stage.setAttribute("aria-label", "A " + n + " by " + d + " table holding 1 to " + (n * d) + ".");
+        return;
+      }
+
+      /* One result cell per thing that survives; each source cell travels to
+         its own result along the named axis, and the total climbs as it lands. */
+      var targets;
+      if (op === 0) targets = X[0].map(function (_, j) { return [cx(j), resY()]; });
+      else if (op === 1) targets = X.map(function (_, i) { return [resX(), cy(i)]; });
+      else targets = [[resX(), resY()]];
+      var totals = targets.map(function () { return 0; });
+      targets.forEach(function (t) {
+        var r = el("div", "ax-res", "0");
+        place(r, t[0], t[1]);
+        stage.appendChild(r);
+        res.push(r);
+      });
+      later(30, function () { res.forEach(function (r) { r.classList.add("on"); }); });
+
+      /* The order things arrive in: down the rows for axis 0, across the
+         columns for axis 1, and every cell in reading order for sum(). */
+      var waves = [];
+      if (op === 0) {
+        for (var i = 0; i < n; i++) waves.push(X[i].map(function (_, j) { return [i, j, j]; }));
+      } else if (op === 1) {
+        for (var j = 0; j < d; j++) waves.push(X.map(function (_, i) { return [i, j, i]; }));
+      } else {
+        for (var a = 0; a < n; a++) for (var c = 0; c < d; c++) waves.push([[a, c, 0]]);
+      }
+      var gap = op === "all" ? STEP / 2.2 : STEP;
+      waves.forEach(function (wave, w) {
+        later(200 + w * gap, function () {
+          wave.forEach(function (m) {
+            var node = cells[m[0]][m[1]];
+            var t = targets[m[2]];
+            node.style.transform = "translate(" + (t[0] - cx(m[1])) + "px," + (t[1] - cy(m[0])) + "px)";
+            node.classList.add("gone");
+          });
+        });
+        later(200 + w * gap + MOVE, function () {
+          wave.forEach(function (m) {
+            totals[m[2]] += X[m[0]][m[1]];
+            res[m[2]].textContent = String(totals[m[2]]);
+          });
+        });
+      });
+    }
+
+    build();
+    run();
+    mount.appendChild(f.root);
+  }
+
   /* ========================================================== */
   var BUILDERS = {
     vectorlab: vectorLab,
     dotsteps: dotSteps,
-    search: searchDemo
+    search: searchDemo,
+    axislab: axisLab
   };
 
   return {

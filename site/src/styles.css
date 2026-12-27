@@ -673,6 +673,51 @@ tbody tr:last-child td { border-bottom: 0; }
 .total-line .eq { font-family: var(--f-mono); font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .total-line .sum { font-family: var(--f-mono); font-size: 20px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; margin-left: auto; }
 
+/* axis lab */
+.ax-wrap { overflow-x: auto; padding-bottom: 4px; }
+.ax-stage { position: relative; margin: 2px 0 0; }
+.ax-cell, .ax-res, .ax-ghost {
+  position: absolute; display: grid; place-items: center; border-radius: 7px;
+  font-family: var(--f-mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.ax-cell {
+  border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink);
+  transition: transform .42s cubic-bezier(.2, .7, .2, 1), opacity .42s ease-in;
+}
+/* A cell travels to its total and is absorbed there. The ghost underneath
+   keeps the table it came from readable while the totals build. */
+.ax-cell.gone { opacity: 0; }
+.ax-ghost { border: 1px dashed var(--rule-firm); color: var(--ink-3); opacity: .55; }
+.ax-res {
+  border: 1.5px solid var(--accent); background: var(--accent-wash);
+  color: var(--accent-ink); font-weight: 600; z-index: 1;
+  opacity: 0; transform: scale(.9); transition: opacity .25s, transform .25s;
+}
+.ax-res.on { opacity: 1; transform: none; }
+.ax-lab {
+  position: absolute; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .05em;
+  color: var(--ink-3); white-space: nowrap; transition: color .2s;
+}
+.ax-lab-v { writing-mode: vertical-rl; }
+.ax-lab.hot { color: var(--accent-ink); font-weight: 600; }
+.ax-rule { position: absolute; background: var(--rule-firm); opacity: 0; transition: opacity .2s; }
+.ax-rule.on { opacity: 1; }
+.ax-shape {
+  margin-top: 14px; padding: 12px 15px; border-radius: 9px;
+  background: var(--surface-2); border: 1px solid var(--rule);
+  display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap;
+  font-family: var(--f-mono); font-variant-numeric: tabular-nums;
+}
+.ax-shape .k { font-size: 11.5px; color: var(--ink-3); }
+.ax-shape .tup { font-size: 16px; color: var(--ink); }
+.ax-shape .tup .gone { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--ink-3); }
+.ax-shape .tup .kept { color: var(--accent-ink); font-weight: 600; }
+.ax-shape .tup.res { font-size: 20px; font-weight: 600; color: var(--accent-ink); }
+.ax-shape .arrow { color: var(--ink-3); }
+.ax-shape .hint, .ax-shape .why {
+  flex-basis: 100%; font-family: var(--f-body); font-size: 13px; color: var(--ink-2);
+}
+
 /* search demo */
 .searchgrid { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 22px; align-items: start; }
 .sliders { display: flex; flex-direction: column; gap: 13px; }
