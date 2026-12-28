@@ -52,6 +52,8 @@ the hum underneath are arithmetic, in `sound.mjs`, so there is no music to licen
    a Short that points to the film. The title, tags and playlist are in `video.json`, the
    description is in `videos/out/`, and the `.srt` is the subtitles. Name the lesson there
    and never in the film: a description can be edited after publishing and a film cannot.
+   Answer Yes to YouTube's question about AI use, because the narrator is an AI voice. That
+   answer adds YouTube's own label, so the description does not repeat it.
 3. Put the 11-character id in `video.json` under `"youtube"`, run `python site/build.py`, and
    commit both. The lesson then plays the film. While the id is `null` it shows nothing.
 4. Name related films under `needs` and `next` in `video.json`. Once they are published,
