@@ -4,8 +4,13 @@ Films that explain one idea from a lesson, drawn in code.
 
 | Folder | What it is |
 |---|---|
+| `start-here/` | The introduction to the course, for the home page. |
 | `what-a-matrix-does/` | The full explanation behind lesson 1.4, for someone who has never met a matrix. |
 | `two-arrows/` | Its trailer: 42 seconds, wide and tall, for people scrolling past. |
+
+A film has the number of its lesson: `"lesson": "1.4"` in `video.json` makes it 1.4 on the site
+and in the title that `render.mjs` writes for YouTube. `"lesson": "home"` is the introduction,
+which has no number. The films are made in lesson order. Never say or show the number in the film.
 
 A `scene.js` is a pure function of time: `draw(ctx, t)` paints one frame and remembers
 nothing, so the preview and the finished file are the same picture. The longer films share
@@ -49,14 +54,14 @@ the hum underneath are arithmetic, in `sound.mjs`, so there is no music to licen
 
 1. Watch the finished film with the sound on. Nothing is uploaded before it is approved.
 2. Upload the wide file as an ordinary video and add it to its playlist. Upload a trailer as
-   a Short that points to the film. The title, tags and playlist are in `video.json`, the
-   description is in `videos/out/`, and the `.srt` is the subtitles. Name the lesson there
+   a Short that points to the film. The tags and playlist are in `video.json`, the title and
+   description are in `videos/out/`, and the `.srt` is the subtitles. Name the lesson there
    and never in the film: a description can be edited after publishing and a film cannot.
    Answer Yes to YouTube's question about AI use, because the narrator is an AI voice. That
    answer adds YouTube's own label, so the description does not repeat it.
 3. Put the 11-character id in `video.json` under `"youtube"`, run `python site/build.py`, and
-   commit both. The lesson and the home page then play the film. While the id is `null` they
-   show nothing. Save its thumbnail, 960 pixels wide, as `poster.webp` beside `video.json`:
+   commit both. The lesson, or the home page, then plays the film. While the id is `null` it
+   shows nothing. Save its thumbnail, 960 pixels wide, as `poster.webp` beside `video.json`:
    the page shows that picture and asks nothing of YouTube until play is pressed.
 4. Name related films under `needs` and `next` in `video.json`. Once they are published,
    the next render writes their links into the description.
