@@ -906,7 +906,8 @@
     var body = el("div", "watch-body");
     var top = el("span", "watch-top");
     top.appendChild(el("span", "watch-title", v.title));
-    top.appendChild(el("span", "watch-len", Math.round(v.seconds) + " s · made for this lesson"));
+    top.appendChild(el("span", "watch-len", (v.seconds < 90 ? Math.round(v.seconds) + " s" : "~" + Math.round(v.seconds / 60) + " min") +
+      " · made for this lesson"));
     body.appendChild(top);
     body.appendChild(el("span", "watch-why", v.why));
     row.appendChild(body);
