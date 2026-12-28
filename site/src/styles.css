@@ -1156,6 +1156,8 @@ figcaption {
 
 /* Last, so that they win over the rules above. */
 @media (max-width: 560px) {
+  .film-play { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .film-play::after { left: 18px; top: 14px; border-width: 9px 0 9px 14px; }
   .stepper { gap: 4px; }
   .step-btn { flex: 1 1 0; min-width: 0; padding: 10px 8px 12px; }
   .step-label { font-size: 14px; }
