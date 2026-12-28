@@ -238,6 +238,9 @@ function describe() {
     video.seconds = scene.duration;
     writeFileSync(about, `${JSON.stringify(video, null, 2)}\n`);
   }
+  /* A film has the number of its lesson, on YouTube as on the site, and so does its trailer. */
+  const { lesson } = video.trailer_for ? filmOf(video.trailer_for) : video;
+  writeFileSync(join(out, `${name}.title.txt`), `${lesson === "home" ? "" : `${lesson} `}${video.upload.title}\n`);
   const related = [["Watch first", video.needs], ["Watch next", video.next]].map(([title, films]) => {
     const rows = (films ?? []).map((f) => ({ why: f.why, film: filmOf(f.film) })).filter((f) => link(f.film));
     return rows.length ? `${title}:\n${rows.map((r) => `- ${r.film.title}: ${link(r.film)}\n  ${r.why}`).join("\n")}` : null;

@@ -358,7 +358,7 @@
                  sub: l.phase.title,
                  act: l.written ? function () { goLesson(l.id); } : goHome });
       if (l.video) {
-        out.push({ kind: "video", label: l.video.title, sub: "Lesson " + l.id + ", " + filmLength(l.video),
+        out.push({ kind: "video", label: l.id + " " + l.video.title, sub: "Video, " + filmLength(l.video),
                    act: function () { openStep(l.id, "lesson"); } });
       }
       (l.headings || []).forEach(function (h) {
@@ -605,15 +605,14 @@
     }
     top.appendChild(say);
 
-    /* One video at the top: the lesson you are on if it has one, or else the first. */
-    var l = to && to.video ? to : allLessons.filter(function (x) { return x.video; })[0];
-    if (l) {
+    /* The course's own introduction. A lesson's video belongs to its lesson. */
+    if (data.video) {
+      top.classList.add("has-film");
       var fig = el("figure", "hero-film");
-      fig.appendChild(filmPlayer(l.video));
+      fig.appendChild(filmPlayer(data.video));
       var cap = el("figcaption");
-      cap.appendChild(el("span", "film-title", l.video.title));
+      cap.appendChild(el("span", "film-title", data.video.title));
       var links = el("span", "film-links");
-      links.appendChild(lessonLink(null, l, "Open its lesson, " + l.id));
       links.appendChild(outLink(null, CHANNEL, "More on YouTube"));
       cap.appendChild(links);
       fig.appendChild(cap);
@@ -1012,10 +1011,12 @@
     return play;
   }
 
-  function filmRow(v) {
+  /* A video has the number of its lesson. */
+  function filmRow(l) {
+    var v = l.video;
     var row = el("div", "watch-film");
     row.appendChild(filmPlayer(v));
-    row.appendChild(el("span", "film-title", v.title));
+    row.appendChild(el("span", "film-title", l.id + " " + v.title));
     row.appendChild(el("span", "watch-why", v.why));
     row.appendChild(outLink("film-out", "https://www.youtube.com/watch?v=" + (v.youtube.wide || v.youtube.tall),
       "Open on YouTube"));
@@ -1034,7 +1035,7 @@
     box.appendChild(head);
 
     var list = el("div", "watch-list");
-    if (l.video) list.appendChild(filmRow(l.video));
+    if (l.video) list.appendChild(filmRow(l));
     (w.before || []).forEach(function (v, i) {
       var a = el("a", "watch-row");
       a.href = v.url;
@@ -1683,8 +1684,10 @@
   });
 
   var narrow = window.matchMedia("(max-width: 940px)");
-  function syncRail() { if (!narrow.matches) rail.hidden = false; }
-  window.addEventListener("resize", syncRail);
+  narrow.addEventListener("change", function () {
+    rail.hidden = narrow.matches;
+    toggle.setAttribute("aria-expanded", "false");
+  });
 
   /* ---------- theme ----------
      head.html already applied any saved choice before first paint; this only

@@ -250,7 +250,7 @@ def code_spans(text: str) -> list:
 
 
 def published_videos() -> dict[str, dict]:
-    """Lesson id -> its own video, for every video that is on YouTube.
+    """Lesson id, or "home" -> its own video, for every video that is on YouTube.
 
     Each folder in videos/ says which lesson it belongs to. A video exists in two
     shapes, wide and tall, and each has a YouTube id once it is published and null
@@ -306,6 +306,8 @@ def main() -> int:
     }
 
     videos = published_videos()
+    if "home" in videos:
+        trimmed["video"] = videos.pop("home")
 
     # Practice lists exercises from every written lesson, so they travel with the
     # curriculum data rather than being restated in the page.
@@ -349,6 +351,10 @@ def main() -> int:
     missing = advertised - set(sections)
     if missing:
         sys.exit(f"lessons marked available with no content: {sorted(missing)}")
+
+    unplaced = set(videos) - set(sections)
+    if unplaced:
+        sys.exit(f"videos for lessons with no content: {sorted(unplaced)}")
 
     orphans = set(sections) - known
     if orphans:

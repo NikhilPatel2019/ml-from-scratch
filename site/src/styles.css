@@ -228,7 +228,8 @@ code, kbd { font-family: var(--f-mono); }
 .wrap.is-setup { max-width: 800px; }
 .wrap.is-setup .hero-h1 { font-size: 36px; }
 .setup-lede { max-width: 62ch; }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 44px; align-items: center; }
+.hero { max-width: 640px; }
+.hero.has-film { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 44px; align-items: center; }
 .hero-h1 {
   font-family: var(--f-display); font-size: 44px; font-weight: 600;
   letter-spacing: -.022em; line-height: 1.1; margin: 0;
@@ -785,8 +786,8 @@ figcaption {
   .brand-mark { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
   .railtoggle { padding-left: 9px; padding-right: 9px; }
 }
-@media (max-width: 1240px) { .hero { gap: 32px; } .hero-h1 { font-size: 38px; } }
-@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero-film { max-width: 640px; } }
+@media (max-width: 1240px) { .hero.has-film { gap: 32px; } .hero-h1 { font-size: 38px; } }
+@media (max-width: 1080px) { .hero.has-film { grid-template-columns: minmax(0, 1fr); } .hero-film { max-width: 640px; } }
 @media (max-width: 720px) {
   .how, .planned-list { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .planned-list { gap: 12px; }
