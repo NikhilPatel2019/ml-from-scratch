@@ -8,12 +8,6 @@
 
 <p><strong>How far apart are they?</strong> Stand at one and walk to the other. That is <strong>distance</strong>, and it is Pythagoras again — the same formula as <code>magnitude</code>, applied to the gap between the two points instead of to one point.</p>
 
-<div class="codeblock">
-<pre><code class="language-python">distance(a, b)  =  |a - b|</code></pre>
-</div>
-
-<p>Read it right to left: subtract to get the vector from <code>b</code> to <code>a</code>, then take its length. You already have <code>magnitude</code>. Distance is <code>magnitude</code> of the difference, and that is the whole of exercises 1 and 2.</p>
-
 <p><strong>Do they point the same way?</strong> Ignore how long each one is; ask only about direction. That is the <strong>angle</strong>, and cosine similarity — which you already wrote — is one step away from it.</p>
 
 <p>Two vectors can be far apart and point identically. Two vectors can be close together and point in different directions. Neither measure is wrong. They answer different questions.</p>
@@ -82,88 +76,11 @@
 
 <p>There is a shortcut worth knowing. <strong>If every vector is normalised to length 1, the two measures rank identically.</strong> They are not equal — still different numbers — but sorting by one gives the same order as sorting by the other. That is why production vector databases store embeddings pre-normalised: you get to use fast distance-search hardware and still get cosine ranking. <code>stretch.py</code> makes you prove it rather than believe it.</p>
 
-<h2>The identity that connects them</h2>
+<h2>Distance: the length of the gap</h2>
 
-<p>One equation ties the dot product to geometry, and it is worth committing to memory:</p>
+<p>Every formula in this lesson can be built rather than memorised, and building one is how you end up able to reconstruct it a year from now. Each one below stops one step short of the finished expression — that last step is the exercise, and it is deliberately yours.</p>
 
-<div class="codeblock">
-<pre><code class="language-python">a . b  =  |a| &#215; |b| &#215; cos(theta)</code></pre>
-</div>
-
-<p>In words: the dot product is the product of the two lengths, scaled by how aligned the directions are. Read it three ways, because each one is used somewhere later.</p>
-
-<ol>
-  <li><strong>Solve for cos(theta)</strong> and you get cosine similarity, which is what you wrote in 1.1. You were not inventing a metric. You were rearranging this.</li>
-  <li><strong>Set theta to 90&#176;.</strong> cos(90&#176;) = 0, so the whole right-hand side is 0. "Dot product of zero means unrelated" is not an analogy — it is this equation.</li>
-  <li><strong>Set both lengths to 1.</strong> The right-hand side becomes just cos(theta), so for unit vectors <em>the dot product already is the cosine</em>, with nothing to divide out.</li>
-</ol>
-
-<h2>Two silent failures</h2>
-
-<p>Both of these bite on the easiest possible input, and neither raises anything.</p>
-
-<p><strong>arccos of a number just outside its domain is <code>nan</code>.</strong> <code>arccos</code> is defined on <code>[-1, 1]</code>. Compute the cosine of a vector with <em>itself</em> and floating point hands you 1.0000000000000002, because the division does not land precisely on 1. Two identical vectors — the easiest case imaginable — is where this bites. One call to <code>np.clip</code> fixes it.</p>
-
-<p><strong>And even clipped, a zero angle is not exactly zero.</strong> Ask for the angle between <code>[2,2]</code> and <code>[10,10]</code> and you get <code>1.2e-06</code> degrees. That is <code>arccos</code> being <em>ill-conditioned</em> near 0&#176;: since <code>cos(t) &#8776; 1 - t&#178;/2</code>, the cosine barely moves as the angle moves, so run backwards the angle moves enormously as the cosine moves. A cosine wrong in its last bit comes back as an angle wrong by about <code>1e-6</code> degrees. When you need "do these point the same way?" to full precision, ask it of the <strong>cosine</strong>, which is well-conditioned there, not of the angle.</p>
-
-<p><strong><code>== 0</code> reports False on a textbook right angle.</strong> Two vectors perpendicular in exact arithmetic give you <code>3.06e-17</code>, because 0.1 + 0.2 is not 0.3 and never was. Compare against a tolerance. Build the reflex here, on four lines you can see all of, rather than at 2am inside something you cannot.</p>
-
-<h2>Projection: splitting a vector in two</h2>
-
-<p>This is the idea with the longest reach in the lesson, and it starts with a picture. Shine a light straight down onto the line through <code>b</code>. The shadow <code>a</code> casts on that line is the <strong>projection of a onto b</strong>.</p>
-
-<figure class="diagram">
-<svg viewBox="0 0 620 240" role="img" aria-label="A vector a drawn from the origin up and to the right. Its shadow on the horizontal line through b is the projection. The vertical gap between a and its shadow is the rejection, which meets b at a right angle.">
-  <defs>
-    <marker id="ar12b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="arrowfill"></path>
-    </marker>
-  </defs>
-
-  <line x1="70" y1="190" x2="330" y2="190" class="conn" marker-end="url(#ar12b)"></line>
-  <text x="338" y="194" class="lbl">b</text>
-
-  <line x1="70" y1="190" x2="240" y2="60" class="conn-hl" marker-end="url(#ar12b)"></line>
-  <text x="248" y="56" class="lbl-hl">a</text>
-
-  <line x1="240" y1="60" x2="240" y2="190" class="conn" stroke-dasharray="4 4"></line>
-  <path d="M 228 190 L 228 178 L 240 178" class="conn" fill="none"></path>
-
-  <line x1="70" y1="204" x2="240" y2="204" class="conn-hl"></line>
-  <text x="155" y="222" class="lbl-hl" text-anchor="middle">the projection</text>
-  <text x="254" y="130" class="lbl-sm">what is left over</text>
-  <text x="254" y="148" class="lbl-sm">(the rejection)</text>
-
-  <rect x="380" y="60" width="212" height="106" rx="4" class="box"></rect>
-  <text x="398" y="88" class="head">how far along b?</text>
-  <text x="398" y="114" class="lbl">one plain number</text>
-  <text x="398" y="140" class="lbl-sm">one plain number, then</text>
-  <text x="398" y="156" class="lbl-sm">travel that far along b</text>
-</svg>
-<figcaption>Two pieces. The part of <code>a</code> that lies <em>along</em> <code>b</code>, and the part that lies <em>across</em> it. Add them back together and you have <code>a</code> again, exactly. Working out that one plain number is most of exercise 4, and it has to satisfy one requirement: scaling <code>b</code> must not move the shadow, since the <em>line</em> through <code>b</code> has not moved. The derivation below builds it from that.</figcaption>
-</figure>
-
-<p>The leftover — <code>a</code> minus its projection — is the <strong>rejection</strong>, and it is always perpendicular to <code>b</code>. That is exercise 5, and it is one line.</p>
-
-<h2>Why projection matters more than it looks</h2>
-
-<p>"Split a vector into the part explained by a direction, and the part that is not" is one of the most reused moves in the field:</p>
-
-<ul>
-  <li><strong>Least squares regression</strong> finds the projection of your data onto the space your model can reach. The rejection is the residual — your error.</li>
-  <li><strong>PCA</strong> (lesson 2.12) finds the directions that leave the smallest rejection. That is all "principal component" means.</li>
-  <li><strong>Gram-Schmidt</strong>, which you meet near QR decomposition, is literally "project, subtract the projection, repeat".</li>
-</ul>
-
-<p>You are writing four lines. They come back for the rest of the curriculum. (Attention, in phase 4, reuses the dot product but not the split: dot products decide the weights, and the mixing is a weighted average.)</p>
-
-<h2>Where these formulas come from</h2>
-
-<p>Every formula in this lesson can be built rather than memorised, and building one is how you end up able to reconstruct it a year from now. Each derivation below stops one step short of the finished expression — that last step is the exercise, and it is deliberately yours.</p>
-
-<p>Notation, stated once so nothing arrives unannounced: <code>a · b</code> is the dot product from 1.1, and <code>|a|</code> is the length of <code>a</code>, also from 1.1. Nothing else is introduced in this lesson.</p>
-
-<h3>Distance, from something you already have</h3>
+<p>Two pieces of notation come from 1.1: <code>a &#183; b</code> is the dot product, and <code>|a|</code> is the length of <code>a</code>. One is new: <code>theta</code>, the Greek letter people use for an angle.</p>
 
 <p>Two points, and you want the gap. Subtracting them position by position gives you a third thing — and the useful realisation is that this third thing is <strong>itself a vector</strong>, the one that runs from <code>b</code> to <code>a</code>.</p>
 
@@ -193,9 +110,9 @@
 
 <p>One thing worth noticing before you write it: <code>(&#8722;3)&#178;</code> and <code>3&#178;</code> are the same number. So whichever order you subtract in, the squares are identical — which is why distance can never depend on which point you started from.</p>
 
-<h3>The identity, which is given rather than derived</h3>
+<h2>The identity that connects them</h2>
 
-<p>This one is not an exercise and not something to work out. It is the fact the rest of the lesson stands on, so here it is in full, with numbers:</p>
+<p>One equation ties the dot product to geometry, and it is worth committing to memory. It is given to you here, and it is not an exercise. The angle and the projection further down both come from it:</p>
 
 <div class="codeblock">
 <div class="cap">the dot product, written geometrically</div>
@@ -208,11 +125,17 @@ b = [1, 1]      |a| = 1
                 so:  1  =  1 &#215; 1.414 &#215; cos(theta)</code></pre>
 </div>
 
-<p>In words: the dot product is the two lengths multiplied together, scaled down by how aligned the directions are. Everything else in this lesson is this equation, rearranged.</p>
+<p>In words: the dot product is the product of the two lengths, scaled by how aligned the directions are. Read it three ways, because each one is used somewhere later.</p>
 
-<h3>The angle: three questions</h3>
+<ol>
+  <li><strong>Solve for cos(theta)</strong> and you get cosine similarity, which is what you wrote in 1.1. You were not inventing a metric. You were rearranging this.</li>
+  <li><strong>Set theta to 90&#176;.</strong> cos(90&#176;) = 0, so the whole right-hand side is 0, whatever the two lengths are. "Dot product of zero means unrelated" is not an analogy — it is this equation.</li>
+  <li><strong>Set both lengths to 1.</strong> The right-hand side becomes just cos(theta), so for unit vectors <em>the dot product already is the cosine</em>, with nothing to divide out.</li>
+</ol>
 
-<p>Look at that last line — <code>1 = 1 &#215; 1.414 &#215; cos(theta)</code> — and get <code>theta</code> on its own. Three steps, each a question with one sensible answer:</p>
+<h2>The angle: three questions</h2>
+
+<p>Look at the last line of that worked example — <code>1 = 1 &#215; 1.414 &#215; cos(theta)</code> — and get <code>theta</code> on its own. Three steps, each a question with one sensible answer:</p>
 
 <figure class="diagram">
 <svg viewBox="0 0 620 200" role="img" aria-label="Three questions in sequence. First: the two lengths are multiplying the cosine, so what do you do to both sides to remove them. Second: you now have the cosine of theta, so what function undoes a cosine. Third: that function returns radians, so what has to happen before you return degrees.">
@@ -249,7 +172,42 @@ b = [1, 1]      |a| = 1
 <figcaption>Work the numbers through with <code>a = [1, 0]</code> and <code>b = [1, 1]</code> and you should land on 45&#176;. If you get 0.785, you stopped at step 2 — that is the same angle in radians.</figcaption>
 </figure>
 
-<h3>Projection: let two cases tell you the answer</h3>
+<h2>Projection: splitting a vector in two</h2>
+
+<p>This is the idea with the longest reach in the lesson, and it starts with a picture. Shine a light straight down onto the line through <code>b</code>. The shadow <code>a</code> casts on that line is the <strong>projection of a onto b</strong>.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 620 240" role="img" aria-label="A vector a drawn from the origin up and to the right. Its shadow on the horizontal line through b is the projection. The vertical gap between a and its shadow is the rejection, which meets b at a right angle.">
+  <defs>
+    <marker id="ar12b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="arrowfill"></path>
+    </marker>
+  </defs>
+
+  <line x1="70" y1="190" x2="330" y2="190" class="conn" marker-end="url(#ar12b)"></line>
+  <text x="338" y="194" class="lbl">b</text>
+
+  <line x1="70" y1="190" x2="240" y2="60" class="conn-hl" marker-end="url(#ar12b)"></line>
+  <text x="248" y="56" class="lbl-hl">a</text>
+
+  <line x1="240" y1="60" x2="240" y2="190" class="conn" stroke-dasharray="4 4"></line>
+  <path d="M 228 190 L 228 178 L 240 178" class="conn" fill="none"></path>
+
+  <line x1="70" y1="204" x2="240" y2="204" class="conn-hl"></line>
+  <text x="155" y="222" class="lbl-hl" text-anchor="middle">the projection</text>
+  <text x="254" y="130" class="lbl-sm">what is left over</text>
+  <text x="254" y="148" class="lbl-sm">(the rejection)</text>
+
+  <rect x="380" y="60" width="212" height="106" rx="4" class="box"></rect>
+  <text x="398" y="88" class="head">how far along b?</text>
+  <text x="398" y="114" class="lbl">one plain number</text>
+  <text x="398" y="140" class="lbl-sm">one plain number, then</text>
+  <text x="398" y="156" class="lbl-sm">travel that far along b</text>
+</svg>
+<figcaption>Two pieces. The part of <code>a</code> that lies <em>along</em> <code>b</code>, and the part that lies <em>across</em> it. Add them back together and you have <code>a</code> again, exactly. Working out that one plain number is most of exercise 4, and it has to satisfy one requirement: scaling <code>b</code> must not move the shadow, since the <em>line</em> through <code>b</code> has not moved. The derivation below builds it from that.</figcaption>
+</figure>
+
+<h3>Let two cases tell you the answer</h3>
 
 <p>This is the one worth deriving rather than being told, because the derivation explains a property you would otherwise have to take on faith.</p>
 
@@ -285,15 +243,30 @@ b = [1, 1]      |a| = 1
 
 <h3>Rejection: one subtraction</h3>
 
-<p>Once you have the part of <code>a</code> that lies along <code>b</code>, the rest of <code>a</code> is whatever is left when you take that part away. With <code>a = [3, 3]</code> and a shadow of <code>[3, 0]</code>, you should be able to say what the leftover is without writing anything down — and then check that it meets <code>b</code> at a right angle by taking one dot product.</p>
+<p>Once you have the part of <code>a</code> that lies along <code>b</code>, the rest of <code>a</code> is whatever is left when you take that part away. That is the <strong>rejection</strong>, and it is exercise 5. With <code>a = [3, 3]</code> and a shadow of <code>[3, 0]</code>, you should be able to say what the leftover is without writing anything down — and then check that it meets <code>b</code> at a right angle by taking one dot product.</p>
 
 <p>That perpendicularity is not luck. You removed every part of <code>a</code> that pointed along <code>b</code>, so nothing pointing along <code>b</code> can remain.</p>
 
-<h3>Orthogonality: read it off the identity</h3>
+<h2>Why projection matters more than it looks</h2>
 
-<p>Put <code>theta = 90&#176;</code> into <code>a &#183; b = |a| &#215; |b| &#215; cos(theta)</code>. Since <code>cos(90&#176;) = 0</code>, the entire right-hand side collapses, whatever the two lengths are. That is the test, and it is why "a dot product of zero means unrelated" was never an analogy.</p>
+<p>"Split a vector into the part explained by a direction, and the part that is not" is one of the most reused moves in the field:</p>
 
-<p>The complication is not the maths, it is the arithmetic your computer does. Two vectors that are perpendicular in theory will hand you <code>3.06e-17</code> rather than <code>0</code>, so a test written with <code>==</code> reports a textbook right angle as not a right angle. What you compare against instead is the <code>tol</code> parameter already sitting in the signature.</p>
+<ul>
+  <li><strong>Least squares regression</strong> finds the projection of your data onto the space your model can reach. The rejection is the residual — your error.</li>
+  <li><strong>PCA</strong> (lesson 2.12) finds the directions that leave the smallest rejection. That is all "principal component" means.</li>
+  <li><strong>Gram-Schmidt</strong>, which you meet near QR decomposition, is literally "project, subtract the projection, repeat".</li>
+</ul>
 
+<p>You are writing four lines. They come back for the rest of the curriculum. (Attention, in phase 4, reuses the dot product but not the split: dot products decide the weights, and the mixing is a weighted average.)</p>
+
+<h2>Three silent failures</h2>
+
+<p>All three appear on the easiest possible input, and none of them raises an error.</p>
+
+<p><strong>arccos of a number just outside its domain is <code>nan</code>.</strong> <code>arccos</code> is defined on <code>[-1, 1]</code>. Compute the cosine of a vector with <em>itself</em> and floating point hands you 1.0000000000000002, because the division does not land precisely on 1. Two identical vectors — the easiest case imaginable — is where this bites. One call to <code>np.clip</code> fixes it.</p>
+
+<p><strong>And even clipped, a zero angle is not exactly zero.</strong> Ask for the angle between <code>[2,2]</code> and <code>[10,10]</code> and you get <code>1.2e-06</code> degrees. That is <code>arccos</code> being <em>ill-conditioned</em> near 0&#176;: since <code>cos(t) &#8776; 1 - t&#178;/2</code>, the cosine barely moves as the angle moves, so run backwards the angle moves enormously as the cosine moves. A cosine wrong in its last bit comes back as an angle wrong by about <code>1e-6</code> degrees. When you need "do these point the same way?" to full precision, ask it of the <strong>cosine</strong>, which is well-conditioned there, not of the angle.</p>
+
+<p><strong><code>== 0</code> reports False on a textbook right angle.</strong> Two vectors perpendicular in exact arithmetic give you <code>3.06e-17</code>, because 0.1 + 0.2 is not 0.3 and never was. Compare against a tolerance: that is the <code>tol</code> parameter already sitting in the signature. Build the reflex here, on four lines you can see all of, rather than at 2am inside something you cannot.</p>
 
 </div>

@@ -1,14 +1,8 @@
 <div class="prose">
 
-<h2>Exercise walkthrough</h2>
-
-<p>What each exercise is really asking, and how the seven fit together. This explains the <em>mechanisms</em>, not the implementations — the code is yours to write.</p>
-
-<p>The seven come in pairs. Each pair does the same maths twice: once by hand so you own it, once vectorised so you can use it.</p>
-
 <h3>1 and 2 — the dot product, by hand and vectorised</h3>
 
-<p>Exercise 1 is the definition as an algorithm: walk both lists together, multiply each pair, accumulate. The stepper near the top of this page is exactly what your loop does, one iteration per click. The length check matters because the operation is <em>undefined</em> for mismatched lengths — there is no sensible answer, so failing loudly beats guessing.</p>
+<p>Exercise 1 is the definition as an algorithm: walk both lists together, multiply each pair, accumulate. The stepper on the Read step is exactly what your loop does, one iteration per click. The length check matters because the operation is <em>undefined</em> for mismatched lengths — there is no sensible answer, so failing loudly beats guessing.</p>
 
 <p>Exercise 2 is the same result with the loop pushed into compiled C. Worth knowing: <code>np.dot</code> and <code>np.matmul</code> (also spelled <code>@</code>) agree for 1-D inputs but diverge for higher dimensions — <code>np.dot</code> sums over the last axis of one and the second-to-last of the other, while <code>matmul</code> broadcasts stacks of matrices. For two vectors, either is right.</p>
 
@@ -42,7 +36,7 @@
   <text x="322" y="212" class="head">In 4096 dimensions: identical</text>
   <text x="322" y="230" class="lbl-sm">just more terms under the root</text>
 </svg>
-<figcaption>Squaring removes signs so that direction cannot cancel length out, and the square root undoes the squaring to bring the answer back to the original units. Nothing about this changes when the vector has 4096 components instead of two — which is why two-dimensional intuition is worth building.</figcaption>
+<figcaption>The rule is the same for a vector of any length. With 4096 components there are more terms under the root, and nothing else changes.</figcaption>
 </figure>
 
 <p>Exercise 4 is the same sum, vectorised. <code>np.linalg.norm</code> exists and does it in one call — but write it out at least once, because seeing <code>square</code>, <code>sum</code> and <code>sqrt</code> compose is how the vectorised style starts to feel natural.</p>
@@ -81,7 +75,7 @@
   <text x="322" y="238" class="lbl-hl">[0.6, 0.8]</text>
   <text x="322" y="258" class="lbl-sm">length 1, same direction</text>
 </svg>
-<figcaption>The zero vector is the one case with no answer: it has no direction to preserve, and the division would be by zero. Raising an error there is not defensive padding — it is the honest response to a question with no meaningful result.</figcaption>
+<figcaption>Both arrows point the same way, and the shorter one has length 1. The zero vector has no direction to keep, so an error is the honest answer.</figcaption>
 </figure>
 
 <h3>6 — cosine similarity, and why the division works</h3>

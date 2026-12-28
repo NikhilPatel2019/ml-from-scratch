@@ -1,7 +1,5 @@
 <div class="prose">
 
-<p class="lead">The mechanisms, not the implementations. No code here &#8212; that is yours to write, and there is nothing on this page you can copy.</p>
-
 <h2>1 — shape_of, and why you write it by hand once</h2>
 
 <figure class="diagram" data-solution="1">
@@ -38,7 +36,7 @@
   <text x="40" y="178" class="lbl-sm">Plain lists never check themselves. numpy refuses the right-hand table too, but</text>
   <text x="40" y="196" class="lbl-sm">only when you convert — so the check belongs where the data comes in.</text>
 </svg>
-<figcaption>A shape is two facts: how many rows, and how long they are. Measure the first row, then check every other row against it. The empty table is handled before any of that, because <code>rows[0]</code> of an empty list raises before your own check can run.</figcaption>
+<figcaption>Every row of the left table has the same length, so it has a shape. The rows of the right one disagree, so it has none, and the only honest answer is an error.</figcaption>
 </figure>
 
 <p>This is the last shape check you write yourself, and the point of writing it is that <code>.shape</code> stops being magic afterwards. All numpy is doing is what you just did: recording how long each axis is, and refusing to guess when the input is not a rectangle.</p>

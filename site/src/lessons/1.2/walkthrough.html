@@ -1,7 +1,5 @@
 <div class="prose">
 
-<p class="lead">The mechanisms, not the implementations. No code here — that is yours to write, and there is nothing on this page you can copy.</p>
-
 <h2>1 and 2 — distance, twice</h2>
 
 <figure class="diagram" data-solution="2">
@@ -28,7 +26,7 @@
   <text x="362" y="146" class="lbl">3² + 4²  =  25</text>
   <text x="362" y="170" class="lbl-hl">√25  =  5</text>
 </svg>
-<figcaption>Distance is not a new formula. Subtracting the two points gives a vector, and its length is the answer — so distance is <code>magnitude</code> from 1.1 applied to <code>a - b</code>. Squaring is also why the order of subtraction cannot matter: <code>(a−b)²</code> and <code>(b−a)²</code> are the same number.</figcaption>
+<figcaption>Squaring is why the order of subtraction cannot matter: <code>(a&#8722;b)&#178;</code> and <code>(b&#8722;a)&#178;</code> are the same number.</figcaption>
 </figure>
 
 <p>Distance is <code>magnitude</code> from 1.1 applied to <code>a - b</code>. That is the whole insight, and it is worth pausing on because it is the first time you reuse a function you built rather than a formula you looked up.</p>
@@ -83,7 +81,7 @@
 
 <p>Rearranging <code>a·b = |a||b|cos θ</code> for θ gives you <code>arccos</code> of the cosine similarity you already wrote. So the mathematical content of this exercise is one line. Everything else is the numerics, and that is deliberate.</p>
 
-<p>The first failure is <code>nan</code>, and <code>np.clip</code> fixes it. The second is that a zero angle still does not come back as zero, and nothing fixes it — you accommodate it. Read the "two silent failures" section of the lesson again if the reason is not sitting comfortably; <em>why</em> the error is around <code>1e-6</code> rather than <code>1e-16</code> is the part worth being able to explain.</p>
+<p>The first failure is <code>nan</code>, and <code>np.clip</code> fixes it. The second is that a zero angle still does not come back as zero, and nothing fixes it — you accommodate it. Read the "Three silent failures" section of the lesson again if the reason is not sitting comfortably; <em>why</em> the error is around <code>1e-6</code> rather than <code>1e-16</code> is the part worth being able to explain.</p>
 
 <p>The general shape, which recurs: an operation can be perfectly correct and still lose you precision, if it is <em>ill-conditioned</em> — if its output moves much faster than its input near the value you care about. Conditioning is a property of the problem, not of your code.</p>
 
@@ -145,7 +143,7 @@
   <text x="350" y="156" class="head">and the leftover is square to b</text>
   <text x="350" y="182" class="lbl">[0, 3] · [1, 0]  =  0</text>
 </svg>
-<figcaption>The right angle is not a coincidence to check afterwards — it is what subtracting the projection <em>means</em>. You removed every part of <code>a</code> that lay along <code>b</code>, so nothing along <code>b</code> can be left. This split is what least squares, PCA and an attention head are all doing.</figcaption>
+<figcaption>You removed every part of <code>a</code> that lay along <code>b</code>, so nothing along <code>b</code> can be left. Least squares and PCA both make this same split.</figcaption>
 </figure>
 
 <p>The formula is a ratio of two dot products, and the reason it is a ratio is the useful part. <code>a·b</code> tells you how aligned the two are, but it grows if <code>b</code> gets longer. Dividing by <code>b·b</code> removes exactly that growth, which is why doubling <code>b</code> does not move the answer. Then you travel that far <em>along</em> <code>b</code>, which means multiplying by <code>b</code>.</p>

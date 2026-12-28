@@ -101,7 +101,7 @@ and commit the result in the same commit.
 - **The tests inspect source, not just return values.** Some exercises reject
   NumPy, some reject `for` loops. The rules are stated at the top of each
   `exercises.py`, and the assertions that enforce them are the authority — the
-  site reads the constraint column straight out of those assertions.
+  site reads the rule beside each exercise straight out of those assertions.
 - **Nothing in the site invents a pass.** Test results come from the runner via
   `site/progress.json`. Absent that, the learner ticks exercises off by hand and
   the page says which of the two it is showing. Do not blur the two.
@@ -119,7 +119,9 @@ and commit the result in the same commit.
    `test_exercises.py`, `watch.md`, `notes.md`.
 3. Create `site/src/lessons/<id>/` with `brief.html`, `lesson.html`,
    `exercises.html`, `walkthrough.html`, `closeout.html`, `resources.html`, plus
-   optional `watch.json`. `solutions.json` comes later — see below.
+   optional `watch.json`. In `exercises.html`, `<div data-help></div>` marks
+   where the page puts its general advice for someone who is stuck.
+   `solutions.json` comes later — see below.
 4. `python site/build.py` — it will refuse if a lesson is advertised without
    content, and it derives everything else.
 

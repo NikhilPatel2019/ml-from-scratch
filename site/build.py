@@ -178,6 +178,9 @@ def lesson_exercises(lesson_dir: Path) -> list[dict]:
         return []                      # a half-written solution must not break the build
 
     bans = test_constraints(lesson_dir)
+    # "5  normalise — same direction, unit length" -> what the test says it is for
+    tests = (lesson_dir / "test_exercises.py").read_text(encoding="utf-8")
+    told = dict(re.findall(r'"""\d+\s+(\w+)\s+—\s+(.+?)"""', tests))
     out = []
     for node in tree.body:
         if not isinstance(node, ast.FunctionDef) or node.name.startswith("_"):
@@ -186,6 +189,8 @@ def lesson_exercises(lesson_dir: Path) -> list[dict]:
         first = doc.strip().splitlines()[0] if doc.strip() else node.name
         # "EXERCISE 1 — the dot product, by hand." -> "the dot product, by hand"
         summary = re.sub(r"^EXERCISE\s+\d+\s*[—-]\s*", "", first).rstrip(".")
+        if summary.replace(" ", "_").lower() == node.name:
+            summary = told.get(node.name, summary)
         optional = node.name == "benchmark" or "stretch" in doc.lower()[:80]
         out.append({"name": node.name, "summary": summary, "optional": optional,
                     "forbids": bans.get(node.name, [])})

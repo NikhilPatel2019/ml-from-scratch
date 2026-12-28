@@ -1,8 +1,6 @@
 <div class="prose">
 
-<div data-exercise-rows></div>
-
-<h2>The shape of the file</h2>
+<h2>How to approach them</h2>
 
 <p>Same structure as 1.1: once by hand, then vectorised, then built up. Exercises 4 and 5 are a pair — do 4 first, and 5 is one line that uses it.</p>
 
@@ -23,7 +21,7 @@
     raise NotImplementedError("exercise 4")</code></pre>
 </div>
 
-<h2>What the tests check that you might not</h2>
+<h2>What the tests check</h2>
 
 <p>These are not there to be awkward. Each one is a property that must hold, and each one has caught somebody.</p>
 
@@ -36,18 +34,14 @@
   <li><strong>The rejection must be perpendicular to b.</strong> Not approximately, by argument &#8212; measured, with a dot product.</li>
 </ul>
 
-<h2>Then run the demo</h2>
+<div data-help></div>
 
-<p>Once all seven pass, run the file directly. It builds the disagreement case from the lesson so you can watch it rather than take my word for it.</p>
+<h2>When they all pass</h2>
+
+<p>Run the file itself. It builds the disagreement case from the lesson so you can watch it rather than take my word for it.</p>
 
 <div class="codeblock">
 <pre><code class="language-bash">python lessons/01-foundations/02-geometry/exercises.py</code></pre>
 </div>
-
-<h2>The stretch, if you want it</h2>
-
-<p><code>stretch.py</code> is optional and not scored. Two tasks: build the full <em>n</em>&#215;<em>n</em> distance matrix with no loop anywhere, and check the claim that normalised vectors rank the same by distance and by cosine.</p>
-
-<p>The first one is your introduction to <strong>broadcasting</strong>, which is the entire subject of lesson 1.3. The file walks you into it rather than assuming it.</p>
 
 </div>
