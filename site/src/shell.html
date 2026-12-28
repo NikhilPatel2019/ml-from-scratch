@@ -1,33 +1,30 @@
 <header class="topbar">
-  <button class="brand" id="brand" type="button" title="The curriculum">
+  <button class="brand" id="brand" type="button" title="Home">
     <span class="brand-mark">ML From Scratch</span>
   </button>
 
   <button class="searchbtn" id="searchbtn" type="button" aria-label="Search">
     <span class="searchbtn-t">Search lessons, exercises, terms</span>
-    <span class="searchbtn-i" aria-hidden="true">&#8981;</span>
-    <kbd>&#8984;K</kbd>
+    <svg class="searchbtn-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+    <kbd id="search-key"></kbd>
   </button>
 
   <div class="topstat" id="topstat" title="Exercises checked off across every written lesson">
-    <span id="stat-count">0 / 0</span>
+    <span id="stat-count"></span>
     <span class="minibar"><i id="stat-bar" style="width:0%"></i></span>
   </div>
 
-  <div class="themetoggle" role="group" aria-label="Colour theme">
-    <button type="button" id="theme-light" data-theme-set="light">light</button>
-    <button type="button" id="theme-dark" data-theme-set="dark">dark</button>
-  </div>
+  <button class="iconbtn themebtn" id="theme" type="button">
+    <svg class="is-sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13"/></svg>
+    <svg class="is-moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg>
+  </button>
 
-  <button class="iconbtn railtoggle" id="railtoggle" aria-expanded="false">Curriculum</button>
+  <button class="iconbtn railtoggle" id="railtoggle" aria-expanded="false">Lessons</button>
 </header>
 
 <div class="shell">
   <aside class="rail" id="rail">
-    <nav id="rail-nav" aria-label="Curriculum"></nav>
-    <div class="rail-foot">
-      <button class="nav-btn" id="rail-setup" type="button">Setup &amp; environment</button>
-    </div>
+    <nav id="rail-nav" aria-label="Lessons"></nav>
   </aside>
 
   <main class="pane" id="pane"></main>

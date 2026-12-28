@@ -55,7 +55,9 @@ the hum underneath are arithmetic, in `sound.mjs`, so there is no music to licen
    Answer Yes to YouTube's question about AI use, because the narrator is an AI voice. That
    answer adds YouTube's own label, so the description does not repeat it.
 3. Put the 11-character id in `video.json` under `"youtube"`, run `python site/build.py`, and
-   commit both. The lesson then plays the film. While the id is `null` it shows nothing.
+   commit both. The lesson and the home page then play the film. While the id is `null` they
+   show nothing. Save its thumbnail, 960 pixels wide, as `poster.webp` beside `video.json`:
+   the page shows that picture and asks nothing of YouTube until play is pressed.
 4. Name related films under `needs` and `next` in `video.json`. Once they are published,
    the next render writes their links into the description.
 

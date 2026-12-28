@@ -23,7 +23,7 @@
 
 A complete path from "I have never written a derivative" to "I built a GPT and I understand every line of it". Fifty-eight lessons across five phases.
 
-It is not a course. There are no videos to sit through and no lectures. Each lesson is a written explanation, a set of function stubs, and a test suite that tells you when you got it right. **You write every line of code.** That constraint is the entire pedagogy — in a field this saturated with copy-pasteable tutorials, the only reliable signal that you understand something is that you produced it.
+It is not a course of lectures. A lesson may open with a short video, and the video is never the work. Each lesson is a written explanation, a set of function stubs, and a test suite that tells you when you got it right. **You write every line of code.** That constraint is the entire pedagogy — in a field this saturated with copy-pasteable tutorials, the only reliable signal that you understand something is that you produced it.
 
 ## Who it is for
 

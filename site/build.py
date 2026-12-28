@@ -27,6 +27,7 @@ what lessons exist.
 from __future__ import annotations
 
 import ast
+import base64
 import html
 import json
 import re
@@ -267,7 +268,12 @@ def published_videos() -> dict[str, dict]:
             continue
         if video["lesson"] in out:
             sys.exit(f"{path}: lesson {video['lesson']} already has a video")
-        out[video["lesson"]] = {**{k: video[k] for k in ("title", "why", "seconds")}, "youtube": ids}
+        film = {**{k: video[k] for k in ("title", "why", "seconds")}, "youtube": ids}
+        # Its picture travels inside the page, so opening a lesson asks nothing of YouTube.
+        poster = path.with_name("poster.webp")
+        if poster.exists():
+            film["poster"] = "data:image/webp;base64," + base64.b64encode(poster.read_bytes()).decode("ascii")
+        out[video["lesson"]] = film
     return out
 
 

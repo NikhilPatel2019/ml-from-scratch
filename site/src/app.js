@@ -15,6 +15,9 @@
 
   var SECTIONS = data.sections || {};
 
+  var REPO = "https://github.com/NikhilPatel2019/ml-from-scratch";
+  var CHANNEL = "https://www.youtube.com/@mlfromscratch";
+
   /* ---------- helpers ---------- */
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -38,46 +41,77 @@
     for (var i = 0; i < pool.length; i++) if (!isComplete(pool[i])) return pool[i];
     return null;
   }
+  /* ---------- addresses ----------
+     Every page has one, so a lesson can be linked to and Back works: #1.4 is a
+     lesson, #setup is Setup, and none at all is Home. */
+  function address(v) {
+    return v.kind === "lesson" ? "#" + v.id : v.kind === "setup" ? "#setup" : "";
+  }
+  function viewAt(hash) {
+    var name = hash.replace(/^#/, "");
+    var l = lessonById(name);
+    if (l && l.written) return { kind: "lesson", id: l.id };
+    return { kind: name === "setup" ? "setup" : "home", id: null };
+  }
+
   /* ---------- resume where you left off ----------
-     Course sites drop you back into the lesson you were reading rather than the
-     catalogue. Stored per device alongside progress; the overview stays one
-     click away in the rail and the wordmark. */
+     Home offers the last lesson you had open, at the step you had reached.
+     Stored per device alongside progress. */
   var VIEW_KEY = "mlfs:view:v1";
+  var lastLesson = null;
 
   function saveView() {
+    if (view.kind !== "lesson") return;
+    lastLesson = view.id;
     try {
       localStorage.setItem(VIEW_KEY, JSON.stringify({
-        kind: view.kind,
-        id: view.id,
-        tab: view.kind === "lesson" ? (activeTab[view.id] || 0) : 0
+        kind: "lesson", id: view.id, tab: activeTab[view.id] || 0
       }));
     } catch (e) {}
   }
 
-  function restoreView() {
+  function restoreLast() {
     try {
       var saved = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
-      if (!saved || !saved.kind) return;
-      if (saved.kind === "lesson") {
-        var lesson = lessonById(saved.id);
-        if (!lesson || !lesson.written) return;   // stale id, or no longer written
-        activeTab[saved.id] = typeof saved.tab === "number" ? saved.tab : 0;
-      } else if (saved.kind !== "home" && saved.kind !== "setup") {
-        return;
-      }
-      view = { kind: saved.kind, id: saved.id || null };
+      var lesson = saved && saved.kind === "lesson" && lessonById(saved.id);
+      if (!lesson || !lesson.written) return;     // nothing yet, or no longer written
+      lastLesson = lesson.id;
+      activeTab[lesson.id] = typeof saved.tab === "number" ? saved.tab : 0;
     } catch (e) {}
   }
 
   function go(kind, id) {
     clearing = false;          /* an unanswered confirmation does not follow you */
-    view = { kind: kind, id: id || null };
+    var next = { kind: kind, id: id || null };
+    if (address(next) !== address(view)) {
+      history.pushState(null, "", address(next) || location.pathname + location.search);
+    }
+    view = next;
     saveView();
     render();
     window.scrollTo(0, 0);
   }
   function goHome() { go("home"); }
   function goLesson(id) { go("lesson", id); }
+
+  /* A real link, so it opens in a new tab like any other. */
+  function lessonLink(cls, l, text) {
+    var n = el("a", cls, text);
+    n.href = "#" + l.id;
+    n.addEventListener("click", function (evt) {
+      if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.button) return;
+      evt.preventDefault();
+      goLesson(l.id);
+    });
+    return n;
+  }
+  function outLink(cls, href, text) {
+    var n = el("a", cls, text);
+    n.href = href;
+    n.target = "_blank";
+    n.rel = "noopener";
+    return n;
+  }
 
   function highlight(scope) {
     if (typeof hljs === "undefined") return;
@@ -109,7 +143,7 @@
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
-          labelNode.textContent = "copied";
+          labelNode.textContent = "Copied";
           labelNode.classList.add("ok");
           setTimeout(reset, 1400);
         }, fallback);
@@ -120,9 +154,9 @@
   }
 
   function copyButton(text, target, cls) {
-    var b = el("button", cls || "copybtn", "copy");
+    var b = el("button", cls || "copybtn", "Copy");
     b.type = "button";
-    b.dataset.idle = "copy";
+    b.dataset.idle = "Copy";
     b.setAttribute("aria-label", "Copy " + text);
     b.addEventListener("click", function () { copyFeedback(b, text, target || b); });
     return b;
@@ -134,8 +168,8 @@
     chip.setAttribute("aria-label", "Copy " + cmd);
     var code = el("span", null, cmd);
     chip.appendChild(code);
-    var label = el("span", "copylabel", "copy");
-    label.dataset.idle = "copy";
+    var label = el("span", "copylabel", "Copy");
+    label.dataset.idle = "Copy";
     chip.appendChild(label);
     chip.addEventListener("click", function () { copyFeedback(label, cmd, code); });
     return chip;
@@ -316,20 +350,24 @@
   function searchIndex() {
     var out = [];
     phases.forEach(function (p) {
-      out.push({ kind: "phase", label: "Phase " + p.number + " · " + p.title,
+      out.push({ kind: "phase", label: "Phase " + p.number + ". " + p.title,
                  sub: p.subtitle, act: goHome });
     });
     allLessons.forEach(function (l) {
-      out.push({ kind: l.written ? "lesson" : "planned", label: l.id + " · " + l.title,
+      out.push({ kind: l.written ? "lesson" : "planned", label: l.id + " " + l.title,
                  sub: l.phase.title,
                  act: l.written ? function () { goLesson(l.id); } : goHome });
+      if (l.video) {
+        out.push({ kind: "video", label: l.video.title, sub: "Lesson " + l.id + ", " + filmLength(l.video),
+                   act: function () { openStep(l.id, "lesson"); } });
+      }
       (l.headings || []).forEach(function (h) {
         out.push({ kind: "section", label: h.text,
-                   sub: l.id + " · " + (STEP_LABEL[h.step] || h.step),
+                   sub: "Lesson " + l.id + ", " + (STEP_LABEL[h.step] || h.step),
                    act: function () { openStep(l.id, h.step); } });
       });
       (l.exercises || []).forEach(function (e) {
-        out.push({ kind: "exercise", label: e.name, sub: l.id + " · " + e.summary,
+        out.push({ kind: "exercise", label: e.name, sub: l.id + ": " + e.summary,
                    act: function () { openStep(l.id, "exercises"); } });
       });
     });
@@ -479,196 +517,232 @@
 
   function railLessonRow(l) {
     var here = view.kind === "lesson" && view.id === l.id;
-    var row = el("button", "rail-lesson" +
-      (l.written ? "" : " is-planned") + (here ? " current" : ""));
-    row.type = "button";
+    var cls = "rail-lesson" + (l.written ? "" : " is-planned") + (here ? " current" : "");
+    var row = l.written ? lessonLink(cls, l) : el("div", cls);
     row.title = l.summary;
-    if (l.written) {
-      row.addEventListener("click", function () { goLesson(l.id); });
-      if (here) row.setAttribute("aria-current", "page");
-    } else {
-      row.disabled = true;
-    }
+    if (here) row.setAttribute("aria-current", "page");
     row.appendChild(el("span", "lid", l.id));
     row.appendChild(el("span", "ltitle", l.title));
     return row;
   }
 
+  function railToggle(key, cls, fill) {
+    var open = !!railOpen[key];
+    var b = button(cls, null, function () {
+      railOpen[key] = !railOpen[key];
+      saveRailOpen();
+      buildRail();
+    });
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    fill(b);
+    return b;
+  }
+
   function buildRail() {
     railNav.textContent = "";
 
-    var home = el("button", "nav-btn" + (view.kind === "home" ? " current" : ""));
-    home.type = "button";
-    home.appendChild(el("span", null, "The curriculum"));
-    home.appendChild(el("span", "nav-count", String(TOTAL)));
-    home.addEventListener("click", function () { go("home"); });
-    railNav.appendChild(home);
+    [["home", "Home", goHome], ["setup", "Setup", function () { go("setup"); }]].forEach(function (n) {
+      var b = button("nav-btn" + (view.kind === n[0] ? " current" : ""), n[1], n[2]);
+      if (view.kind === n[0]) b.setAttribute("aria-current", "page");
+      railNav.appendChild(b);
+    });
 
     var list = el("div", "rail-phases");
     phases.forEach(function (p) {
-      var open = !!railOpen[p.number];
+      var written = p.lessons.filter(function (l) { return l.written; });
+      var planned = p.lessons.filter(function (l) { return !l.written; });
       var group = el("div");
+      group.appendChild(railToggle(p.number, "ph-head", function (b) {
+        b.appendChild(el("span", "ph-title", p.number + ". " + p.title));
+        b.appendChild(el("span", "ph-count", written.length ? written.length + " of " + p.lessons.length : "planned"));
+      }));
 
-      var head = el("button", "ph-head");
-      head.type = "button";
-      head.setAttribute("aria-expanded", open ? "true" : "false");
-      head.appendChild(el("span", "ph-caret", open ? "–" : "+"));
-      head.appendChild(el("span", "ph-num", String(p.number)));
-      head.appendChild(el("span", "ph-title", p.title));
-      head.appendChild(el("span", "ph-count", String(p.lessons.length)));
-      head.addEventListener("click", function () {
-        railOpen[p.number] = !railOpen[p.number];
-        saveRailOpen();
-        buildRail();
-      });
-      group.appendChild(head);
-
-      if (open) {
+      if (railOpen[p.number]) {
         var lessons = el("div", "ph-lessons");
-        p.lessons.forEach(function (l) { lessons.appendChild(railLessonRow(l)); });
+        written.forEach(function (l) { lessons.appendChild(railLessonRow(l)); });
+        /* What cannot be opened yet stays one click away, not in the way. */
+        var all = !written.length || railOpen["planned-" + p.number];
+        if (written.length && planned.length) {
+          lessons.appendChild(railToggle("planned-" + p.number, "rail-more", function (b) {
+            b.textContent = all ? "Hide planned lessons" : planned.length + " more planned";
+          }));
+        }
+        if (all) planned.forEach(function (l) { lessons.appendChild(railLessonRow(l)); });
         group.appendChild(lessons);
       }
       list.appendChild(group);
     });
     railNav.appendChild(list);
-
-    document.getElementById("rail-setup")
-      .classList.toggle("current", view.kind === "setup");
   }
 
-  /* ---------- home: every phase, every lesson, visible ---------- */
+  /* ---------- home: what this is, where to start, and the course ---------- */
   function buildHome() {
     var wrap = el("div", "wrap");
-    var written = writtenLessons();
-
-    wrap.appendChild(el("div", "hero-eyebrow", "The curriculum"));
-    wrap.appendChild(el("h1", "hero-h1", "Machine learning, built from scratch"));
-    wrap.appendChild(el("p", "hero-lede",
-      "Five phases, " + TOTAL + " lessons, written to be taken in order. Every lesson " +
-      "is read, then written in code, then compared against a walkthrough. " +
-      "Self-paced — nothing here expires."));
-
-    var stats = el("div", "home-stats");
-
-    var s1 = el("div", "hstat");
-    s1.appendChild(el("div", "hstat-k", "Available now"));
-    var v1 = el("div", "hstat-v", String(written.length));
-    v1.appendChild(el("span", null, " of " + TOTAL + " written"));
-    s1.appendChild(v1);
-    stats.appendChild(s1);
-
-    var c = checkedTotals();
-    var s2 = el("div", "hstat");
-    s2.appendChild(el("div", "hstat-k",
-      c.fromRunner ? "Exercises passing" : "Exercises checked"));
-    s2.appendChild(el("div", "hstat-v" + (c.total && c.done === c.total ? " is-done" : ""),
-      c.done + " / " + c.total));
-    stats.appendChild(s2);
-
-    var next = nextLesson() || written[0];
-    if (next) {
-      var start = el("div", "hstart");
-      start.appendChild(el("div", "hstat-k", "Start here"));
-      var t = el("button", "hstart-title", next.id + " — " + next.title);
-      t.type = "button";
-      t.addEventListener("click", function () { goLesson(next.id); });
-      start.appendChild(t);
-      start.appendChild(button("btn-primary",
-        activeTab[next.id] != null ? "Resume the lesson" : "Start the lesson",
-        function () { goLesson(next.id); }));
-      stats.appendChild(start);
-    }
-    wrap.appendChild(stats);
-
-    wrap.appendChild(rulerCard());
-
-    var sections = el("div", "phase-sections");
-    phases.forEach(function (p) {
-      var w = p.lessons.filter(function (l) { return l.written; }).length;
-      var sec = el("section");
-
-      var head = el("div", "pshead");
-      head.appendChild(el("span", "phase-chip", "PHASE " + p.number));
-      head.appendChild(el("h2", null, p.title));
-      head.appendChild(el("span", "pshead-sub", p.subtitle));
-      head.appendChild(el("span", "pshead-count", w
-        ? w + " written · " + (p.lessons.length - w) + " planned"
-        : p.lessons.length + " planned"));
-      sec.appendChild(head);
-
-      sec.appendChild(el("p", "ps-blurb", p.blurb));
-
-      var mile = el("div", "milestone");
-      mile.appendChild(el("span", "milestone-k", "Milestone"));
-      mile.appendChild(el("span", "milestone-t", p.milestone));
-      sec.appendChild(mile);
-
-      var rows = el("div", "phase-lessons");
-      p.lessons.forEach(function (l) {
-        var done = isComplete(l);
-        var row = el("button", "plesson" + (l.written ? "" : " is-planned"));
-        row.type = "button";
-        if (l.written) row.addEventListener("click", function () { goLesson(l.id); });
-        else row.disabled = true;
-        row.appendChild(el("span", "plesson-id", l.id));
-        var body = el("span", "plesson-body");
-        body.appendChild(el("span", "plesson-title", l.title));
-        body.appendChild(el("span", "plesson-sum", l.summary));
-        row.appendChild(body);
-        row.appendChild(el("span",
-          "plesson-tag " + (done ? "done" : l.written ? "ready" : "plan"),
-          done ? "complete" : l.written ? "available" : "planned"));
-        rows.appendChild(row);
-      });
-      sec.appendChild(rows);
-      sections.appendChild(sec);
-    });
-    wrap.appendChild(sections);
+    wrap.appendChild(hero());
+    wrap.appendChild(howItWorks());
+    wrap.appendChild(course());
     return wrap;
   }
 
-  /* Every lesson, in order, as one strip. */
-  function rulerCard() {
-    var card = el("div", "ruler-card");
+  function hero() {
+    var top = el("div", "hero");
+    var say = el("div", "hero-say");
+    say.appendChild(el("h1", "hero-h1", "Machine learning, built from scratch"));
+    say.appendChild(el("p", "hero-lede",
+      "Each lesson explains one idea with small numbers, then hands you empty functions " +
+      "to fill in. Tests tell you when your code is right. For people who can write code " +
+      "and have no maths background."));
 
-    var top = el("div", "ruler-top");
-    top.appendChild(el("div", "ruler-k", "All " + TOTAL + " lessons"));
-    var legend = el("div", "legend");
-    [["written", "var(--accent)"], ["complete", "var(--done)"], ["planned", "var(--rule-firm)"]]
-      .forEach(function (row) {
-        var s = el("span");
-        var i = el("i");
-        i.style.background = row[1];
-        s.appendChild(i);
-        s.appendChild(document.createTextNode(row[0]));
-        legend.appendChild(s);
-      });
-    top.appendChild(legend);
-    card.appendChild(top);
+    var last = lastLesson && lessonById(lastLesson);
+    var resume = last && !isComplete(last);
+    var to = resume ? last : nextLesson() || writtenLessons()[0];
+    if (to) {
+      var act = el("div", "hero-act");
+      act.appendChild(lessonLink("btn-primary", to, (resume ? "Continue lesson " : "Start lesson ") + to.id));
+      act.appendChild(button("btn-quiet", "Set up Python", function () { go("setup"); }));
+      say.appendChild(act);
+      say.appendChild(el("p", "hero-next", (resume ? "You were on: " : "Up first: ") + to.title));
+    }
+    top.appendChild(say);
 
-    var ruler = el("div", "ruler");
-    allLessons.forEach(function (l) {
-      var t = el("span", "ptick");
-      t.setAttribute("data-state", isComplete(l) ? "done" : (l.written ? "ready" : "planned"));
-      t.title = l.id + " " + l.title + (l.written ? "" : " — planned");
-      ruler.appendChild(t);
+    /* One video at the top: the lesson you are on if it has one, or else the first. */
+    var l = to && to.video ? to : allLessons.filter(function (x) { return x.video; })[0];
+    if (l) {
+      var fig = el("figure", "hero-film");
+      fig.appendChild(filmPlayer(l.video));
+      var cap = el("figcaption");
+      cap.appendChild(el("span", "film-title", l.video.title));
+      var links = el("span", "film-links");
+      links.appendChild(lessonLink(null, l, "Open its lesson, " + l.id));
+      links.appendChild(outLink(null, CHANNEL, "More on YouTube"));
+      cap.appendChild(links);
+      fig.appendChild(cap);
+      top.appendChild(fig);
+    }
+    return top;
+  }
+
+  function howItWorks() {
+    var sec = el("section", "home-sec");
+    sec.appendChild(el("h2", "home-h2", "How a lesson works"));
+    var row = el("ol", "how");
+    [["Read", "One idea, worked through with numbers small enough to check by hand. " +
+              "About a fifth of your time."],
+     ["Implement", "You write the functions yourself, in your own editor. The tests say " +
+                   "which ones work. This is where the learning happens."],
+     ["Compare", "A walkthrough of every exercise, kept closed until you have finished yours."]
+    ].forEach(function (s) {
+      var li = el("li");
+      li.appendChild(el("h3", null, s[0]));
+      li.appendChild(el("p", null, s[1]));
+      row.appendChild(li);
     });
-    card.appendChild(ruler);
-    return card;
+    sec.appendChild(row);
+    return sec;
+  }
+
+  function goal(p) {
+    var n = el("p", "phase-goal");
+    n.appendChild(el("b", null, "Goal: "));
+    n.appendChild(document.createTextNode(p.milestone));
+    return n;
+  }
+
+  function plannedList(lessons) {
+    var ul = el("ul", "planned-list");
+    lessons.forEach(function (l) {
+      var li = el("li");
+      li.appendChild(el("span", "lrow-id", l.id));
+      var body = el("span");
+      body.appendChild(el("b", null, l.title));
+      body.appendChild(el("span", null, l.summary));
+      li.appendChild(body);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function lessonRow(l) {
+    var c = lessonCounts(l), done = isComplete(l);
+    var row = lessonLink("lrow", l);
+    row.appendChild(el("span", "lrow-id", l.id));
+    var body = el("span", "lrow-body");
+    body.appendChild(el("span", "lrow-title", l.title));
+    body.appendChild(el("span", "lrow-sum", l.summary));
+    row.appendChild(body);
+    var meta = el("span", "lrow-meta");
+    meta.appendChild(el("span", done ? "is-done" : null,
+      done ? "Complete" : c.done + " of " + c.total + " exercises"));
+    if (l.video) meta.appendChild(el("span", "lrow-film", "Has a video"));
+    row.appendChild(meta);
+    return row;
+  }
+
+  function course() {
+    var sec = el("section", "home-sec");
+    sec.appendChild(el("h2", "home-h2", "The course"));
+    sec.appendChild(el("p", "home-sub",
+      TOTAL + " lessons in " + phases.length + " phases, taken in order. " + writtenLessons().length +
+      " are ready, and the rest are being written one at a time."));
+
+    phases.forEach(function (p) {
+      var written = p.lessons.filter(function (l) { return l.written; });
+      var planned = p.lessons.filter(function (l) { return !l.written; });
+      var box, inside;
+
+      if (written.length) {
+        box = inside = el("section", "phase");
+        var head = el("div", "phase-head");
+        head.appendChild(el("h3", null, p.number + ". " + p.title));
+        head.appendChild(el("span", "phase-count", written.length + " of " + p.lessons.length + " ready"));
+        box.appendChild(head);
+      } else {
+        box = el("details", "phase is-planned");
+        var sum = el("summary", "phase-head");
+        sum.appendChild(el("h3", null, p.number + ". " + p.title));
+        sum.appendChild(el("span", "phase-count", p.lessons.length + " planned"));
+        box.appendChild(sum);
+        inside = el("div", "phase-in");
+        box.appendChild(inside);
+      }
+
+      inside.appendChild(el("p", "phase-blurb", p.blurb));
+      inside.appendChild(goal(p));
+      if (written.length) {
+        var rows = el("div", "lrows");
+        written.forEach(function (l) { rows.appendChild(lessonRow(l)); });
+        inside.appendChild(rows);
+        if (planned.length) {
+          var more = el("details", "planned-more");
+          more.appendChild(el("summary", null, planned.length + " more planned"));
+          more.appendChild(plannedList(planned));
+          inside.appendChild(more);
+        }
+      } else {
+        inside.appendChild(plannedList(planned));
+      }
+      sec.appendChild(box);
+    });
+    return sec;
   }
 
   /* ---------- setup — ported from the design canvas ---------- */
   var clearing = false;
+  var SEARCH_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
 
-  var SETUP_COMMANDS = [
-    "git clone git@github.com:NikhilPatel2019/ml-from-scratch.git",
-    "cd ml-from-scratch",
-    "python -m venv .venv",
-    ".venv\\Scripts\\activate        # Windows",
-    "source .venv/bin/activate      # macOS and Linux",
-    "pip install -e \".[dev]\"",
-    "progress"
-  ].join("\n");
+  /* One computer at a time: a block that lists both systems cannot be copied whole. */
+  var setupOs = /Win/.test(navigator.platform) ? "windows" : "unix";
+  function setupCommands() {
+    var win = setupOs === "windows";
+    return [
+      "git clone " + REPO + ".git",
+      "cd ml-from-scratch",
+      (win ? "python" : "python3") + " -m venv .venv",
+      win ? ".venv\\Scripts\\activate" : "source .venv/bin/activate",
+      "pip install -e \".[dev]\"",
+      "progress"
+    ].join("\n");
+  }
 
   /* A sentence with `code` spans in it, without innerHTML. */
   function sentence(parts, cls) {
@@ -687,43 +761,53 @@
     var next = nextLesson();
     var id = next ? next.id : "1.1";
 
-    wrap.appendChild(el("div", "hero-eyebrow", "Setup"));
-    wrap.appendChild(el("h1", "hero-h1", "How this works, and where the code lives"));
+    wrap.appendChild(el("h1", "hero-h1", "Setup"));
     wrap.appendChild(el("p", "hero-lede setup-lede",
-      "Read once, then get out of your way."));
+      "Do this once, before your first exercise. The lessons are read here, and the code " +
+      "is written on your own computer."));
 
-    wrap.appendChild(sectionKey("The loop"));
-    var steps = el("div", "steps");
-    [
-      ["01", ["Read the lesson. Watch the linked videos first. Budget roughly 20% " +
-              "of your time here."]],
-      ["02", ["Write the exercises in your repo and tick them off as they pass. This " +
-              "is the 80%, and the only part that transfers."]],
-      ["03", ["Compare against the walkthrough — the solution and the reasoning for " +
-              "each exercise, once yours works. Then answer the closing questions in ",
-              { code: "notes.md" }, ", in your own words."]]
-    ].forEach(function (row) {
-      var st = el("div", "step");
-      st.appendChild(el("span", "step-n", row[0]));
-      st.appendChild(sentence(row[1], "step-t"));
-      steps.appendChild(st);
+    wrap.appendChild(sectionKey("Get the code"));
+    wrap.appendChild(el("p", "setup-note",
+      "You need Python 3.11 or later, and git. Then run these in a terminal, in the folder " +
+      "where you keep your projects."));
+    var os = el("div", "ospick");
+    os.setAttribute("role", "group");
+    os.setAttribute("aria-label", "Your computer");
+    [["windows", "Windows"], ["unix", "macOS and Linux"]].forEach(function (o) {
+      var b = button("pill" + (setupOs === o[0] ? " on" : ""), o[1], function () {
+        setupOs = o[0];
+        render();
+        document.querySelector(".ospick .on").focus({ preventScroll: true });
+      });
+      b.setAttribute("aria-pressed", setupOs === o[0] ? "true" : "false");
+      os.appendChild(b);
     });
-    wrap.appendChild(steps);
-
-    wrap.appendChild(sectionKey("Where the code lives"));
+    wrap.appendChild(os);
     var term = el("div", "termcard");
-    var pre = el("pre", null, SETUP_COMMANDS);
+    var pre = el("pre", null, setupCommands());
     var bar = el("div", "termbar");
-    bar.appendChild(el("span", null, "terminal · once"));
-    bar.appendChild(copyButton(SETUP_COMMANDS, pre, "termcopy"));
+    bar.appendChild(el("span", null, "Terminal"));
+    bar.appendChild(copyButton(setupCommands(), pre, "termcopy"));
     term.appendChild(bar);
     term.appendChild(pre);
     wrap.appendChild(term);
+    if (setupOs === "windows") {
+      wrap.appendChild(sentence([
+        "If PowerShell refuses to run ", { code: "activate" },
+        ", use Command Prompt instead."
+      ], "setup-note"));
+    }
+    wrap.appendChild(sentence([
+      "The last command, ", { code: "progress" },
+      ", lists every lesson. If it does, you are ready."
+    ], "setup-note"));
+
+    wrap.appendChild(sectionKey("Your first exercise"));
     wrap.appendChild(sentence([
       "Exercises live in ",
       { code: (next ? next.dir : "lessons/01-foundations/01-vectors") + "/exercises.py" },
-      " — the only file you edit. Every function arrives as a stub, and the docstring " +
-      "is the specification."
+      ", the only file you edit. Every function starts empty, and the text under its name " +
+      "says what it must do."
     ], "setup-note"));
 
     wrap.appendChild(sectionKey("Your progress"));
@@ -770,7 +854,7 @@
       ta.className = "pastebox";
       ta.value = blob;
       spill.appendChild(ta);
-      spill.appendChild(el("div", "paste-msg", "Clipboard blocked — select this and press Ctrl+C."));
+      spill.appendChild(el("div", "paste-msg", "The browser blocked copying. Select this and press Ctrl+C."));
       ta.focus();
       ta.select();
     }
@@ -804,7 +888,7 @@
 
     wrap.appendChild(sectionKey("Keyboard"));
     var keys = el("div", "keys");
-    [["⌘K", "search everything"],
+    [[SEARCH_KEY, "search everything"],
      ["1–3", "jump to a lesson step"],
      ["esc", "close search"]].forEach(function (k) {
       var r = el("div", "keyrow");
@@ -849,12 +933,12 @@
     return scoredExercises(l).filter(function (e) { return !exerciseChecked(l, e); });
   }
 
-  /* What the step button says under "Step N". */
+  /* What the step button says under the step's name. */
   function stepState(l, name) {
     var c = lessonCounts(l);
-    if (name === "lesson") return hasSeen(l.id, name) ? "read" : "not read";
-    if (name === "exercises") return c.done + " of " + c.total;
-    return isComplete(l) ? "open" : "spoilers";
+    if (name === "lesson") return hasSeen(l.id, name) ? "Opened" : "Start here";
+    if (name === "exercises") return c.done + " of " + c.total + " done";
+    return isComplete(l) ? "Open" : "After you finish";
   }
   function stepDone(l, name) {
     if (name === "lesson") return hasSeen(l.id, name);
@@ -881,56 +965,60 @@
     if (live) {
       var c = lessonCounts(l);
       live.appendChild(document.createTextNode(
-        " · " + c.done + " / " + c.total + (c.fromRunner ? " passing" : " ticked")));
+        ", " + c.done + " of " + c.total + (c.fromRunner ? " passing" : " ticked")));
     }
     return grid;
   }
 
   /* ---------- step 1 ---------- */
-  /* This site's own video for the lesson. It exists wide and tall, and the page plays the
-     one that fits the screen. Nothing is asked of YouTube until play is pressed, and then
-     it plays here, away from whatever would come after it. */
-  function videoRow(v) {
+  /* This site's own film for a lesson. It can exist wide and tall, and the page plays the
+     one that fits the screen. Its picture is part of this page, so nothing is asked of
+     YouTube until play is pressed, and then it plays here. */
+  function filmLength(v) {
+    return v.seconds < 90 ? Math.round(v.seconds) + " sec" : Math.round(v.seconds / 60) + " min";
+  }
+  function filmPlayer(v) {
     function shape() {
       var phone = window.matchMedia("(max-width: 560px)").matches;
       return v.youtube[phone ? "tall" : "wide"] ? (phone ? "tall" : "wide") : (v.youtube.wide ? "wide" : "tall");
     }
-    function address(s) {
-      return "https://www.youtube.com/" + (s === "tall" ? "shorts/" : "watch?v=") + v.youtube[s];
-    }
-    var row = el("div", "watch-row video-row");
-    var play = el("button", "video-play", "▶");
+    var play = el("button", "film");
     play.type = "button";
-    play.setAttribute("aria-label", "Play: " + v.title);
-    row.appendChild(play);
-    var body = el("div", "watch-body");
-    var top = el("span", "watch-top");
-    top.appendChild(el("span", "watch-title", v.title));
-    top.appendChild(el("span", "watch-len", (v.seconds < 90 ? Math.round(v.seconds) + " s" : "~" + Math.round(v.seconds / 60) + " min") +
-      " · made for this lesson"));
-    body.appendChild(top);
-    body.appendChild(el("span", "watch-why", v.why));
-    row.appendChild(body);
-    var out = el("a", "watch-out", "↗");
-    out.href = address(shape());
-    out.target = "_blank";
-    out.rel = "noopener";
-    out.setAttribute("aria-label", "Open on YouTube: " + v.title);
-    row.appendChild(out);
+    play.setAttribute("aria-label", "Play: " + v.title + ", " + filmLength(v));
+    if (v.poster) {
+      var img = el("img");
+      img.src = v.poster;
+      img.alt = "";
+      play.appendChild(img);
+    }
+    play.appendChild(el("span", "film-play"));
+    play.appendChild(el("span", "film-len", filmLength(v)));
     play.addEventListener("click", function () {
       var s = shape();
       /* YouTube refuses to play inside a page opened straight from disk. */
-      if (!/^https?:$/.test(location.protocol)) { window.open(address(s), "_blank", "noopener"); return; }
-      var f = el("iframe", "video-frame is-" + s);
+      if (!/^https?:$/.test(location.protocol)) {
+        window.open("https://www.youtube.com/watch?v=" + v.youtube[s], "_blank", "noopener");
+        return;
+      }
+      var f = el("iframe", "film-frame is-" + s);
       f.src = "https://www.youtube-nocookie.com/embed/" + v.youtube[s] + "?autoplay=1&playsinline=1&rel=0";
       f.title = v.title;
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
-      row.classList.add("is-playing");
-      row.replaceChild(f, play);
+      play.parentNode.replaceChild(f, play);
       f.focus();
     });
+    return play;
+  }
+
+  function filmRow(v) {
+    var row = el("div", "watch-film");
+    row.appendChild(filmPlayer(v));
+    row.appendChild(el("span", "film-title", v.title));
+    row.appendChild(el("span", "watch-why", v.why));
+    row.appendChild(outLink("film-out", "https://www.youtube.com/watch?v=" + (v.youtube.wide || v.youtube.tall),
+      "Open on YouTube"));
     return row;
   }
 
@@ -942,11 +1030,11 @@
     var head = el("div", "watch-head");
     head.appendChild(el("span", "watch-k", "Watch first"));
     head.appendChild(el("span", "watch-sub",
-      "Ordered. One idea, then code it — do not binge the playlist."));
+      "In this order. Take one idea, then go and code it."));
     box.appendChild(head);
 
     var list = el("div", "watch-list");
-    if (l.video) list.appendChild(videoRow(l.video));
+    if (l.video) list.appendChild(filmRow(l.video));
     (w.before || []).forEach(function (v, i) {
       var a = el("a", "watch-row");
       a.href = v.url;
@@ -972,7 +1060,7 @@
     p.appendChild(document.createTextNode(
       " Both video and demos produce a powerful sensation of understanding, because " +
       "the animation performs the hard cognitive work for you. Close the tab and " +
-      "explain the idea out loud without it — that is the test. Roughly 20% here, " +
+      "explain the idea out loud without it. That is the test. Roughly 20% here, " +
       "80% on the exercises."));
     careful.appendChild(p);
     box.appendChild(careful);
@@ -1021,11 +1109,13 @@
     var tpl = document.getElementById("lesson-" + l.id + "-brief");
     var outcomes = tpl ? [].slice.call(tpl.content.querySelectorAll(".brief-outcomes li")) : [];
     if (outcomes.length) {
-      inner.appendChild(el("div", "side-k", "Outcomes · " + outcomes.length));
-      inner.appendChild(el("p", "side-body", outcomes.map(function (li) {
+      inner.appendChild(el("div", "side-k", "You will be able to"));
+      var goals = el("ul", "side-list");
+      outcomes.forEach(function (li) {
         var strong = li.querySelector("strong");
-        return (strong ? strong.textContent : li.textContent).replace(/\.$/, "");
-      }).join(" · ")));
+        goals.appendChild(el("li", null, (strong ? strong.textContent : li.textContent).replace(/\.$/, "")));
+      });
+      inner.appendChild(goals);
     }
 
     var after = l.watch && l.watch.after;
@@ -1059,7 +1149,7 @@
       row.setAttribute("aria-pressed", on ? "true" : "false");
       if (runner) {
         row.disabled = true;
-        row.title = "Read from site/progress.json — the runner owns this one";
+        row.title = "Read from site/progress.json, written by the test runner";
       } else {
         row.addEventListener("click", function () { toggleChecked(l.id, e.name); });
       }
@@ -1072,7 +1162,7 @@
       var body = el("span", "exbody");
       var head = el("span", "exhead");
       head.appendChild(el("code", "exname", e.name));
-      if (e.optional) head.appendChild(el("span", "exopt", "optional · not scored"));
+      if (e.optional) head.appendChild(el("span", "exopt", "Optional, not scored"));
       body.appendChild(head);
       body.appendChild(el("span", "exsum", e.summary));
       if (runner && runner.message) body.appendChild(el("span", "exmsg", runner.message));
@@ -1166,8 +1256,7 @@
   function walkthroughGate(l, openAnyway, backToExercises) {
     var open = stillOpen(l);
     var box = el("div", "gate");
-    box.appendChild(el("div", "step-kicker", "Step 3 · compare"));
-    box.appendChild(el("h2", "step-h2", open.length === 1
+        box.appendChild(el("h2", "step-h2", open.length === 1
       ? "One exercise is still unticked."
       : open.length + " exercises are still unticked."));
 
@@ -1175,7 +1264,7 @@
     p1.appendChild(el("b", null,
       "Reading a correct solution produces the feeling of understanding without the substance of it"));
     p1.appendChild(document.createTextNode(
-      " — you will nod along, it will make complete sense, and you will not be able to " +
+      ". You will nod along, it will make complete sense, and you will not be able to " +
       "reproduce it a week later. Recognition and production are different skills, and " +
       "only one of them transfers."));
     box.appendChild(p1);
@@ -1188,11 +1277,11 @@
     box.appendChild(p2);
 
     var row = el("div", "gate-row");
-    row.appendChild(button("btn-quiet", "Back to the exercises", backToExercises));
-    row.appendChild(button("btn-primary", "Open the walkthrough anyway", openAnyway));
+    row.appendChild(button("btn-primary", "Back to the exercises", backToExercises));
+    row.appendChild(button("btn-quiet", "Open the walkthrough anyway", openAnyway));
     box.appendChild(row);
     box.appendChild(el("p", "gate-foot",
-      "This gate disappears once every exercise is ticked."));
+      "This page goes away once every exercise is ticked."));
     return box;
   }
 
@@ -1210,21 +1299,21 @@
         "write the " + c.total + " functions. Reading is 20% of this; the exercises " +
         "are the other 80%."));
       foot.appendChild(body);
-      foot.appendChild(button("btn-primary", "Go to the exercises →",
+      foot.appendChild(button("btn-primary", "Go to the exercises",
         function () { show(i + 1); }));
     } else if (name === "exercises") {
       if (open.length) {
         body.appendChild(el("b", null, "Next: "));
         body.appendChild(document.createTextNode(open[0].name +
-          (open.length > 1 ? " — " + (open.length - 1) + " more after it." : " — the last one.")));
+          (open.length > 1 ? ", then " + (open.length - 1) + " more." : ", the last one.")));
       } else {
         body.appendChild(el("b", null, "All " + c.total + " ticked. "));
         body.appendChild(document.createTextNode(
-          "The walkthrough is open — compare your versions against it."));
+          "The walkthrough is open. Compare your versions against it."));
       }
       foot.appendChild(body);
       foot.appendChild(button(open.length ? "btn-quiet" : "btn-primary",
-        open.length ? "I’m stuck — compare →" : "Open the walkthrough →",
+        open.length ? "I’m stuck, compare" : "Open the walkthrough",
         function () { show(i + 1); }));
     } else {
       return null;
@@ -1237,9 +1326,9 @@
 
     var head = el("div", "lesson-head");
     var crumbs = el("div", "crumbs");
-    crumbs.appendChild(button("crumb", "Curriculum", goHome));
+    crumbs.appendChild(button("crumb", "Home", goHome));
     crumbs.appendChild(el("span", "crumb-sep", "/"));
-    crumbs.appendChild(el("span", null, "Phase " + l.phase.number + " · " + l.phase.title));
+    crumbs.appendChild(el("span", null, l.phase.number + ". " + l.phase.title));
     crumbs.appendChild(el("span", "crumb-sep", "/"));
     crumbs.appendChild(el("span", "crumb-now", l.id));
     head.appendChild(crumbs);
@@ -1316,8 +1405,8 @@
       b.setAttribute("aria-controls", "panel-" + slug);
       b.setAttribute("aria-selected", i === activeTab[l.id] ? "true" : "false");
       b.tabIndex = i === activeTab[l.id] ? 0 : -1;
-      b.appendChild(el("span", "step-n", "Step " + (i + 1) + " · " + stepState(l, step.name)));
-      b.appendChild(el("span", "step-label", step.label));
+      b.appendChild(el("span", "step-label", (i + 1) + ". " + step.label));
+      b.appendChild(el("span", "step-n", stepState(l, step.name)));
       b.addEventListener("keydown", function (evt) {
         var d = { ArrowRight: 1, ArrowLeft: -1 }[evt.key];
         var t = null;
@@ -1414,7 +1503,6 @@
     var c = lessonCounts(l);
     var sh = el("div", "step-head");
     var meta = el("div");
-    meta.appendChild(el("div", "step-kicker", "Step 2 · in your repo"));
     meta.appendChild(el("h2", "step-h2",
       c.total + (c.total === 1 ? " function. " : " functions. ") +
       (c.done === c.total ? "All " + (c.fromRunner ? "passing." : "ticked.")
@@ -1424,8 +1512,8 @@
     panel.appendChild(sh);
 
     panel.appendChild(el("p", "step-lead",
-      c.total + " functions in exercises.py, each with its own test. " + (c.fromRunner
-        ? "The runner owns these rows."
+      "They are in exercises.py, each with its own test. " + (c.fromRunner
+        ? "These results come from the test runner."
         : "Tick each one off as its tests pass.")));
 
     panel.appendChild(exerciseRows(l));
@@ -1467,7 +1555,6 @@
   }
 
   function buildCompare(l, panel, tpl) {
-    panel.appendChild(el("div", "step-kicker", "Step 3 · walkthrough"));
     panel.appendChild(el("h2", "step-h2", "One solution per exercise, and why it is written that way"));
     panel.appendChild(el("p", "step-lead",
       "The reasoning is open; the code stays folded until you ask for it. Each note " +
@@ -1511,22 +1598,30 @@
     var foot = el("div", "lesson-foot");
     if (idx > 0) {
       var pv = pool[idx - 1];
-      foot.appendChild(button("linkbtn", "← " + pv.id + " " + pv.title,
-        function () { goLesson(pv.id); }));
+      foot.appendChild(lessonLink("linkbtn", pv, "← " + pv.id + " " + pv.title));
     } else {
-      foot.appendChild(el("span", "is-end", "← first lesson"));
+      foot.appendChild(el("span", "is-end", "First lesson"));
     }
     if (idx > -1 && idx + 1 < pool.length) {
       var nx = pool[idx + 1];
-      foot.appendChild(button("linkbtn", "next: " + nx.id + " " + nx.title + " →",
-        function () { goLesson(nx.id); }));
+      foot.appendChild(lessonLink("linkbtn", nx, "Next: " + nx.id + " " + nx.title + " →"));
     } else {
       var at = allLessons.indexOf(l);
       var after = at > -1 && at + 1 < allLessons.length ? allLessons[at + 1] : null;
       foot.appendChild(el("span", null, after
-        ? "next: " + after.id + " " + after.title + " · not written yet →"
-        : "last lesson →"));
+        ? "Next: " + after.id + " " + after.title + ", not written yet"
+        : "Last lesson"));
     }
+    return foot;
+  }
+
+  function siteFoot() {
+    var foot = el("footer", "site-foot");
+    foot.appendChild(el("span", null, "ML From Scratch is free and open source."));
+    var links = el("span", "site-foot-links");
+    links.appendChild(outLink(null, REPO, "GitHub"));
+    links.appendChild(outLink(null, CHANNEL, "YouTube"));
+    foot.appendChild(links);
     return foot;
   }
 
@@ -1548,8 +1643,14 @@
       pane.appendChild(buildHome());
     }
 
+    pane.appendChild(siteFoot());
+
+    var named = view.kind === "lesson" ? view.id + " " + lessonById(view.id).title
+      : view.kind === "setup" ? "Setup" : null;
+    document.title = (named ? named + " | " : "") + "ML From Scratch";
+
     var c = checkedTotals();
-    document.getElementById("stat-count").textContent = c.done + " / " + c.total;
+    document.getElementById("stat-count").textContent = c.done + " of " + c.total + " exercises";
     document.getElementById("stat-bar").style.width =
       (c.total ? c.done / c.total * 100 : 0) + "%";
     document.getElementById("topstat").title = c.fromRunner
@@ -1569,7 +1670,13 @@
 
   document.getElementById("brand").addEventListener("click", goHome);
   document.getElementById("searchbtn").addEventListener("click", openPalette);
-  document.getElementById("rail-setup").addEventListener("click", function () { go("setup"); });
+  document.getElementById("search-key").textContent = SEARCH_KEY;
+  window.addEventListener("popstate", function () {
+    clearing = false;
+    view = viewAt(location.hash);
+    saveView();
+    render();
+  });
   toggle.addEventListener("click", function () {
     rail.hidden = !rail.hidden;
     toggle.setAttribute("aria-expanded", rail.hidden ? "false" : "true");
@@ -1584,7 +1691,7 @@
      wires the control and keeps it in sync. No stored value means no attribute,
      which leaves prefers-color-scheme in charge. */
   var THEME_KEY = "mlfs:theme:v1";
-  var themeButtons = [].slice.call(document.querySelectorAll("[data-theme-set]"));
+  var themeButton = document.getElementById("theme");
   var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
   function effectiveTheme() {
@@ -1592,20 +1699,16 @@
            (darkQuery.matches ? "dark" : "light");
   }
   function syncTheme() {
-    var now = effectiveTheme();
-    themeButtons.forEach(function (b) {
-      var mine = b.getAttribute("data-theme-set") === now;
-      b.classList.toggle("on", mine);
-      b.setAttribute("aria-pressed", mine ? "true" : "false");
-    });
+    var other = effectiveTheme() === "dark" ? "light" : "dark";
+    themeButton.setAttribute("aria-label", "Switch to the " + other + " theme");
+    themeButton.title = "Switch to the " + other + " theme";
+    themeButton.setAttribute("data-now", effectiveTheme());
   }
-  themeButtons.forEach(function (b) {
-    b.addEventListener("click", function () {
-      var next = b.getAttribute("data-theme-set");
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-      syncTheme();
-    });
+  themeButton.addEventListener("click", function () {
+    var next = effectiveTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    syncTheme();
   });
   /* Follow the OS until the reader makes a choice of their own. */
   if (darkQuery.addEventListener) {
@@ -1616,15 +1719,9 @@
   syncTheme();
 
   if (narrow.matches) rail.hidden = true;
-  var SEEN_KEY = "mlfs:seen-setup:v1";
-  restoreView();
-  try {
-    if (!localStorage.getItem(SEEN_KEY) && !localStorage.getItem(VIEW_KEY) &&
-        !Object.keys(done).length) {
-      view = { kind: "setup", id: null };   /* shown once, then never in the way */
-    }
-    localStorage.setItem(SEEN_KEY, "1");
-  } catch (e) {}
+  restoreLast();
+  view = viewAt(location.hash);
+  saveView();
   wirePalette();
   loadProgress();
   render();
