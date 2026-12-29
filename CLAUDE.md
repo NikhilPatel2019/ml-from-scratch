@@ -73,6 +73,7 @@ lessons/
     notes.md               the learner's own answers to the closing questions
 site/
   build.py                 assembles site/src/* into one self-contained page
+  formulas.py              turns <tex>a \cdot b</tex> in a lesson into MathML
   index.html               GENERATED — never edit by hand
   src/                     styles.css, app.js, widgets.js, lessons/<id>/*.html
 src/mlfs/                  the `progress` command and its test harness
@@ -120,7 +121,19 @@ and commit the result in the same commit.
 3. Create `site/src/lessons/<id>/` with `brief.html`, `lesson.html`,
    `exercises.html`, `walkthrough.html`, `closeout.html`, `resources.html`, plus
    optional `watch.json`. In `exercises.html`, `<div data-help></div>` marks
-   where the page puts its general advice for someone who is stuck.
+   where the page puts its general advice for someone who is stuck. Maths goes in
+   `<tex>…</tex>`, or `<tex block>…</tex>` for a line of its own; `site/formulas.py`
+   lists the signs it knows, and the build stops at one it does not. `lesson.html`
+   stands on its own: it starts at the first idea, and never sends anyone to the
+   film. Divide it with `<div class="part">Name</div>` before the `<h2>` that opens
+   each part: the page shows one part at a time and numbers them itself, and
+   `<a href="#1.2/3">Part 3</a>` is a link to one (`#1.2/implement` and
+   `#1.2/compare` are the other two steps). The left menu, the bar over the lesson
+   and the Back button all follow those divisions. Practice is an `<ol class="practice">`, where each `<li>` carries its
+   `data-answer` (and `data-choices`), a `<p data-if="…">` for each mistake worth
+   answering, and the working in `<details>`; `practice()` in `widgets.js` says
+   how. Use other numbers than the exercises do. A right answer is never recorded
+   as an exercise passing.
    `solutions.json` comes later — see below.
 4. `python site/build.py` — it will refuse if a lesson is advertised without
    content, and it derives everything else.

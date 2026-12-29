@@ -31,7 +31,7 @@ jobs:
         run: ruff check .
 
       - name: Every source file compiles
-        run: python -m compileall -q src lessons site/build.py
+        run: python -m compileall -q src lessons site/build.py site/formulas.py
 
       # The exercises ship unsolved on purpose, so `pytest` is expected to fail on a
       # fresh clone. CI validates the scaffolding instead: that the curriculum file is

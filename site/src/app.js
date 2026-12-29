@@ -12,6 +12,7 @@
 
   var view = { kind: "home", id: null };
   var activeTab = {};
+  var activePart = {};      /* the part of its reading you are on, from 1 */
 
   var SECTIONS = data.sections || {};
 
@@ -45,18 +46,56 @@
     for (var i = 0; i < pool.length; i++) if (!isComplete(pool[i])) return pool[i];
     return null;
   }
+  /* ---------- the places in a lesson ----------
+     A lesson is one line from start to finish: the parts of its reading, then Implement,
+     then Compare. The menu, the bar over a lesson and the addresses all follow it. */
+  function stepsOf(l) {
+    var present = SECTIONS[l.id] || [];
+    return STEPS.filter(function (s) { return present.indexOf(s.name) > -1; });
+  }
+  function partNames(l) {
+    var tpl = document.getElementById("lesson-" + l.id + "-lesson");
+    var marks = tpl ? [].slice.call(tpl.content.querySelectorAll(".prose > .part")) : [];
+    return marks.length > 1 ? marks.map(function (m) { return m.textContent.trim(); }) : [];
+  }
+  function placesIn(l) {
+    var places = [];
+    stepsOf(l).forEach(function (s, i) {
+      var names = s.name === "lesson" ? partNames(l) : [];
+      names.forEach(function (name, n) { places.push({ step: i, part: n + 1, title: name }); });
+      if (!names.length) places.push({ step: i, part: 0, title: s.label });
+    });
+    return places;
+  }
+  /* Which of those places you are at. */
+  function placeNow(l, places) {
+    var at = standing(l.id), found = 0;
+    places.forEach(function (p, i) { if (p.step === at.step && (!p.part || p.part === at.part)) found = i; });
+    return found;
+  }
+  function standing(id) {
+    return { kind: "lesson", id: id, step: activeTab[id] || 0, part: activePart[id] || 1 };
+  }
+
   /* ---------- addresses ----------
-     Every page has one, so a lesson can be linked to and Back works: #1.4 is a
-     lesson, #phase-1 a phase, #setup is Setup, and none at all is Home. A lesson
-     that is not written yet has no page, so it has no address either. */
+     Every page has one, so it can be linked to and Back works: #1.4 is a lesson, #1.4/2
+     the second part of its reading, #1.4/implement its exercises, #phase-1 a phase, #setup
+     is Setup, and none at all is Home. A lesson that is not written yet has no page, so it
+     has no address either. */
+  function stepWord(s) { return s.label.toLowerCase(); }
   function address(v) {
-    return v.kind === "lesson" ? "#" + v.id : v.kind === "phase" ? "#phase-" + v.id
-      : v.kind === "setup" ? "#setup" : "";
+    if (v.kind === "lesson") {
+      return "#" + v.id + (v.step ? "/" + stepWord(stepsOf(lessonById(v.id))[v.step]) : v.part > 1 ? "/" + v.part : "");
+    }
+    return v.kind === "phase" ? "#phase-" + v.id : v.kind === "setup" ? "#setup" : "";
   }
   function viewAt(hash) {
-    var name = hash.replace(/^#/, "");
+    var at = hash.replace(/^#/, "").split("/"), name = at[0];
     var l = lessonById(name);
-    if (l && l.written) return { kind: "lesson", id: l.id };
+    if (l && l.written) {
+      return { kind: "lesson", id: l.id, step: Math.max(0, stepsOf(l).map(stepWord).indexOf(at[1])),
+               part: Math.max(1, Math.floor(+at[1]) || 1) };
+    }
     if (l) return { kind: "phase", id: l.phase.number };
     var p = /^phase-\d+$/.test(name) && phaseByNumber(+name.slice(6));
     if (p) return { kind: "phase", id: p.number };
@@ -74,7 +113,7 @@
     lastLesson = view.id;
     try {
       localStorage.setItem(VIEW_KEY, JSON.stringify({
-        kind: "lesson", id: view.id, tab: activeTab[view.id] || 0
+        kind: "lesson", id: view.id, tab: activeTab[view.id] || 0, part: activePart[view.id] || 1
       }));
     } catch (e) {}
   }
@@ -86,34 +125,70 @@
       if (!lesson || !lesson.written) return;     // nothing yet, or no longer written
       lastLesson = lesson.id;
       activeTab[lesson.id] = typeof saved.tab === "number" ? saved.tab : 0;
+      activePart[lesson.id] = saved.part || 1;
     } catch (e) {}
   }
 
-  function go(kind, id) {
+  function readAddress() {
+    view = viewAt(location.hash);
+    if (view.kind !== "lesson") return;
+    activeTab[view.id] = view.step;
+    if (!view.step) activePart[view.id] = view.part;
+  }
+
+  function moveTo(next) {
     clearing = false;          /* an unanswered confirmation does not follow you */
-    var next = { kind: kind, id: id || null };
     if (address(next) !== address(view)) {
       history.pushState(null, "", address(next) || location.pathname + location.search);
     }
     view = next;
     saveView();
+  }
+  function go(kind, id) {
+    moveTo(kind === "lesson" ? standing(id) : { kind: kind, id: id || null });
     revealInRail();
     render();
     window.scrollTo(0, 0);
+  }
+  /* Moving about inside the lesson you are in keeps you under its bar. */
+  function showStep(l, i) {
+    activeTab[l.id] = i;
+    moveTo(standing(l.id));
+    render();
+    startUnderBar();
+  }
+  function startUnderBar() {
+    var top = document.querySelector(".topbar").offsetHeight;
+    var end = document.querySelector(".lesson-head").getBoundingClientRect().bottom;
+    if (end < top) window.scrollTo(0, window.scrollY + end - top);
+  }
+  function goPlace(l, p) {
+    var inside = view.kind === "lesson" && view.id === l.id;
+    if (inside && p.part && partJump) { partJump(p.part); return; }
+    if (p.part) activePart[l.id] = p.part;
+    if (inside) { showStep(l, p.step); return; }
+    activeTab[l.id] = p.step;
+    go("lesson", l.id);
   }
   function goHome() { go("home"); }
   function goLesson(id) { go("lesson", id); }
 
   /* A real link, so it opens in a new tab like any other. */
-  function pageLink(cls, kind, id, text) {
+  function link(cls, to, act, text) {
     var n = el("a", cls, text);
-    n.href = address({ kind: kind, id: id });
+    n.href = address(to);
     n.addEventListener("click", function (evt) {
       if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.button) return;
       evt.preventDefault();
-      go(kind, id);
+      act();
     });
     return n;
+  }
+  function pageLink(cls, kind, id, text) {
+    return link(cls, kind === "lesson" ? standing(id) : { kind: kind, id: id }, function () { go(kind, id); }, text);
+  }
+  function placeLink(cls, l, p, text) {
+    return link(cls, { kind: "lesson", id: l.id, step: p.step, part: p.part }, function () { goPlace(l, p); }, text);
   }
   function lessonLink(cls, l, text) { return pageLink(cls, "lesson", l.id, text); }
   function phaseLink(cls, p, text) { return pageLink(cls, "phase", p.number, text); }
@@ -350,14 +425,13 @@
   var STEP_LABEL = { lesson: "Read", exercises: "Implement", walkthrough: "Compare",
                      closeout: "Compare", brief: "Brief", resources: "Resources" };
 
-  function openStep(lessonId, stepName) {
-    var present = SECTIONS[lessonId] || [];
-    var steps = STEPS.filter(function (s) { return present.indexOf(s.name) > -1; });
-    var i = 0;
+  function openStep(lessonId, stepName, heading) {
+    var steps = stepsOf(lessonById(lessonId)), i = 0;
     if (stepName === "closeout") stepName = "walkthrough";
     steps.forEach(function (s, n) { if (s.name === stepName) i = n; });
     activeTab[lessonId] = i;
     goLesson(lessonId);
+    if (heading && headingJump) headingJump(heading);
   }
 
   function searchIndex() {
@@ -372,12 +446,12 @@
                  act: function () { if (l.written) goLesson(l.id); else go("phase", l.phase.number); } });
       if (l.video) {
         out.push({ kind: "video", label: l.id + " " + l.video.title, sub: "Video, " + filmLength(l.video),
-                   act: function () { openStep(l.id, "lesson"); } });
+                   act: function () { activePart[l.id] = 1; openStep(l.id, "lesson"); } });
       }
       (l.headings || []).forEach(function (h) {
         out.push({ kind: "section", label: h.text,
                    sub: "Lesson " + l.id + ", " + (STEP_LABEL[h.step] || h.step),
-                   act: function () { openStep(l.id, h.step); } });
+                   act: function () { openStep(l.id, h.step, h.text); } });
       });
       (l.exercises || []).forEach(function (e) {
         out.push({ kind: "exercise", label: e.name, sub: l.id + ": " + e.summary,
@@ -545,6 +619,20 @@
     return row;
   }
 
+  /* The lesson you are in, opened: every part of it is one click away. */
+  function railPlaces(l) {
+    var places = placesIn(l), now = placeNow(l, places), list = el("ol", "rail-places");
+    places.forEach(function (p, i) {
+      var li = el("li"), a = placeLink("rail-place", l, p);
+      a.appendChild(el("span", "rail-place-n", p.part ? String(p.part) : ""));
+      a.appendChild(el("span", null, p.title));
+      if (i === now) a.setAttribute("aria-current", "step");
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    return list;
+  }
+
   /* The arrow opens and closes a phase here; its name goes to its page. */
   function railPhase(p) {
     var open = !!railOpen[p.number], here = view.kind === "phase" && view.id === p.number;
@@ -567,7 +655,10 @@
 
     if (open) {
       var list = el("div", "ph-lessons"), ready = written(p);
-      ready.forEach(function (l) { list.appendChild(railLessonRow(l)); });
+      ready.forEach(function (l) {
+        list.appendChild(railLessonRow(l));
+        if (view.kind === "lesson" && view.id === l.id) list.appendChild(railPlaces(l));
+      });
       if (ready.length < p.lessons.length) list.appendChild(el("div", "ph-soon", "Coming soon"));
       p.lessons.forEach(function (l) { if (!l.written) list.appendChild(railLessonRow(l)); });
       group.appendChild(list);
@@ -1099,23 +1190,106 @@
     return row;
   }
 
-  /* Our own video is at the top. Other people's are offered and not put in the way:
-     the reading is complete without them. */
+  /* Our own video is at the top. Other people's are offered after the reading, which is
+     complete without them. */
   function watchBlock(l) {
-    var others = (l.watch && l.watch.before) || [];
-    if (!l.video && !others.length) return null;
+    if (!l.video) return null;
     var box = el("div", "watch");
-    if (l.video) box.appendChild(filmRow(l));
-    if (others.length) {
-      var list = el("div");
-      list.appendChild(el("p", "fold-lead",
-        "These help, and the lesson does not depend on them. A video can make an idea feel clear " +
-        "before you can use it, so afterwards close it and explain the idea out loud."));
-      others.forEach(function (v) { list.appendChild(outsideRow(v)); });
-      box.appendChild(fold("Optional: " + others.length + (l.video ? " more" : " things") + " to watch or read", list));
-    }
+    box.appendChild(filmRow(l));
     return box;
   }
+
+  /* A long lesson is read one part at a time. Its lesson.html is divided by lines of
+     <div class="part">Name</div>, and everything here is read from those. */
+  function splitParts(l, panel) {
+    var prose = panel.querySelector(".prose");
+    var marks = prose ? [].slice.call(prose.querySelectorAll(".part")) : [];
+    if (marks.length < 2) return [];
+    var parts = marks.map(function (mark, i) {
+      var node = el("section", "prose lesson-part"), next = marks[i + 1], n = mark.nextSibling;
+      node.tabIndex = -1;
+      while (n && n !== next) { var after = n.nextSibling; node.appendChild(n); n = after; }
+      return { n: i + 1, title: mark.textContent.trim(), node: node };
+    });
+    parts.forEach(function (p, i) {
+      var title = el("div", "part");
+      title.setAttribute("role", "heading");
+      title.setAttribute("aria-level", "2");
+      title.textContent = p.title;
+      p.node.insertBefore(title, p.node.firstChild);
+
+      var nav = el("nav", "part-nav");
+      nav.setAttribute("aria-label", "Parts of this lesson");
+      [[parts[i - 1], "Previous part", "part-go"], [parts[i + 1], "Next part", "part-go is-next"]].forEach(function (d) {
+        if (!d[0]) return;
+        var a = placeLink(d[2], l, { step: 0, part: d[0].n });
+        a.appendChild(el("span", "part-go-k", d[1]));
+        a.appendChild(el("span", "part-go-t", d[0].title));
+        nav.appendChild(a);
+      });
+      p.node.appendChild(nav);
+      prose.parentNode.insertBefore(p.node, prose);
+    });
+    prose.remove();
+    return parts;
+  }
+  /* Stays in view while you read: where you are, and one step back or on from there. */
+  function lessonBar(l) {
+    var bar = el("nav", "lesson-bar"), row = el("div", "lesson-bar-in");
+    bar.setAttribute("aria-label", "Places in this lesson");
+    bar.appendChild(row);
+
+    function arrow(cls, word, p, other) {
+      if (!p && !other) return el("span");
+      var name = p ? p.title : other.id + " " + other.title;
+      var a = p ? placeLink(cls, l, p) : lessonLink(cls, other);
+      a.setAttribute("aria-label", word + ": " + name);
+      a.title = word + ": " + name;
+      a.appendChild(el("span", "bar-t", name));
+      return a;
+    }
+    bar.fill = function () {
+      var places = placesIn(l), now = placeNow(l, places), here = places[now];
+      var pool = writtenLessons(), n = pool.indexOf(l);
+      var parts = places.filter(function (p) { return p.part; }).length;
+
+      var menu = el("details", "bar-menu"), sum = el("summary"), list = el("ol");
+      if (here.part) sum.appendChild(el("span", "bar-n", "Part " + here.part + " of " + parts));
+      sum.appendChild(el("span", "bar-here", here.title));
+      places.forEach(function (p, i) {
+        var li = el("li"), a = placeLink(null, l, p, (p.part ? p.part + ". " : "") + p.title);
+        if (i === now) a.setAttribute("aria-current", "step");
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      menu.appendChild(sum);
+      menu.appendChild(list);
+      menu.addEventListener("keydown", function (evt) {
+        if (evt.key !== "Escape" || !menu.open) return;
+        menu.open = false;
+        sum.focus();
+      });
+
+      row.textContent = "";
+      row.appendChild(arrow("bar-go", "Previous", places[now - 1], pool[n - 1]));
+      row.appendChild(menu);
+      row.appendChild(arrow("bar-go is-next", "Next", places[now + 1], pool[n + 1]));
+    };
+    bar.fill();
+    return bar;
+  }
+  document.addEventListener("click", function (evt) {
+    var menu = document.querySelector(".bar-menu[open]");
+    if (menu && !menu.contains(evt.target)) menu.open = false;
+
+    /* A link in the text of a lesson moves you the same way as the menus do. */
+    var a = evt.target.closest(".prose a[href^='#']");
+    if (!a || evt.defaultPrevented || evt.metaKey || evt.ctrlKey || evt.shiftKey) return;
+    var to = viewAt(a.getAttribute("href"));
+    if (to.kind !== "lesson") return;
+    evt.preventDefault();
+    goPlace(lessonById(to.id), { step: to.step, part: to.step ? 0 : to.part });
+  });
 
   /* The right-hand column: what is on this step, and on Read what it is for.
      The list follows the page, so it is read from the panel and never written here. */
@@ -1129,7 +1303,7 @@
     }, { passive: true });
   })();
 
-  function stepAside(l, panel, reading) {
+  function stepAside(l, panel, reading, parts) {
     var side = el("aside", "step-side");
     var inner = el("div", "step-side-inner");
 
@@ -1137,39 +1311,53 @@
       return !h.closest("details");
     });
     if (heads.length > 1) {
-      inner.appendChild(el("div", "side-k", "On this step"));
+      var called = parts.length ? "In this part" : "On this step";
+      var box = el("div", "side-here");
+      box.appendChild(el("div", "side-k", called));
       var list = el("nav", "side-toc");
-      list.setAttribute("aria-label", "On this step");
+      list.setAttribute("aria-label", called);
       var links = heads.map(function (h) {
         var name = h.getAttribute("data-toc");
         return button("side-link" + (name ? " is-code" : ""), name || h.textContent, function () {
           h.scrollIntoView({ block: "start", behavior: "smooth" });
         });
       });
+      var partOf = heads.map(function (h) {
+        return parts.filter(function (p) { return p.node.contains(h); })[0];
+      });
       links.forEach(function (b) { list.appendChild(b); });
-      inner.appendChild(list);
+      box.appendChild(list);
+      inner.appendChild(box);
 
+      /* Only the part you are reading shows its sections, if it has more than one. */
       followScroll = function () {
-        var best = 0;
+        var best = -1;
         heads.forEach(function (h, i) {
-          if (h.getBoundingClientRect().top - 140 <= 0) best = i;
+          if (partOf[i] && partOf[i].node.hidden) return;
+          if (best < 0 || h.getBoundingClientRect().top - 140 <= 0) best = i;
         });
-        links.forEach(function (b, i) { b.classList.toggle("on", i === best); });
+        links.forEach(function (b, i) {
+          b.classList.toggle("on", i === best);
+          b.hidden = partOf[i] !== partOf[best];
+        });
+        box.hidden = links.filter(function (b) { return !b.hidden; }).length < 2;
       };
       /* The panel is not in the document yet, so every heading measures at 0.
          Wait for layout before deciding which one you are next to. */
-      window.requestAnimationFrame(followScroll);
+      window.requestAnimationFrame(function () { if (followScroll) followScroll(); });
     }
 
     var tpl = document.getElementById("lesson-" + l.id + "-brief");
     var outcomes = tpl && reading ? [].slice.call(tpl.content.querySelectorAll(".brief-outcomes li")) : [];
     if (outcomes.length) {
-      inner.appendChild(el("div", "side-k", "You will be able to"));
-      var goals = el("ul", "side-list");
+      var goals = el("div", "side-goals");
+      goals.appendChild(el("div", "side-k", "You will be able to"));
+      var goalList = el("ul", "side-list");
       outcomes.forEach(function (li) {
         var strong = li.querySelector("strong");
-        goals.appendChild(el("li", null, (strong ? strong.textContent : li.textContent).replace(/\.$/, "")));
+        goalList.appendChild(el("li", null, (strong ? strong.textContent : li.textContent).replace(/\.$/, "")));
       });
+      goals.appendChild(goalList);
       inner.appendChild(goals);
     }
 
@@ -1348,16 +1536,17 @@
       phaseLink("crumb", l.phase, l.phase.number + ". " + l.phase.title), el("span", "crumb-now", l.id)]));
     head.appendChild(el("h1", "lesson-h1", l.title));
 
-    var present = SECTIONS[l.id] || [];
-    var steps = STEPS.filter(function (s) { return present.indexOf(s.name) > -1; });
+    var steps = stepsOf(l);
     if (activeTab[l.id] == null || activeTab[l.id] >= steps.length) activeTab[l.id] = 0;
 
     /* What the lesson is about belongs to Read. The other steps have work to show. */
+    var onlyFirst = [];          /* shown with the first part, and out of the way after it */
     if (steps[activeTab[l.id]].name === "lesson") {
-      head.appendChild(el("p", "lesson-lede", l.summary));
-      head.appendChild(facts("phase-facts", ["Assumes", "Maths introduced"].map(function (k) {
+      onlyFirst.push(el("p", "lesson-lede", l.summary));
+      onlyFirst.push(facts("phase-facts", ["Assumes", "Maths introduced"].map(function (k) {
         return [k, briefFact(l, k)];
       }).filter(function (f) { return f[1]; })));
+      onlyFirst.forEach(function (n) { head.appendChild(n); });
     }
 
     var bar = el("div", "stepper");
@@ -1377,7 +1566,7 @@
 
       if (step.name === "lesson") {
         var watch = watchBlock(l);
-        if (watch) panel.appendChild(watch);
+        if (watch) { panel.appendChild(watch); onlyFirst.push(watch); }
         if (tpl) panel.appendChild(tpl.content.cloneNode(true));
       } else if (step.name === "exercises") {
         buildImplement(l, panel, tpl);
@@ -1431,19 +1620,13 @@
       return true;
     };
 
-    function show(i) {
-      activeTab[l.id] = i;
-      markSeen(l.id, steps[i].name);
-      saveView();
-      render();
-      /* A new step starts at its beginning, wherever the last one was left. */
-      var tabs = document.querySelector(".stepper").getBoundingClientRect().top;
-      if (tabs < 60) window.scrollTo(0, window.scrollY + tabs - 66);
-    }
+    function show(i) { showStep(l, i); }
     entries.forEach(function (e, j) { e.btn.classList.toggle("on", j === activeTab[l.id]); });
     markSeen(l.id, steps[activeTab[l.id]].name);
     head.appendChild(bar);
     root.appendChild(head);
+    var places = lessonBar(l);
+    root.appendChild(places);
 
     var band = el("div", "lesson-band");
     var inner = el("div", "lesson-inner");
@@ -1453,11 +1636,13 @@
     if (typeof Widgets !== "undefined") Widgets.mount(panels);
 
     var live = entries[activeTab[l.id]];
+    var parts = live.step.name === "lesson" ? splitParts(l, live.panel) : [];
+    var onlyLast = [];
     var foot = stepFooter(l, steps, activeTab[l.id], show);
-    if (foot) live.panel.appendChild(foot);
+    if (foot) { live.panel.appendChild(foot); onlyLast.push(foot); }
 
     /* Two columns: the step, and a list of what is on it. */
-    var aside = stepAside(l, live.panel, live.step.name === "lesson");
+    var aside = stepAside(l, live.panel, live.step.name === "lesson", parts);
     if (aside) {
       var cols = el("div", "step-cols");
       var main = el("div", "step-main");
@@ -1472,10 +1657,43 @@
 
     var resTpl = document.getElementById("lesson-" + l.id + "-resources");
     if (resTpl && live.step.name === "lesson") {
-      var res = fold("More on this lesson, from elsewhere", resTpl.content.cloneNode(true));
+      var res = fold("Optional: more to watch and read on this lesson", resTpl.content.cloneNode(true));
       inner.appendChild(res);
+      onlyLast.push(res);
       highlight(res);
     }
+
+    if (parts.length) {
+      var goals = aside && aside.querySelector(".side-goals");
+      if (goals) onlyFirst.push(goals);
+      var turnTo = function (n) {
+        n = Math.max(1, Math.min(parts.length, n));
+        activePart[l.id] = n;
+        parts.forEach(function (p) { p.node.hidden = p.n !== n; });
+        onlyFirst.forEach(function (x) { x.hidden = n > 1; });
+        onlyLast.forEach(function (x) { x.hidden = n < parts.length; });
+        places.fill();
+      };
+      partJump = function (n) {
+        /* Nothing is drawn again, so what you have answered on the page stays there. */
+        turnTo(n);
+        moveTo(standing(l.id));
+        buildRail();
+        closeRail();
+        startUnderBar();
+        parts[activePart[l.id] - 1].node.focus({ preventScroll: true });
+        if (followScroll) followScroll();
+      };
+      turnTo(activePart[l.id] || 1);
+    }
+    /* Search opens a lesson at the heading it found. */
+    headingJump = function (text) {
+      var h = [].slice.call(live.panel.querySelectorAll("h2")).filter(function (x) { return x.textContent.trim() === text; })[0];
+      if (!h) return;
+      var home = parts.filter(function (p) { return p.node.contains(h); })[0];
+      if (home) partJump(home.n);
+      h.scrollIntoView({ block: "start" });
+    };
     return root;
   }
 
@@ -1611,9 +1829,11 @@
   /* ---------- render ---------- */
   /* Set by buildLesson while a lesson is on screen; nothing else answers 1-4. */
   var stepJump = null;
+  var partJump = null;         /* the same, for turning to a part of the reading */
+  var headingJump = null;
 
   function render() {
-    stepJump = null;
+    stepJump = partJump = headingJump = null;
     followScroll = null;
     var pane = document.getElementById("pane");
     var focused = pane.contains(document.activeElement) && document.activeElement.id;
@@ -1649,10 +1869,7 @@
       : "Exercises you have ticked off, stored in this browser";
     buildRail();
 
-    if (window.matchMedia("(max-width: 940px)").matches) {
-      rail.hidden = true;
-      toggle.setAttribute("aria-expanded", "false");
-    }
+    closeRail();
   }
 
   /* ---------- navigation chrome ---------- */
@@ -1664,11 +1881,19 @@
   document.getElementById("search-key").textContent = SEARCH_KEY;
   window.addEventListener("popstate", function () {
     clearing = false;
-    view = viewAt(location.hash);
+    var was = view;
+    readAddress();
+    if (partJump && was.kind === "lesson" && view.kind === "lesson" && was.id === view.id && !view.step) { partJump(view.part); return; }
     saveView();
     revealInRail();
     render();
   });
+  /* On a small screen the menu covers the page, so it goes away once you have chosen. */
+  function closeRail() {
+    if (!window.matchMedia("(max-width: 940px)").matches) return;
+    rail.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+  }
   toggle.addEventListener("click", function () {
     rail.hidden = !rail.hidden;
     toggle.setAttribute("aria-expanded", rail.hidden ? "false" : "true");
@@ -1714,7 +1939,7 @@
 
   if (narrow.matches) rail.hidden = true;
   restoreLast();
-  view = viewAt(location.hash);
+  readAddress();
   saveView();
   wirePalette();
   loadProgress();

@@ -1,162 +1,677 @@
 <div class="prose">
 
-<h2>Why we start here</h2>
+<div class="part">Vectors</div>
 
-<p>Strip away every buzzword and machine learning is three claims:</p>
+<h2>What is a vector?</h2>
 
-<ol>
-  <li><strong>Anything can be turned into a list of numbers.</strong> A house, a customer, a photograph, the word "banana".</li>
-  <li><strong>Once things are lists of numbers, "similar" and "different" become arithmetic</strong> — and arithmetic is something a computer does a trillion times a second.</li>
-  <li><strong>A model is a large pile of numbers that you adjust until its outputs stop being wrong.</strong></li>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A <strong>vector</strong> is an ordered list of numbers. The numbers are its <strong>components</strong>, and how many there are is its <strong>dimension</strong>.</p>
+  <tex block>a = (a_1, a_2, \dots, a_n) \in \R^n</tex>
+  <p>Read it as “<i>a</i> is a list of <i>n</i> real numbers”. A real number is any number on the number line, such as 2, −1 or 0.45. <tex>\R^n</tex>, said “R n”, is the set of all lists of <i>n</i> of them. The component at place <i>i</i> is written <tex>a_i</tex>.</p>
+</div>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <p>Count two words in a news article. “Match” appears 4 times and “vote” appears 3 times, so the article becomes the vector <i>a</i> = [4, 3]. Here <tex>a_1</tex> is 4, <tex>a_2</tex> is 3, the dimension is 2, and <i>a</i> is in <tex>\R^2</tex>.</p>
+  <p>Describing a text by counting its words is a real method, called a <strong>bag of words</strong>. In practice it counts thousands of different words instead of two.</p>
+</div>
+
+<p>Anything you can describe with the same number of numbers every time can be stored as a vector. Each place is then called a <strong>feature</strong>.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>The thing</th><th>Its components</th><th>Dimension</th></tr></thead>
+  <tbody>
+    <tr><td>A house</td><td>square metres, bedrooms, age in years</td><td class="num">3</td></tr>
+    <tr><td>The small picture below</td><td>one number for each square, row after row</td><td class="num">6 × 6 = 36</td></tr>
+    <tr><td>A colour photo, 224 pixels wide and high</td><td>red, green and blue for every pixel</td><td class="num">224 × 224 × 3 = 150,528</td></tr>
+    <tr><td>A text, inside a language model</td><td>numbers with no names, which a computer worked out from examples. This is called an <strong>embedding</strong>.</td><td>often several hundred to a few thousand</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div data-widget="pixels"></div>
+
+<div class="callout">
+  <span class="lbl">Common mistake: mixing up the order</span>
+  <p>[4, 3] and [3, 4] are different vectors. Nothing in the numbers says what each place means. If one program stores (match, vote) and another stores (vote, match), a computer will compare them anyway. The answer is wrong, and there is no error.</p>
+</div>
+
+<ol class="practice">
+  <li data-answer="4">
+    <p>What is the dimension of [7, 0, −2, 7]?</p>
+    <p data-if="3">Count places, not different values. The zero is a component, and so is the second 7.</p>
+    <details><summary>Working</summary><p>There are four places, so the dimension is 4.</p></details>
+  </li>
+  <li data-answer="-1">
+    <p><i>x</i> = [5, −1, 8]. What is <tex>x_2</tex>?</p>
+    <p data-if="8">That is <tex>x_3</tex>. Maths counts places from 1. Python counts from 0, and Part 6 comes back to that.</p>
+    <details><summary>Working</summary><p>Place 1 holds 5, and place 2 holds −1.</p></details>
+  </li>
+  <li data-answer="784">
+    <p>A grey picture is 28 pixels wide and 28 pixels high, with one number for each pixel. What is its dimension as a vector?</p>
+    <p data-if="56">That is 28 + 28. There are 28 rows, and every row has 28 pixels in it.</p>
+    <p data-if="2352">That is for a colour picture, with three numbers for each pixel. This one is grey.</p>
+    <details><summary>Working</summary><p>28 × 28 = 784. The best-known practice data in machine learning, a set of handwritten digits called MNIST, has exactly this shape.</p></details>
+  </li>
 </ol>
 
-<p>Phase 1 makes claims 1 and 2 concrete. Today is claim 1, plus the single operation that claim 2 rests on.</p>
+<h2>Vectors as arrows</h2>
 
-<p>That operation is the <strong>dot product</strong>. To be precise about how central it is: a neuron in a neural network is a dot product followed by one simple function. Attention — the mechanism behind every modern large language model — is dot products. Semantic search is dot products. When a model has 175 billion parameters and needs a GPU cluster, what that hardware is doing, almost exclusively, is dot products.</p>
+<p>With two components, read the first as “across” and the second as “up”. The vector is then an arrow from the middle of the page to that point. [4, 3] goes 4 across and 3 up. [−1, 2] goes 1 to the left and 2 up.</p>
 
-<p>There is no second idea in this field of comparable importance. You will implement it today in about four lines.</p>
+<p>An arrow has a <strong>length</strong> and a <strong>direction</strong>, and most of this lesson is about measuring those two. With three components the arrow points out into the room. With four nobody can draw it. The arithmetic stays the same, so nearly everything you learn from pictures in two dimensions is still true in 700. <a href="#1.1/4">Part 4</a> has the one exception.</p>
 
-<h2>The Python you need</h2>
+<h2>Adding and scaling</h2>
 
-<p>If you already program, only the deltas matter:</p>
-
-<div class="codeblock">
-<div class="cap">Python, for people who already program</div>
-<pre><code class="language-python">xs = [1, 2, 3]              # list: dynamically sized, heterogeneous, indexed from 0
-xs[-1]                      # 3  — negative indices count from the end
-xs[0:2]                     # [1, 2] — slice, end-exclusive
-len(xs)                     # 3
-
-def f(a: list[float]) -> float:   # type hints exist but are NOT enforced.
-    return a[0]                   # they are documentation; the runtime ignores them.
-
-d = {"a": 1, "b": 2}        # dict
-for k in d: ...             # iterates KEYS, not pairs
-for x in xs: ...            # no index — this is the idiomatic loop
-for i in range(len(xs)): .. # only when you genuinely need the index
-
-total = 0.0                 # no declarations, no type, no semicolon
-raise ValueError("nope")    # exceptions: raise, not throw</code></pre>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>Two vectors of the same dimension are <strong>added</strong> place by place. A vector is <strong>scaled</strong> by a number <i>k</i> by multiplying every place by <i>k</i>. That single number is called a <strong>scalar</strong>.</p>
+  <tex block>a + b = (a_1 + b_1, \dots, a_n + b_n)</tex>
+  <tex block>k a = (k a_1, \dots, k a_n)</tex>
 </div>
 
-<p>Three gotchas that will bite you:</p>
-
-<ul>
-  <li><strong>Indentation is syntax.</strong> Four spaces. A misindented line is a different program, not a style violation.</li>
-  <li><strong><code>/</code> is always float division.</strong> <code>5 / 2 == 2.5</code>. Integer division is <code>//</code>.</li>
-  <li><strong><code>**</code> is exponentiation.</strong> <code>x ** 0.5</code> is a square root.</li>
-</ul>
-
-<h2>A vector is a list of numbers</h2>
-
-<p>Genuinely — that is the whole definition. <code>[3, 4]</code> is a vector. <code>[0.2, -1.7, 0.0, 5.5]</code> is a vector. In code it is an array.</p>
-
-<p>The word sounds intimidating because physics teaches it as "magnitude and direction, drawn as an arrow". Set the arrows aside for a moment. <strong>A vector is an ordered list of numbers where each position means something fixed.</strong></p>
-
-<p>The interesting half is the second one — <em>each position means something fixed</em>. That is what turns a list into a representation:</p>
-
-<div class="codeblock">
-<pre><code class="language-python">house    = [1500, 3, 12]     # [square feet, bedrooms, age in years]
-another  = [1600, 3, 10]
-mansion  = [8000, 7,  2]</code></pre>
+<div class="box">
+  <span class="lbl">Example</span>
+  <ul>
+    <li>[4, 3] + [1, −2] = [4 + 1, 3 − 2] = [5, 1]. As arrows, the second starts at the tip of the first.</li>
+    <li>3 × [4, 3] = [12, 9]. The same direction, 3 times as long.</li>
+    <li>−1 × [4, 3] = [−4, −3]. The same length, turned to point the other way.</li>
+  </ul>
 </div>
 
-<p>Position 0 is <em>always</em> square footage. Position 1 is <em>always</em> bedrooms. Now these three lists are comparable, and "is this house like that house" has become a maths problem.</p>
+<p>Doing both, as in 2<i>a</i> + <i>b</i>, gives a <strong>linear combination</strong> of <i>a</i> and <i>b</i>. You will meet that phrase in almost every lesson from here on.</p>
 
-<p>That is the entire trick, and every ML system is built on it. Deciding what goes in each position used to be a job title — <em>feature engineering</em>, covered in lesson 2.10. The revolution of deep learning is that networks now <strong>learn</strong> what the positions should mean instead of you specifying them.</p>
+<div data-widget="mix"></div>
 
-<p><strong>Dimensions</strong> just means "how many numbers are in the list". The house vector is 3-dimensional. Sentence embeddings in a modern LLM are typically 768 to 4096-dimensional. You cannot picture 4096 dimensions and you should stop trying — but every operation you learn in 2D works <em>identically</em> in 4096D, unchanged. That is the gift: intuition is built cheaply in two dimensions and then transfers for free.</p>
+<ol class="practice">
+  <li data-answer="-1, 6">
+    <p>[2, 5] + [−3, 1] = ?</p>
+    <p data-if="5, 6">Look at the first place again. It is 2 + −3, and that is 2 − 3.</p>
+    <details><summary>Working</summary><p>2 − 3 = −1, and 5 + 1 = 6. The answer is [−1, 6].</p></details>
+  </li>
+  <li data-answer="5, -5">
+    <p>2 × [1, −4] + [3, 3] = ?</p>
+    <p data-if="8, -2">You added first. The 2 belongs to the first vector only, so scale that one before adding.</p>
+    <p data-if="5, 11">The first place is right. In the second, 2 × −4 is −8.</p>
+    <details><summary>Working</summary><p>Scale first: [2, −8]. Then add: [2 + 3, −8 + 3] = [5, −5].</p></details>
+  </li>
+  <li data-answer="-0.5">
+    <p>Which number <i>k</i> turns [6, −2] into [−3, 1]?</p>
+    <p data-if="0.5">That gives [3, −1]. The size is right, and the arrow also has to turn round.</p>
+    <p data-if="-2">−2 × 6 is −12. You want to go from 6 to −3, so <i>k</i> has to make the number smaller.</p>
+    <details><summary>Working</summary><p>6 × <i>k</i> = −3, so <i>k</i> = −3 ÷ 6 = −0.5. Check it in the other place: −2 × −0.5 = 1.</p></details>
+  </li>
+</ol>
 
-<h2>The dot product</h2>
+<div class="part">The dot product</div>
 
-<p>Take two vectors of the same length. Multiply them position by position. Add up the results. One number falls out.</p>
+<h2>What is the dot product?</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>dot product</strong> of two vectors of the same dimension is the sum of their products, place by place. Two vectors go in, and one number comes out.</p>
+  <tex block>a \cdot b = a_1 b_1 + a_2 b_2 + \dots + a_n b_n</tex>
+  <p>Two letters side by side are multiplied. The short way to write the same thing uses Σ, a Greek S, for “sum”:</p>
+  <tex block>a \cdot b = \sum_{i=1}^{n} a_i b_i</tex>
+  <p>Read it as: let <i>i</i> be 1, then 2, and so on up to <i>n</i>, and add up what follows.</p>
+</div>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <p><i>a</i> = [4, 3] and <i>b</i> = [5, −2].</p>
+  <ol>
+    <li>Place 1: 4 × 5 = 20.</li>
+    <li>Place 2: 3 × −2 = −6.</li>
+    <li>Add them up: 20 − 6 = 14. So <i>a</i> · <i>b</i> = 14.</li>
+  </ol>
+</div>
 
 <div data-widget="dotsteps"></div>
 
-<p>That is the entire operation. As an algorithm: <em>walk both lists together, multiply each pair, accumulate the total.</em> Exercise 1 asks you to write exactly this, with no help from NumPy.</p>
+<p><strong>When it does not exist.</strong> If one vector has three places and the other has two, the third number has nothing to be multiplied by. The dot product is then undefined. It is not zero, and a good program raises an error.</p>
 
-<h3>What the number means</h3>
+<p><strong>What it costs.</strong> For <i>n</i> places there are <i>n</i> multiplications and <i>n</i> − 1 additions. Twice the places is twice the work. Programmers write that as <i>O</i>(<i>n</i>), and say the cost is linear in <i>n</i>.</p>
 
-<p>This is the part that matters, and where most people's understanding stays shallow.</p>
+<div class="callout">
+  <span class="lbl">Common mistake: stopping before the sum</span>
+  <p>For the example above, [20, −6] is not the dot product. Multiplying place by place and stopping there gives another vector, called the <strong>elementwise product</strong>. It has its own uses. The dot product is always a single number.</p>
+</div>
 
-<p>The dot product measures <strong>agreement</strong>. Look at what happens to each term in the sum:</p>
+<ol class="practice">
+  <li data-answer="11">
+    <p>[2, 3] · [4, 1] = ?</p>
+    <p data-if="8, 3">Those are the two products, and both are right. Add them up.</p>
+    <p data-if="10">That is all four numbers added together. Multiply within each place first.</p>
+    <details><summary>Working</summary><p>2 × 4 = 8, and 3 × 1 = 3. Together, 11.</p></details>
+  </li>
+  <li data-answer="-1">
+    <p>Find the mistake. Somebody works out [1, −2, 4] · [3, 2, 0] like this: 3 + 4 + 0 = 7. One of the three products is wrong. What should the answer be?</p>
+    <p data-if="7">That is the total with the mistake still in it. Look at the sign in the second place.</p>
+    <p data-if="3">The last product is right: 4 × 0 is 0. The mistake is in the second place.</p>
+    <details><summary>Working</summary><p>−2 × 2 is −4, not 4. So the total is 3 − 4 + 0 = −1.</p></details>
+  </li>
+  <li data-answer="3">
+    <p>[3, −1, 2] · [2, 5, <i>x</i>] = 7. What is <i>x</i>?</p>
+    <p data-if="-2">Check the sign in the second place: −1 × 5 is −5.</p>
+    <p data-if="6">6 is what the third place has to add. It is 2 × <i>x</i>, so one step is left.</p>
+    <details><summary>Working</summary><p>The first two places give 6 − 5 = 1. The third has to add 6, and it is 2 × <i>x</i>, so <i>x</i> = 3.</p></details>
+  </li>
+  <li data-answer="767">
+    <p>How many <strong>additions</strong> does the dot product of two vectors with 768 places need?</p>
+    <p data-if="768">That is the number of multiplications. To add up three numbers you need two plus signs.</p>
+    <details><summary>Working</summary><p>There are 768 products to add up, with a plus sign between each pair of neighbours: 767.</p></details>
+  </li>
+</ol>
+
+<h2>Three rules</h2>
+
+<p>These hold for every vector of every dimension. The numbers use <i>a</i> = [4, 3], <i>b</i> = [5, −2] and <i>c</i> = [1, 1].</p>
 
 <div class="tablewrap">
 <table>
-  <thead><tr><th>Signs</th><th>Contribution</th><th>Reading</th></tr></thead>
+  <thead><tr><th>Rule</th><th>Why it is true</th><th>Check it</th></tr></thead>
   <tbody>
-    <tr><td>both positive</td><td>positive</td><td>they agree</td></tr>
-    <tr><td>both negative</td><td>positive</td><td>they agree, in the other direction</td></tr>
-    <tr><td>one of each</td><td>negative</td><td>they disagree</td></tr>
-    <tr><td>either is zero</td><td>nothing</td><td>no opinion</td></tr>
+    <tr><td class="keep"><tex>a \cdot b = b \cdot a</tex></td><td>at every place, 4 × 5 is the same as 5 × 4</td><td class="num">14 = 14</td></tr>
+    <tr><td class="keep"><tex>(k a) \cdot b = k (a \cdot b)</tex></td><td>every product contains the same <i>k</i>, so it can be taken out of the sum</td><td class="num">[8, 6] · [5, −2] = 28 = 2 × 14</td></tr>
+    <tr><td class="keep"><tex>(a + c) \cdot b = a \cdot b + c \cdot b</tex></td><td>at every place, (4 + 1) × 5 is 4 × 5 + 1 × 5</td><td class="num">[5, 4] · [5, −2] = 17 = 14 + 3</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>So the total answers: <strong>across all these dimensions, do these two vectors tend to go the same way?</strong> This is much easier to feel than to read, so here are the arrows I told you to set aside. Drag them.</p>
+<p>The second and third together are called <strong>linearity</strong>: combining first and multiplying later gives the same answer as multiplying first and combining later. Lesson 1.4 builds matrices on it.</p>
+
+<p>There is no rule for <i>a</i> · <i>b</i> · <i>c</i>, because it has no meaning. <i>a</i> · <i>b</i> is a number, and a number has no dot product with a vector.</p>
+
+<h2>What the sign tells you</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Dot product</th><th>Angle between the arrows</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td class="num">above 0</td><td>less than 90°</td><td>they point roughly the same way</td></tr>
+    <tr><td class="num">exactly 0</td><td>90°</td><td>they are at a right angle, called <strong>perpendicular</strong> or <strong>orthogonal</strong></td></tr>
+    <tr><td class="num">below 0</td><td>more than 90°</td><td>they point roughly opposite ways</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>You can see part of the reason in the products. When two components have the same sign, their product is above zero. When the signs differ, it is below zero. The dot product adds up those agreements and disagreements, and bigger components count for more. The link with the angle is exact, and <a href="#1.1/4">Part 4</a> proves it.</p>
 
 <div data-widget="vectorlab"></div>
 
-<p>The case worth pausing on is the one in the middle. A dot product of <strong>zero means "these two things have nothing to say about each other"</strong>. In geometry that is a right angle. In machine learning it is "unrelated concepts". Same fact, two vocabularies.</p>
+<p>The graph also shows two things that come later: the lengths, in <a href="#1.1/3">Part 3</a>, and the cosine similarity, in <a href="#1.1/4">Part 4</a>. For now, watch <i>a</i> · <i>b</i> and the angle.</p>
 
-<h3>Why this is the atom of the field</h3>
+<p>Orthogonal does not mean opposite. Opposite arrows give the lowest dot product that their lengths allow. Orthogonal arrows give zero: knowing one direction tells you nothing about the other.</p>
 
-<p>A neuron in a neural network does exactly this:</p>
+<ol class="practice">
+  <li data-choices="Less than 90°|Exactly 90°|More than 90°" data-answer="1">
+    <p>Without drawing them: what is the angle between [5, 2] and [−1, 3]?</p>
+    <p data-if="2">Work out the dot product. It is close to zero, and it is not zero.</p>
+    <p data-if="3">One pair of components disagrees. Work out whether that outweighs the other pair.</p>
+    <details><summary>Working</summary><p>5 × −1 + 2 × 3 = −5 + 6 = 1. That is above zero, so the angle is less than 90°, although only by a little.</p></details>
+  </li>
+  <li data-answer="2">
+    <p>For which <i>x</i> are [3, <i>x</i>] and [4, −6] orthogonal?</p>
+    <p data-if="-2">3 × 4 is 12, and −2 × −6 is also 12. Together that is 24, and you want 0.</p>
+    <details><summary>Working</summary><p>The dot product is 12 − 6<i>x</i>, and it has to be 0. So 6<i>x</i> = 12, and <i>x</i> = 2.</p></details>
+  </li>
+  <li data-choices="They are opposite|They are at a right angle, or one is all zeros|They are the same vector" data-answer="2">
+    <p><i>a</i> · <i>b</i> = 0. What do you know about <i>a</i> and <i>b</i>?</p>
+    <p data-if="1">Try [1, 0] and [−1, 0]. They are opposite, and their dot product is −1.</p>
+    <p data-if="3">Try [1, 0] with itself. The dot product is 1.</p>
+    <details><summary>Working</summary><p>A right angle gives zero. So does a vector of zeros, which has no direction at all. The second case is easy to forget, and it causes trouble in the next part.</p></details>
+  </li>
+</ol>
 
-<div class="figure">
-<pre>output = activation( inputs · weights + bias )</pre>
+<div class="part">Length and direction</div>
+
+<h2>The length of a vector</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>length</strong> of a vector is the square root of the sum of its squared components. It is written with upright bars. Books also call it the <strong>magnitude</strong>, the <strong>norm</strong>, or the L2 norm.</p>
+  <tex block>|a| = \sqrt{a_1^2 + a_2^2 + \dots + a_n^2}</tex>
 </div>
 
-<p>The weights are a vector the network learned. The dot product asks <em>"how much does this input agree with the pattern I have learned to look for?"</em> A high number means "strong match — fire".</p>
-
-<p>That is what a neuron <strong>is</strong>. Everything else in deep learning — layers, depth, attention, transformers — is about arranging billions of these agreement checks so that useful patterns emerge. When you build a network from scratch in Phase 3, you will be stacking today's function.</p>
-
-<h2>The flaw, and the fix</h2>
-
-<p>The dot product has a bug as a similarity measure: <strong>it is inflated by magnitude.</strong> If you pressed <span class="mono">× 2</span> in the demo above, you already saw it — the dot product doubled while the arrows did not turn at all.</p>
-
-<div class="figure">
-<pre>[1, 0] · [100, 0]  =  100
-[1, 0] · [  1, 0]  =    1</pre>
+<div class="box">
+  <span class="lbl">Example</span>
+  <p><i>a</i> = [4, 3].</p>
+  <ol>
+    <li>Square each component: 16 and 9.</li>
+    <li>Add them up: 25.</li>
+    <li>Take the square root, the number that times itself gives 25: |<i>a</i>| = 5.</li>
+  </ol>
 </div>
 
-<p>Both pairs point in <em>precisely</em> the same direction. The first scores 100× higher purely because one vector is bigger. If those were documents, a long document would beat a short one on every query regardless of topic. Not what you want.</p>
+<p><strong>Why it works in two dimensions.</strong> The arrow and its two components make a triangle with a right angle, and the arrow is the long side. The theorem of <strong>Pythagoras</strong> says that the squares on the two short sides fill the square on the long one:</p>
 
-<p>The fix is to divide out the magnitudes. The <strong>magnitude</strong> (also called length, or norm) is Pythagoras extended to any number of dimensions — square everything, sum, take the root:</p>
+<div data-widget="tiles"></div>
 
-<div class="figure">
-<pre>|[3, 4]|  =  √(3² + 4²)  =  √25  =  5</pre>
-</div>
+<p><strong>Why it works in more.</strong> Take [1, 2, 2]: 1 across, 2 forward and 2 up. On the floor, the arrow covers a diagonal of <tex>\sqrt{1^2 + 2^2} = \sqrt{5}</tex>. That diagonal and the height make a second right angle, so use Pythagoras again:</p>
 
-<p>Divide the dot product by both magnitudes and you get <strong>cosine similarity</strong>:</p>
+<tex block>\sqrt{(\sqrt{5})^2 + 2^2} = \sqrt{5 + 4} = \sqrt{9} = 3</tex>
 
-<div class="figure">
-<pre>cos_sim(a, b)  =  (a · b) / (|a| × |b|)</pre>
-</div>
+<p>Squaring undoes the inner root. So each new dimension adds one more square under the same root, however many there are.</p>
 
-<p>The answer is now always between −1 and 1, and magnitude is gone. Only <em>direction</em> survives:</p>
+<p>Length has three rules of its own. Here <i>a</i> = [4, 3] and <i>b</i> = [3, 4], and both are 5 long.</p>
 
 <div class="tablewrap">
 <table>
-  <thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+  <thead><tr><th>Rule</th><th>Why it is true</th><th>Check it</th></tr></thead>
   <tbody>
-    <tr><td class="num">1.0</td><td>identical direction</td></tr>
-    <tr><td class="num">0.7</td><td>strongly related</td></tr>
-    <tr><td class="num">0.0</td><td>unrelated, perpendicular</td></tr>
-    <tr><td class="num">−1.0</td><td>opposite</td></tr>
+    <tr><td>Only a vector of zeros has length 0</td><td>squares are never negative, so they cannot cancel out</td><td class="num">[2, −2] is √8 long</td></tr>
+    <tr><td class="keep"><tex>|k a| = |k| \, |a|</tex></td><td>every square contains <i>k</i>², and its root is <i>k</i> without its sign</td><td class="num">−2 × [4, 3] is √(64 + 36) = 10 long</td></tr>
+    <tr><td class="keep"><tex>|a + b| \le |a| + |b|</tex></td><td>going by way of another point is never shorter</td><td class="num">[7, 7] is 9.90 long, and 5 + 5 = 10</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>This function is how semantic search works, how RAG retrieves documents, how "customers who liked X also liked Y" works, and how a vector database ranks results. It is four lines of arithmetic, and it is exercise 6. Here it is doing the job:</p>
+<p>The last one is called the <strong>triangle inequality</strong>.</p>
+
+<div class="callout">
+  <span class="lbl">Common mistake: two meanings of “length”</span>
+  <p>In Python, <code>len([4, 3])</code> is 2, because the list has two places. That is the dimension. The length of the arrow is 5. The exercises say “magnitude” for the second one, so that nobody mixes them up.</p>
+</div>
+
+<ol class="practice">
+  <li data-answer="13">
+    <p>How long is [5, 12]?</p>
+    <p data-if="17">That is 5 + 12, the way along both short sides. Square each one before you add.</p>
+    <p data-if="169">One step is left: the square root of 169.</p>
+    <details><summary>Working</summary><p>25 + 144 = 169, and 13 × 13 = 169.</p></details>
+  </li>
+  <li data-answer="7">
+    <p>How long is [2, −3, 6]?</p>
+    <p data-if="49">One step is left: the square root of 49.</p>
+    <p data-if="5.57">You took 9 away. The square of −3 is +9, because −3 × −3 is above zero.</p>
+    <details><summary>Working</summary><p>4 + 9 + 36 = 49, and √49 = 7.</p></details>
+  </li>
+  <li data-answer="25">
+    <p>What is [4, 3] · [4, 3], the dot product of a vector with itself?</p>
+    <p data-if="5">That is the length of [4, 3]. Work out the dot product: multiply place by place, and add.</p>
+    <details><summary>Working</summary><p>16 + 9 = 25. You have seen that 25 before, in the example at the top of this section. Remember where, because it will be useful.</p></details>
+  </li>
+</ol>
+
+<h2>Unit vectors and normalising</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A <strong>unit vector</strong> is a vector of length 1. To <strong>normalise</strong> a vector is to divide every component by its length. The direction stays, and the length becomes 1. The result is written with a hat, <tex>\hat{a}</tex>, said “<i>a</i> hat”.</p>
+</div>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <p><i>a</i> = [4, 3].</p>
+  <ol>
+    <li>Its length is 5.</li>
+    <li>Divide both components by 5: <tex>\hat{a}</tex> = [0.8, 0.6].</li>
+    <li>Check: 0.64 + 0.36 = 1, and √1 = 1.</li>
+  </ol>
+</div>
+
+<details class="check">
+  <summary>The proof: why the result is always 1 long</summary>
+  <p>Dividing by the length is scaling, with <i>k</i> equal to 1 divided by the length. The second rule for lengths says that scaling by <i>k</i> multiplies the length by <i>k</i>. So the new length is the old length divided by itself, which is 1. And <i>k</i> is above zero, so the arrow never turns round.</p>
+</details>
+
+<div class="callout">
+  <span class="lbl">Common mistake: normalising a vector of zeros</span>
+  <p>[0, 0] has length 0 and no direction, and dividing by 0 has no answer. Plain Python stops with an error. NumPy, the library for working with vectors, prints a warning and carries on with <code>nan</code>, which means “not a number”.</p>
+  <p>Any sum with a <code>nan</code> in it is <code>nan</code>. Ask whether it is bigger than another number, or smaller, and the answer is always no. So one empty text can spoil a whole ranking, a long way from where the mistake was made. Check for zero first, and raise an error.</p>
+</div>
+
+<ol class="practice">
+  <li data-answer="0.6, 0.8">
+    <p>Normalise [6, 8].</p>
+    <p data-if="3, 4">That points the right way, and it is 5 long. Divide by the length of [6, 8].</p>
+    <p data-if="0.06, 0.08">You divided by 100. That is the length squared, so take the root first.</p>
+    <p data-if="0.43, 0.57">You divided by 6 + 8 = 14. The length needs squares and a root.</p>
+    <details><summary>Working</summary><p>36 + 64 = 100, so the length is 10. The answer is [0.6, 0.8].</p></details>
+  </li>
+  <li data-answer="0.333">
+    <p>Find the mistake. Somebody normalises [1, 2, 2] by dividing by 1 + 2 + 2, and gets [0.2, 0.4, 0.4]. What should the <strong>first</strong> component be?</p>
+    <p data-if="0.2">That is the wrong answer from the question. 1 + 2 + 2 is not the length.</p>
+    <p data-if="0.11">You divided by 9. That is the length squared, so take the root first.</p>
+    <details><summary>Working</summary><p>The length is √(1 + 4 + 4) = 3, so the first component is 1 ÷ 3 ≈ 0.33. Check theirs: [0.2, 0.4, 0.4] is √0.36 = 0.6 long, not 1.</p></details>
+  </li>
+  <li data-choices="[300, 400]|[3, 4]|They give the same result" data-answer="3">
+    <p>You normalise [300, 400] and [3, 4]. Which result is longer?</p>
+    <p data-if="1">Try it. The length of [300, 400] is 500, so the first component becomes 300 ÷ 500.</p>
+    <p data-if="2">Try it. The length of [3, 4] is 5, so the first component becomes 3 ÷ 5.</p>
+    <details><summary>Working</summary><p>Both become [0.6, 0.8]. Normalising throws the size away. That is the point of it, and also its cost: afterwards you cannot tell which vector was the big one.</p></details>
+  </li>
+</ol>
+
+<div class="part">Cosine similarity</div>
+
+<h2>Comparing direction alone</h2>
+
+<p>Go back to the articles, counted by “match” and “vote”. You are reading <i>a</i> = [4, 3], and you want something like it. There are three others. The first is the same text pasted twice, the second is short and mixed, and the third is long and mostly about politics.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Article</th><th>Counts</th><th>Dot product with [4, 3]</th></tr></thead>
+  <tbody>
+    <tr><td>copy</td><td class="num">[8, 6]</td><td class="num">32 + 18 = 50</td></tr>
+    <tr><td>short</td><td class="num">[3, 4]</td><td class="num">12 + 12 = 24</td></tr>
+    <tr><td>long</td><td class="num">[5, 12]</td><td class="num">20 + 36 = <strong>56</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The dot product puts the long political article first, ahead of a copy of the text itself. By the second rule in <a href="#1.1/2">Part 2</a>, a vector that is twice as long gets twice the dot product. So the result mixes how well two vectors line up with how long they are. To compare direction alone, take the length out.</p>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>cosine similarity</strong> of two vectors is the dot product after both have been normalised. It is always between −1 and 1. It is undefined if either vector is all zeros.</p>
+  <tex block>\cos\theta = \frac{a \cdot b}{|a| \, |b|}</tex>
+</div>
+
+<p><strong>Why the formula says the same thing.</strong> Normalising divides every <tex>a_i</tex> by |<i>a</i>| and every <tex>b_i</tex> by |<i>b</i>|. So every product in the sum is divided by both lengths. A division that is the same everywhere can be done once, at the end.</p>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <p><i>a</i> = [4, 3] and the long article, <i>b</i> = [5, 12].</p>
+  <ol>
+    <li>The dot product: 4 × 5 + 3 × 12 = 56.</li>
+    <li>The two lengths: √25 = 5 and √169 = 13.</li>
+    <li>Multiply the lengths: 5 × 13 = 65.</li>
+    <li>Divide: 56 ÷ 65 ≈ 0.86.</li>
+  </ol>
+  <p>For the short article it is 24 ÷ (5 × 5) = 0.96. For the copy it is 50 ÷ (5 × 10) = 1, the highest score there is.</p>
+</div>
+
+<div data-widget="rank"></div>
+
+<ol class="practice">
+  <li data-answer="0.6">
+    <p>Finish this one. <i>a</i> · <i>b</i> = 30, |<i>a</i>| = 5 and |<i>b</i>| = 10. What is the cosine similarity?</p>
+    <p data-if="2">You divided by 5 + 10. The two lengths are multiplied.</p>
+    <p data-if="6">You divided by the first length. The second one has to come out as well.</p>
+    <details><summary>Working</summary><p>30 ÷ (5 × 10) = 30 ÷ 50 = 0.6.</p></details>
+  </li>
+  <li data-answer="0.8">
+    <p>What is the cosine similarity of [3, 4] and [0, 2]?</p>
+    <p data-if="8">That is the dot product. Now divide by both lengths.</p>
+    <p data-if="1.6">You divided by the length of the first vector. The second is 2 long.</p>
+    <details><summary>Working</summary><p>The dot product is 0 + 8 = 8. The lengths are 5 and 2, and 5 × 2 = 10. So it is 8 ÷ 10 = 0.8.</p></details>
+  </li>
+  <li data-answer="0.6">
+    <p>The cosine similarity of <i>a</i> and <i>b</i> is 0.6. You make <i>a</i> ten times as long. What is it now?</p>
+    <p data-if="6">The dot product is ten times as big. So is one of the lengths underneath it.</p>
+    <p data-if="0.06">The length underneath is ten times as big. So is the dot product on top.</p>
+    <details><summary>Working</summary><p>The top and the bottom both become ten times as big, so nothing changes: 0.6.</p></details>
+  </li>
+</ol>
+
+<h2>Why it is called a cosine</h2>
+
+<p>Make both arrows 1 long, lay one of them flat, and shine a light straight down on the other. The shadow has a length, and it is below zero when it falls on the far side. That length is the dot product of the two arrows:</p>
+
+<div data-widget="shadow"></div>
+
+<p>The <strong>cosine</strong> of an angle is defined as exactly that: for an arrow 1 long, at an angle θ to the ground, cos θ is how far it reaches along the ground. A shadow cannot be longer than the arrow that throws it, so a cosine is never above 1 or below −1.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>With [4, 3]</th><th>The angle, θ</th><th>cos θ</th></tr></thead>
+  <tbody>
+    <tr><td class="num">[8, 6]</td><td class="num">0°</td><td class="num">1</td></tr>
+    <tr><td class="num">[3, 4]</td><td class="num">about 16°</td><td class="num">0.96</td></tr>
+    <tr><td class="num">[5, 12]</td><td class="num">about 31°</td><td class="num">0.86</td></tr>
+    <tr><td class="num">[−3, 4]</td><td class="num">90°</td><td class="num">0</td></tr>
+    <tr><td class="num">[−4, −3]</td><td class="num">180°</td><td class="num">−1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Multiply both sides of the definition by the two lengths, and you see what a dot product is made of:</p>
+
+<div class="box is-def">
+  <span class="lbl">Fact</span>
+  <tex block>a \cdot b = |a| \, |b| \cos\theta</tex>
+  <p>The dot product is one length, times the other length, times how well the two line up. The lengths are never negative, so the sign comes from the angle alone.</p>
+</div>
+
+<p>Here is the graph from <a href="#1.1/2">Part 2</a> again, and now you know every number on it. Make <i>b</i> twice as long, and check which ones change: its length and the dot product do. The angle and the cosine similarity do not.</p>
+
+<div data-widget="vectorlab"></div>
+
+<p>Because cos θ is never above 1, a dot product can never be bigger than the two lengths multiplied. That is the <strong>Cauchy–Schwarz inequality</strong>, and it holds in every dimension.</p>
+
+<details class="check">
+  <summary>The proof: what the dot product has to do with an angle</summary>
+  <p><strong>First, a case you can see.</strong> Suppose <i>b</i> lies flat, so its second component is 0 and its first is its whole length. Then the dot product is <tex>a_1 \times |b| + a_2 \times 0</tex>, which is <tex>a_1 \times |b|</tex>. And <tex>a_1</tex> is how far <i>a</i> reaches along the ground, which is <tex>|a| \cos\theta</tex>. So here the fact is true.</p>
+  <p><strong>Then, every other case.</strong> Turn both arrows together until <i>b</i> lies flat. The lengths and the angle stay as they were. If the dot product stays the same too, the fact is true everywhere. To see that it does, look at the squared length of <i>a</i> − <i>b</i>, the gap between the two tips:</p>
+  <tex block>|a - b|^2 = (a_1 - b_1)^2 + (a_2 - b_2)^2</tex>
+  <p>The first bracket opens into <tex>a_1^2 - 2 a_1 b_1 + b_1^2</tex>, and the second does the same. Put the squares together, and they are the two lengths, squared:</p>
+  <tex block>|a - b|^2 = |a|^2 + |b|^2 - 2 (a_1 b_1 + a_2 b_2)</tex>
+  <p>The last bracket is the dot product. Move things round, and it is made of nothing but lengths:</p>
+  <tex block>a \cdot b = \frac{|a|^2 + |b|^2 - |a - b|^2}{2}</tex>
+  <p>Turning the page changes no lengths, so it cannot change the dot product. With numbers: [4, 3] and [3, 4] differ by [1, −1], whose squared length is 2, and (25 + 25 − 2) ÷ 2 = 24. That is their dot product.</p>
+</details>
+
+<ol class="practice">
+  <li data-answer="12">
+    <p>|<i>a</i>| = 3 and |<i>b</i>| = 4. You may turn them any way you like. What is the biggest dot product they can have?</p>
+    <p data-if="7">The two lengths are multiplied, not added.</p>
+    <p data-if="0">That is what a right angle gives. Point them the same way instead.</p>
+    <details><summary>Working</summary><p>It is 3 × 4 × cos θ, and cos θ is at most 1, when they point the same way. So the biggest is 12.</p></details>
+  </li>
+  <li data-choices="The vectors are very long|The vectors are very similar|There is a mistake in the program" data-answer="3">
+    <p>A program reports a cosine similarity of 1.3. What do you conclude?</p>
+    <p data-if="1">Length is divided out, so it cannot push a cosine above 1.</p>
+    <p data-if="2">The most similar two vectors can be is 1, when they point exactly the same way.</p>
+    <details><summary>Working</summary><p>A cosine is never above 1. A usual cause is dividing by one length and forgetting the other. A tiny excess, such as 1.0000000000000002, is only rounding, and Part 6 explains it.</p></details>
+  </li>
+</ol>
+
+<h2>Which one should you use?</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>Dot product</th><th>Cosine similarity</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Depends on</strong></td><td>direction and both lengths</td><td>direction only</td></tr>
+    <tr><td><strong>Range</strong></td><td>any number</td><td>−1 to 1</td></tr>
+    <tr><td><strong>If <i>a</i> is ten times as long</strong></td><td>ten times as big</td><td>no change</td></tr>
+    <tr><td><strong>Use it when</strong></td><td>size means something, as in a neuron, where a stronger signal should count for more</td><td>size is an accident, as with texts of different lengths about the same subject</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>For unit vectors they are the same number,</strong> because both lengths are 1. Search systems often normalise every vector once, when it is stored. After that a plain dot product gives the cosine, with nothing left to divide.</p>
+
+<p><strong>The dot product can favour what is popular.</strong> In systems that recommend films or products, the items that many people choose often end up with longer vectors. A dot product then lifts them in every list. Sometimes you want that, and sometimes it hides everything else.</p>
+
+<p><strong>Cosine similarity has two blind spots.</strong></p>
+
+<ol>
+  <li><strong>Where zero is.</strong> Two people rate a comedy and a horror film from 1 to 5. One gives [5, 1] and the other gives [1, 5]. They disagree completely, and yet their score is 10 ÷ 26 ≈ 0.38, above zero. Take away 3, the middle of the scale, and they become [2, −2] and [−2, 2], with a score of −1. Moving zero to the middle, or to the average, is called <strong>centring</strong>.</li>
+  <li><strong>Units.</strong> Two houses are [150, 3] and [140, 1], in square metres and bedrooms. Their score is 0.9999, because 150 × 140 = 21,000 drowns out 3 × 1 = 3. Write the size in another unit, and the score changes, although the houses do not. The cure is <strong>feature scaling</strong>: put every feature on a similar scale first. Lesson 2.3 does it.</li>
+</ol>
+
+<p><strong>What counts as a high score depends on the dimension.</strong> Two random vectors with 2 components can easily score 0.7. With 768 components they almost always score between −0.1 and 0.1, because there are so many more directions to point in. So compare scores within one system, and never between two.</p>
+
+<ol class="practice">
+  <li data-choices="Dot product|Cosine similarity" data-answer="2">
+    <p>You want articles on the same subject as a short note. Some of them are a hundred times as long. Which one do you use?</p>
+    <p data-if="1">The long articles would win because they are long.</p>
+    <details><summary>Working</summary><p>The size is an accident here, and only the direction says what the text is about. Use cosine similarity.</p></details>
+  </li>
+  <li data-answer="0.7">
+    <p>All the vectors in a store are unit vectors, and so is the search. One of them has a cosine similarity of 0.7 with the search. What is their dot product?</p>
+    <details><summary>Working</summary><p>Both lengths are 1, so the dot product is 1 × 1 × 0.7 = 0.7.</p></details>
+  </li>
+</ol>
+
+<div class="part">In machine learning</div>
+
+<h2>Search</h2>
+
+<p>To search by meaning, turn the question and every page into vectors, score every page against the question, and return the best. Here each page has three numbers: how much it is about bicycles, about repairing, and about baking.</p>
 
 <div data-widget="search"></div>
 
-<h2>Why NumPy exists</h2>
+<p>This is called <strong>nearest neighbour search</strong>. A million pages with 768 numbers each take 768 million multiplications for one search, and about 3 gigabytes of memory at 4 bytes a number. One computer can do that. For billions of pages, systems keep an index that skips most of them, and accept that they will sometimes miss the best one.</p>
 
-<p>Python is slow, and it is worth knowing precisely <em>why</em>, because "NumPy is optimised" is not an answer — it is a way of not having one.</p>
+<h2>A neuron</h2>
 
-<p>Every value in a Python list is a full heap object carrying a type pointer and a reference count, and the list holds pointers to them. Adding two of them means following a pointer, checking a type, unboxing a number, adding, then allocating a new object for the result. NumPy stores the raw numbers side by side in one block of memory and pushes the loop into compiled C, where one instruction can operate on several values at once.</p>
+<p>An artificial neuron is a dot product, plus one number, followed by one small rule:</p>
+
+<tex block>y = f(w \cdot x + b)</tex>
+
+<p>Say it decides whether to go to the cinema, from two numbers about the film:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Sign</th><th>Name</th><th>What it is</th><th>Here</th></tr></thead>
+  <tbody>
+    <tr><td><tex>x</tex></td><td>the input</td><td>how funny the film is, and how scary</td><td class="num">[3, 1]</td></tr>
+    <tr><td><tex>w</tex></td><td>the <strong>weights</strong></td><td>how much each of those matters</td><td class="num">[2, 1]</td></tr>
+    <tr><td class="keep"><tex>w \cdot x</tex></td><td></td><td>the dot product</td><td class="num">6 + 1 = 7</td></tr>
+    <tr><td><tex>b</tex></td><td>the <strong>bias</strong></td><td>a number that is added every time</td><td class="num">−5, so 7 becomes 2</td></tr>
+    <tr><td><tex>f</tex></td><td>the <strong>activation</strong></td><td>below zero becomes zero, and anything else is left alone. This one is called <strong>ReLU</strong>.</td><td class="num">2 stays 2</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div data-widget="neuron"></div>
+
+<p>The neuron switches on where <tex>w \cdot x + b</tex> goes above zero. Exactly on the edge, <tex>2 x_1 + x_2 = 5</tex>, and that is a straight line through [2, 1], [1, 3] and [0, 5]. The weights are at a right angle to it. One neuron cuts the page in two with a straight line and can do no more, which is why networks have many.</p>
+
+<p>You need none of this for today's exercises. Phase 3 builds a neuron and then a whole network, one step at a time.</p>
+
+<div class="part">In Python</div>
+
+<h2>The Python you need</h2>
+
+<p>If you already program in another language, this section is most of the Python you need. It uses a different problem, so that the exercises are still yours to solve. Here is how many minutes each of four films lasts:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">minutes = [95, 130, 88, 142]    # a list
+
+minutes[0]      # 95          maths counts from 1, Python counts from 0
+minutes[-1]     # 142         a minus counts from the end
+minutes[0:2]    # [95, 130]   from place 0, up to but not including place 2
+len(minutes)    # 4</code></pre>
+</div>
+
+<p>How many of them are longer than two hours? Go through the list one film at a time, and keep a count:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">count = 0
+for m in minutes:
+    if m &gt; 120:
+        count = count + 1
+
+print(count)    # 2</code></pre>
+</div>
+
+<p>Something starts at zero, and it changes a little each time round. That pattern is worth remembering.</p>
+
+<p>The spaces at the start of the lines are part of the program. They say what is inside the loop and what is not. Use four for each level.</p>
+
+<p>Sometimes the right thing to do is to refuse. No film lasts minus ten minutes:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">if m &lt; 0:
+    raise ValueError("no film is that short")</code></pre>
+</div>
+
+<p>The program stops there and shows your message. That is better than a wrong answer that nobody notices. You will need it twice in this lesson: for two lists that do not match, and for a vector with no length.</p>
+
+<p>A dictionary keeps things by name:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">stock = {"pens": 12, "paper": 0}
+
+stock["pens"]          # 12
+
+for name in stock:     # a loop gives you the names, one after another
+    print(name)        # pens, then paper</code></pre>
+</div>
+
+<p>And four things that surprise people who come from another language:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>In Python</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td class="num">5 / 2</td><td>gives 2.5, always. For whole numbers, <code>5 // 2</code> gives 2.</td></tr>
+    <tr><td class="num">3 ** 2</td><td>is 3 to the power of 2, which is 9. To the power of 0.5 is a square root: <code>9 ** 0.5</code> gives 3.0.</td></tr>
+    <tr><td class="num">total = 0.0</td><td>makes a variable. There is nothing to declare, and no semicolon.</td></tr>
+    <tr><td class="num">def f(a: list[float]) -&gt; float:</td><td>starts a function. The types are notes for the reader, and Python does not check them.</td></tr>
+  </tbody>
+</table>
+</div>
+
+
+<h2>Arrays: a shape and a type</h2>
+
+<p>A NumPy <strong>array</strong> is a block of numbers that you do arithmetic with all at once. Every array has a shape and a type, and most mistakes are in one of the two.</p>
+
+<p>Here are three temperatures in Celsius, turned into Fahrenheit:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">import numpy as np
+
+c = np.array([12, 20, 31])
+
+c * 1.8 + 32    # array([53.6, 68. , 87.8])   written once, done three times
+c.shape         # (3,)                        three numbers, in one direction
+c.dtype         # int64                       whole numbers, 8 bytes each</code></pre>
+</div>
+
+<p>Two arrays work together place by place. NumPy also has a function for most things you would want to do to a whole array:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.array([1, 2, 3]) + np.array([10, 20, 30])    # array([11, 22, 33])
+
+rain = np.array([3, 0, 12])     # millimetres, over three days
+print(rain.max())               # 12
+print(rain.sum())               # 15
+
+np.sqrt(np.array([4, 9, 16]))   # array([2., 3., 4.])</code></pre>
+</div>
+
+<p>Writing sums for whole arrays, with no loop of your own, is called <strong>vectorising</strong>. An ordinary list does not work this way, and it surprises everybody once:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">[1, 2] * 2              # [1, 2, 1, 2]     the same list, twice
+np.array([1, 2]) * 2    # array([2, 4])    every number, doubled</code></pre>
+</div>
+
+<p><strong>What goes wrong with shapes.</strong> Two arrays of different sizes normally stop with an error that names both shapes, and that is the useful part of the message. But an array with a single number is stretched to fit, with no error:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.array([1, 2, 3]) * np.array([1, 2])
+# ValueError: operands could not be broadcast together with shapes (3,) (2,)
+
+np.array([1, 2, 3]) * np.array([10])    # array([10, 20, 30])</code></pre>
+</div>
+
+<p>That stretching is called <strong>broadcasting</strong>. It is useful, and it can hide a mistake. Lesson 1.3 covers it properly.</p>
+
+<p><strong>What goes wrong with types.</strong> The numbers in a picture are usually stored in one byte each, which can hold 0 to 255. Go past the end, and it starts again from 0 without a word:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">p = np.array([200, 100], dtype=np.uint8)
+
+p * 2                  # array([144, 200], dtype=uint8)    400 did not fit
+p.astype(float) * 2    # array([400., 200.])</code></pre>
+</div>
+
+<p>A dot product of two pictures in that type is wrong, and looks fine. Turn them into decimal numbers first.</p>
+
+<h2>Why NumPy is fast</h2>
+
+<p>A loop and NumPy do the same number of multiplications. NumPy does each one with far less work around it.</p>
+
+<p>A Python list does not hold its numbers. It holds a note for each one, saying where the number is kept. For every number, Python reads the note, goes to that place, checks what kind of thing it has found, and only then multiplies. A decimal number costs 24 bytes for the object, plus 8 for the note. In an array it costs 8 bytes, side by side with its neighbours, and all of them are promised to be the same type.</p>
 
 <figure class="diagram">
 <svg viewBox="0 0 620 320" role="img" aria-label="A Python list holds pointers to three separately allocated float objects, each carrying a type and reference count; a NumPy array holds the same three numbers side by side in one contiguous block with no per-element overhead.">
@@ -166,15 +681,15 @@ mansion  = [8000, 7,  2]</code></pre>
     </marker>
   </defs>
 
-  <text x="0" y="16" class="head">A Python list of three floats</text>
+  <text x="0" y="16" class="head">A Python list of three numbers</text>
 
   <rect x="0"   y="24" width="56" height="30" rx="4" class="box"></rect>
   <rect x="60"  y="24" width="56" height="30" rx="4" class="box"></rect>
   <rect x="120" y="24" width="56" height="30" rx="4" class="box"></rect>
-  <text x="28"  y="44" class="lbl" text-anchor="middle">ptr</text>
-  <text x="88"  y="44" class="lbl" text-anchor="middle">ptr</text>
-  <text x="148" y="44" class="lbl" text-anchor="middle">ptr</text>
-  <text x="188" y="44" class="lbl-sm">the list: three pointers</text>
+  <text x="28"  y="44" class="lbl" text-anchor="middle">note</text>
+  <text x="88"  y="44" class="lbl" text-anchor="middle">note</text>
+  <text x="148" y="44" class="lbl" text-anchor="middle">note</text>
+  <text x="188" y="44" class="lbl-sm">the list: three notes</text>
 
   <path d="M 28 56 L 22 96"   class="conn" marker-end="url(#ar)"></path>
   <path d="M 88 56 L 152 88"  class="conn" marker-end="url(#ar)"></path>
@@ -183,18 +698,18 @@ mansion  = [8000, 7,  2]</code></pre>
   <rect x="0"   y="100" width="106" height="46" rx="4" class="box"></rect>
   <rect x="126" y="92"  width="106" height="46" rx="4" class="box"></rect>
   <rect x="256" y="106" width="106" height="46" rx="4" class="box"></rect>
-  <text x="10"  y="120" class="lbl">float 1.0</text>
-  <text x="136" y="112" class="lbl">float 2.0</text>
-  <text x="266" y="126" class="lbl">float 3.0</text>
-  <text x="10"  y="136" class="lbl-sm">+ type, refcount</text>
-  <text x="136" y="128" class="lbl-sm">+ type, refcount</text>
-  <text x="266" y="142" class="lbl-sm">+ type, refcount</text>
+  <text x="10"  y="120" class="lbl">1.0</text>
+  <text x="136" y="112" class="lbl">2.0</text>
+  <text x="266" y="126" class="lbl">3.0</text>
+  <text x="10"  y="136" class="lbl-sm">+ what it is</text>
+  <text x="136" y="128" class="lbl-sm">+ what it is</text>
+  <text x="266" y="142" class="lbl-sm">+ what it is</text>
 
-  <text x="404" y="30"  class="head">Cost, per element</text>
-  <text x="404" y="52"  class="lbl-sm">1 · follow the pointer</text>
-  <text x="404" y="70"  class="lbl-sm">2 · check the type</text>
-  <text x="404" y="88"  class="lbl-sm">3 · unbox the value</text>
-  <text x="404" y="106" class="lbl-sm">4 · add, then allocate</text>
+  <text x="404" y="30"  class="head">For every number</text>
+  <text x="404" y="52"  class="lbl-sm">1. read the note</text>
+  <text x="404" y="70"  class="lbl-sm">2. go there</text>
+  <text x="404" y="88"  class="lbl-sm">3. check what it is</text>
+  <text x="404" y="106" class="lbl-sm">4. do the sum</text>
 
   <line x1="0" y1="180" x2="620" y2="180" class="sep"></line>
 
@@ -210,35 +725,115 @@ mansion  = [8000, 7,  2]</code></pre>
   <line x1="0" y1="278" x2="312" y2="278" class="conn-hl"></line>
   <line x1="0" y1="273" x2="0" y2="283" class="conn-hl"></line>
   <line x1="312" y1="273" x2="312" y2="283" class="conn-hl"></line>
-  <text x="156" y="298" class="lbl-sm" text-anchor="middle">24 bytes, one contiguous block, no pointers</text>
+  <text x="156" y="298" class="lbl-sm" text-anchor="middle">24 bytes, in one block</text>
 
-  <text x="404" y="226" class="head">Cost, per element</text>
-  <text x="404" y="250" class="lbl-hl">none</text>
-  <text x="404" y="272" class="lbl-sm">one instruction covers</text>
-  <text x="404" y="290" class="lbl-sm">many values at once</text>
+  <text x="404" y="226" class="head">For every number</text>
+  <text x="404" y="250" class="lbl-hl">do the sum</text>
+  <text x="404" y="272" class="lbl-sm">and take several</text>
+  <text x="404" y="290" class="lbl-sm">at a time</text>
 </svg>
-<figcaption>The speed difference is not tuning — it is layout. A Python list is a directory of pointers to scattered objects, so every arithmetic operation pays four costs per element. A NumPy array is the numbers themselves, adjacent in memory, which is the arrangement a CPU's vector instructions require.</figcaption>
+<figcaption>Programmers call the notes “pointers”, and the block “contiguous memory”. The speed comes from how the numbers are laid out, and not from a cleverer sum.</figcaption>
 </figure>
 
+<p>Three things follow from that layout:</p>
+
+<ol>
+  <li><strong>Nothing to look up and nothing to check.</strong> The loop runs in compiled code, and the type is known before it starts.</li>
+  <li><strong>Memory arrives in blocks.</strong> A processor usually fetches 64 bytes at a time, which is 8 numbers from an array. The next seven are already there when they are needed.</li>
+  <li><strong>Several at once.</strong> Processors have instructions that multiply 4 or 8 pairs of numbers in one step. They are called SIMD, and they need the numbers side by side.</li>
+</ol>
+
+<p>On an ordinary laptop, the dot product of two lists of two million numbers takes a loop about a quarter of a second, and NumPy about two thousandths of a second. Both are <i>O</i>(<i>n</i>): twice the numbers is twice the time for each. The difference is in how much each step costs, and here it is more than a hundred times. Training a network does sums like this for hours, so that is the difference between four hours and more than two weeks.</p>
+
+<p>So you will write both. First the loop, to understand the machine. Then NumPy, to use it.</p>
+
+<h2>Numbers on a computer are rounded</h2>
+
+<p>Decimals are stored with a limited number of digits, so never ask whether two of them are exactly equal.</p>
+
 <div class="codeblock">
-<div class="cap">The vectorised mental model</div>
-<pre><code class="language-python">import numpy as np
-
-a = np.array([1.0, 2.0, 3.0])
-b = np.array([4.0, 5.0, 6.0])
-
-a + b        # array([5., 7., 9.])   elementwise, no loop
-a * b        # array([4., 10., 18.]) elementwise multiply, NOT matrix multiply
-a * 2        # array([2., 4., 6.])   the scalar broadcasts across the array
-a.sum()      # 6.0
-a.shape      # (3,)  — check this when confused. always.</code></pre>
+<pre><code class="language-python">0.1 + 0.2                     # 0.30000000000000004
+0.1 + 0.2 == 0.3              # False
+np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 </div>
 
-<p>The mental shift, and it is a real one coming from imperative code: <strong>stop thinking "for each element, do X". Start thinking "apply X to the whole array".</strong></p>
+<p>The length of [2, 1] is √5, whose digits never end, so it cannot be stored exactly. Normalise [2, 1], measure the result, and you may get 0.9999999999999999 instead of 1. That is not a mistake in your code. The tests allow for it, and your own checks should too.</p>
 
-<div class="callout">
-  <span class="lbl">The most common beginner mistake</span>
-  <p>Writing a Python <code>for</code> loop over a NumPy array costs roughly 200× in speed. The tests in this lesson reject it outright. Once all seven pass, run the benchmark and see the gap on your own machine.</p>
+<p>The usual type, <code>float64</code>, keeps about 16 digits. Machine learning often uses <code>float32</code>, which keeps about 7 digits and takes half the memory. For comparing directions, 7 is plenty.</p>
+
+<div class="part">Summary</div>
+
+<h2>The four operations</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Operation</th><th>Goes in</th><th>Comes out</th><th>If you make <i>a</i> ten times as long</th><th>With [4, 3] and [3, 4]</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Dot product</strong></td><td>two vectors, same dimension</td><td>any number</td><td>ten times as big</td><td class="num keep">24</td></tr>
+    <tr><td><strong>Length</strong></td><td>one vector</td><td>a number, 0 or more</td><td>ten times as big</td><td class="num keep">5 and 5</td></tr>
+    <tr><td><strong>Normalise</strong></td><td>one vector, not all zeros</td><td>a vector, 1 long</td><td>no change</td><td class="num keep">[0.8, 0.6]</td></tr>
+    <tr><td><strong>Cosine similarity</strong></td><td>two vectors, same dimension, neither all zeros</td><td>a number from −1 to 1</td><td>no change</td><td class="num keep">0.96</td></tr>
+  </tbody>
+</table>
 </div>
+
+<h2>The notation</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Sign</th><th>Read it as</th></tr></thead>
+  <tbody>
+    <tr><td><tex>a \in \R^n</tex></td><td><i>a</i> is a list of <i>n</i> real numbers</td></tr>
+    <tr><td><tex>a_i</tex></td><td>the component at place <i>i</i>, counting from 1</td></tr>
+    <tr><td><tex>\sum_{i=1}^{n}</tex></td><td>add up what follows, with <i>i</i> going from 1 to <i>n</i></td></tr>
+    <tr><td><tex>a \cdot b</tex></td><td>“<i>a</i> dot <i>b</i>”, the dot product. Some books write <tex>a^T b</tex>, and lesson 1.3 introduces that T.</td></tr>
+    <tr><td><tex>|a|</tex></td><td>the length of <i>a</i>. Many books use double bars.</td></tr>
+    <tr><td><tex>\hat{a}</tex></td><td>“<i>a</i> hat”, <i>a</i> made exactly 1 long</td></tr>
+    <tr><td><tex>\theta</tex></td><td>“theta”, the angle between two arrows</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Mixed practice</h2>
+
+<p>These come in no particular order, so you have to choose the tool yourself. Try them before you scroll back.</p>
+
+<ol class="practice">
+  <li data-answer="0.6">
+    <p>Two texts have a dot product of 90. Their lengths are 10 and 15. What is their cosine similarity?</p>
+    <p data-if="3.6">You divided by 10 + 15. The two lengths are multiplied.</p>
+    <details><summary>Working</summary><p>90 ÷ (10 × 15) = 90 ÷ 150 = 0.6.</p></details>
+  </li>
+  <li data-choices="The dot product|The length|Normalising|Cosine similarity" data-answer="3">
+    <p>Which of the four operations gives you a vector, and not a single number?</p>
+    <p data-if="1">The dot product adds up its products at the end, and that leaves one number.</p>
+    <p data-if="2">A length is one number, 0 or more.</p>
+    <p data-if="4">Cosine similarity is a dot product at the end, so it is one number, from −1 to 1.</p>
+    <details><summary>Working</summary><p>Normalising changes every component and gives back a list of the same size. The other three end in one number.</p></details>
+  </li>
+  <li data-answer="1">
+    <p>What is the cosine similarity of [2, 7, 1] and [20, 70, 10]? You do not need a calculator.</p>
+    <p data-if="10">The second is ten times as long, and cosine similarity does not notice that.</p>
+    <details><summary>Working</summary><p>The second vector is 10 times the first, so they point the same way. The answer is 1.</p></details>
+  </li>
+  <li data-choices="0, because one of them is zero|1, because zero agrees with everything|There is no answer" data-answer="3">
+    <p>What is the cosine similarity of [0, 0] and [3, 4]?</p>
+    <p data-if="1">The dot product is 0. But you would have to divide it by 0 × 5, and that is 0 as well.</p>
+    <p data-if="2">A vector of zeros has no direction, so there is nothing to agree with.</p>
+    <details><summary>Working</summary><p>One length is 0, and dividing by 0 has no answer. A program should refuse, and say why.</p></details>
+  </li>
+  <li data-answer="-6">
+    <p><i>a</i> · <i>b</i> = 3. What is (−2<i>a</i>) · <i>b</i>?</p>
+    <p data-if="6">The size is right. Turning <i>a</i> round also changes the sign.</p>
+    <p data-if="1">You added −2. Scaling multiplies.</p>
+    <details><summary>Working</summary><p>By the second rule for dot products, the −2 can be taken out: −2 × 3 = −6.</p></details>
+  </li>
+</ol>
+
+<h2>Next</h2>
+
+<p>The next step, <strong>Implement</strong>, has seven small functions for you to write, and they cover everything in this lesson.</p>
+
+<p>Then a question to take with you. One arrow points exactly your way and ends far from yours. Another ends close by and points somewhere else. Which of them is more like yours? Lesson 1.2 measures how far apart two vectors are, and finds out when that is the better question.</p>
 
 </div>

@@ -1,5 +1,7 @@
 <div class="prose">
 
+<div class="part">Two kinds of similar</div>
+
 <p class="lead">In 1.1 you built a search engine and it worked. Here is what I did not tell you: there is more than one way to measure "closest", and they do not always agree — not in an edge case, but routinely, on ordinary data, in a way that changes which document your system returns.</p>
 
 <h2>Two questions, not one</h2>
@@ -76,6 +78,8 @@
 
 <p>There is a shortcut worth knowing. <strong>If every vector is normalised to length 1, the two measures rank identically.</strong> They are not equal — still different numbers — but sorting by one gives the same order as sorting by the other. That is why production vector databases store embeddings pre-normalised: you get to use fast distance-search hardware and still get cosine ranking. <code>stretch.py</code> makes you prove it rather than believe it.</p>
 
+<div class="part">How far apart</div>
+
 <h2>Distance: the length of the gap</h2>
 
 <p>Every formula in this lesson can be built rather than memorised, and building one is how you end up able to reconstruct it a year from now. Each one below stops one step short of the finished expression — that last step is the exercise, and it is deliberately yours.</p>
@@ -112,7 +116,7 @@
 
 <h2>The identity that connects them</h2>
 
-<p>One equation ties the dot product to geometry, and it is worth committing to memory. It is given to you here, and it is not an exercise. The angle and the projection further down both come from it:</p>
+<p>One equation ties the dot product to geometry, and it is worth committing to memory. It is given to you here, and it is not an exercise. The angle and the projection, in <a href="#1.2/3">Part 3</a>, both come from it:</p>
 
 <div class="codeblock">
 <div class="cap">the dot product, written geometrically</div>
@@ -132,6 +136,8 @@ b = [1, 1]      |a| = 1
   <li><strong>Set theta to 90&#176;.</strong> cos(90&#176;) = 0, so the whole right-hand side is 0, whatever the two lengths are. "Dot product of zero means unrelated" is not an analogy — it is this equation.</li>
   <li><strong>Set both lengths to 1.</strong> The right-hand side becomes just cos(theta), so for unit vectors <em>the dot product already is the cosine</em>, with nothing to divide out.</li>
 </ol>
+
+<div class="part">Angle and projection</div>
 
 <h2>The angle: three questions</h2>
 
@@ -258,6 +264,8 @@ b = [1, 1]      |a| = 1
 </ul>
 
 <p>You are writing four lines. They come back for the rest of the curriculum. (Attention, in phase 4, reuses the dot product but not the split: dot products decide the weights, and the mixing is a weighted average.)</p>
+
+<div class="part">What can go wrong</div>
 
 <h2>Three silent failures</h2>
 

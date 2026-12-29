@@ -44,6 +44,6 @@
 <pre><code>python lessons/01-foundations/01-vectors/exercises.py</code></pre>
 </div>
 
-<p>It times your <code>dot_loop</code> against your <code>dot_numpy</code> over two million elements. Expect somewhere around 100–200×. That single number is why machine learning is written in NumPy and not in loops, and a GPU widens it by roughly another 100×.</p>
+<p>It times your <code>dot_loop</code> against your <code>dot_numpy</code> on two million numbers. NumPy is usually more than a hundred times faster. That is why machine learning code works on whole arrays, and it is the reason you wrote both.</p>
 
 </div>

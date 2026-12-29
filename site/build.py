@@ -21,6 +21,8 @@ Curriculum data is read from lessons/curriculum.json — the same file the
 progress command uses — so the site and the dashboard can never disagree about
 what lessons exist.
 
+Maths is written as LaTeX in <tex> and set by formulas.py.
+
     python site/build.py
 """
 
@@ -33,6 +35,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+from formulas import set_formulas
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
@@ -93,13 +97,20 @@ def lesson_templates() -> tuple[str, dict[str, list[str]]]:
             found.append(name)
             blocks.append(
                 f'<template id="lesson-{lesson_dir.name}-{name}">\n'
-                f'{path.read_text(encoding="utf-8").strip()}\n'
+                f'{set_formulas(path.read_text(encoding="utf-8").strip())}\n'
                 f"</template>"
             )
 
         if not found:
             sys.exit(f"{lesson_dir.name}: directory contains no section files")
         sections[lesson_dir.name] = found
+
+    # "#1.2/3" is the third part of the reading in 1.2, so there has to be one.
+    for target, part in re.findall(r'href="#(\d+\.\d+)/(\d+)"', "".join(blocks)):
+        lesson = folder / target / "lesson.html"
+        parts = lesson.read_text(encoding="utf-8").count('<div class="part">') if lesson.exists() else 0
+        if int(part) > parts:
+            sys.exit(f"a link goes to part {part} of {target}, which has {parts}")
 
     return "\n\n".join(blocks), sections
 

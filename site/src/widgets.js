@@ -47,7 +47,239 @@ var Widgets = (function () {
   }
 
   /* ==========================================================
-     1. vector lab — drag two vectors, watch the dot product
+     arrows: shared by every picture that has some
+     ========================================================== */
+  function dotOf(u, v) { return u.reduce(function (sum, x, i) { return sum + x * v[i]; }, 0); }
+  function lengthOf(v) { return Math.sqrt(dotOf(v, v)); }
+  /* Null when either list is all zeros: an arrow with no length has no direction. */
+  function fairScore(u, v) {
+    var l = lengthOf(u) * lengthOf(v);
+    return l ? dotOf(u, v) / l : null;
+  }
+  function signed(n) { return n < 0 ? "−" + -n : String(n); }
+  function list(v) { return "[" + v.map(signed).join(", ") + "]"; }
+
+  /* An unseen circle around a dot, so that a finger does not have to hit the dot itself. */
+  function reachOn(plot) {
+    var n = svg("circle", { r: 24, class: "vec-handle vec-reach" });
+    plot.appendChild(n);
+    return n;
+  }
+  function gripOn(plot, cls, label) {
+    var g = svg("circle", { r: 9, class: "fl-" + cls + " grip vec-handle", tabindex: "0", role: "button", "aria-label": label });
+    g.reach = reachOn(plot);
+    plot.appendChild(g);
+    return g;
+  }
+  function placeGrip(grip, x, y) {
+    [grip, grip.reach].forEach(function (n) { n.setAttribute("cx", x); n.setAttribute("cy", y); });
+  }
+  function dragOn(plot, grip, width, to, by) {
+    [grip, grip.reach].forEach(function (n) {
+      n.addEventListener("pointerdown", function (evt) {
+        n.setPointerCapture(evt.pointerId);
+        evt.preventDefault();
+      });
+      n.addEventListener("pointermove", function (evt) {
+        if (!n.hasPointerCapture(evt.pointerId)) return;
+        var r = plot.getBoundingClientRect(), k = width / r.width;
+        to((evt.clientX - r.left) * k, (evt.clientY - r.top) * k);
+      });
+    });
+    grip.addEventListener("keydown", function (evt) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[evt.key];
+      if (!d) return;
+      evt.preventDefault();
+      by(d[0], d[1]);
+    });
+  }
+
+  /* An arrow from (ox, oy) to (x, y), or nothing at all when it has no length. */
+  function arrowOn(plot, cls, label) {
+    var g = { line: svg("line", { class: "ln-" + cls }), head: svg("polygon", { class: "fl-" + cls }),
+      tag: svg("text", { class: "fl-" + cls + " vtag" }) };
+    g.tag.textContent = label;
+    [g.line, g.head, g.tag].forEach(function (n) { plot.appendChild(n); });
+    return g;
+  }
+  function pointArrow(g, ox, oy, x, y) {
+    var l = Math.hypot(x - ox, y - oy), flat = l < 0.5;
+    [g.line, g.head].forEach(function (n) { n.style.display = flat ? "none" : ""; });
+    if (flat) return;
+    var ax = (x - ox) / l, ay = (y - oy) / l;
+    g.line.setAttribute("x1", ox); g.line.setAttribute("y1", oy);
+    g.line.setAttribute("x2", x - ax * 8); g.line.setAttribute("y2", y - ay * 8);
+    g.head.setAttribute("points", [[x, y], [x - 12 * ax - 6 * ay, y - 12 * ay + 6 * ax], [x - 12 * ax + 6 * ay, y - 12 * ay - 6 * ax]]
+      .map(function (q) { return q.join(","); }).join(" "));
+  }
+  function readoutIn(side, name, big) {
+    var r = el("div", "ro" + (big ? " hero-ro" : "")), v = el("span", "v");
+    r.appendChild(el("span", "k", name)); r.appendChild(v);
+    side.appendChild(r);
+    return v;
+  }
+  function pillIn(row, text, act) {
+    var btn = el("button", "pill", text);
+    btn.type = "button";
+    btn.addEventListener("click", act);
+    row.appendChild(btn);
+    return btn;
+  }
+
+  /* ==========================================================
+     1. articles as counts of two words, ranked two ways
+     ========================================================== */
+  function rankLab(mount) {
+    var W = 340, H = 330, OX = 34, OY = 296, U = 21, LIM = 13, LONG = 200;
+    var query = { name: "a", v: [4, 3], cls: "a", put: "below" };
+    var others = [["copy", [8, 6]], ["short", [3, 4], "above"], ["long", [5, 12]]].map(function (o) { return { name: o[0], v: o[1], cls: "b", put: o[2] }; });
+    var all = others.concat(query), level = false;
+    all.forEach(function (p) { p.home = p.v; });
+    var f = frame("Which article is most like a?", "drag any arrow");
+    var lab = el("div", "veclab");
+    var plot = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Four articles as arrows. Across is how often they say match, and up is how often they say vote." });
+    var grid = svg("g", {});
+    for (var i = 0; i <= LIM; i++) {
+      var cls = i ? "g-line" : "g-axis";
+      grid.appendChild(svg("line", { x1: OX + i * U, y1: OY - LIM * U, x2: OX + i * U, y2: OY, class: cls }));
+      grid.appendChild(svg("line", { x1: OX, y1: OY - i * U, x2: OX + LIM * U, y2: OY - i * U, class: cls }));
+    }
+    plot.appendChild(grid);
+    var across = svg("text", { x: OX + LIM * U, y: OY + 18, class: "g-name", "text-anchor": "end" });
+    var up = svg("text", { x: OX + 2, y: 14, class: "g-name" });
+    across.textContent = "how often it says “match”"; up.textContent = "how often it says “vote”";
+    plot.appendChild(across); plot.appendChild(up);
+    var ring = svg("path", { class: "g-arc", d: "M " + (OX + LONG) + " " + OY + " A " + LONG + " " + LONG + " 0 0 0 " + OX + " " + (OY - LONG) });
+    plot.appendChild(ring);
+    all.forEach(function (p) { p.arrow = arrowOn(plot, p.cls, p.name); });
+    all.forEach(function (p) { p.grip = gripOn(plot, p.cls, "Article " + p.name + ". Use the arrow keys to move it."); });
+
+    var side = el("div", "readouts"), roA = readoutIn(side, "a");
+    var table = el("table", "scores"), head = el("tr"), thead = el("thead"), body = el("tbody");
+    ["", "dot product", "cosine"].forEach(function (h) { head.appendChild(el("th", null, h)); });
+    thead.appendChild(head); table.appendChild(thead); table.appendChild(body);
+    others.forEach(function (p) {
+      var tr = el("tr");
+      p.cells = [el("td"), el("td", "num"), el("td", "num")];
+      p.cells.forEach(function (c) { tr.appendChild(c); });
+      body.appendChild(tr);
+    });
+    side.appendChild(table);
+    var say = el("p", "map-say");
+    side.appendChild(say);
+    lab.appendChild(plot); lab.appendChild(side);
+    f.body.appendChild(lab);
+    var ctrls = el("div", "ctrls");
+    var levelBtn = pillIn(ctrls, "Make every arrow the same length", function () { level = !level; draw(); });
+    var back = pillIn(ctrls, "Put the arrows back", function () { all.forEach(function (p) { p.v = p.home; }); draw(); });
+    f.body.appendChild(ctrls);
+    foot(f.root, [b("Try this: "), "drag “long” further out in the same direction. One column changes, and the other does not."]);
+
+    function draw() {
+      grid.style.opacity = level ? 0.35 : 1;
+      ring.style.display = level ? "" : "none";
+      levelBtn.classList.toggle("on", level);
+      levelBtn.setAttribute("aria-pressed", level ? "true" : "false");
+      back.hidden = all.every(function (p) { return p.v[0] === p.home[0] && p.v[1] === p.home[1]; });
+      all.forEach(function (p) {
+        var u = level ? LONG / (lengthOf(p.v) || 1) : U, x = OX + p.v[0] * u, y = OY - p.v[1] * u;
+        pointArrow(p.arrow, OX, OY, x, y);
+        placeGrip(p.grip, x, y);
+        /* Beside the ring, or above or below it where another arrow would run through the name. */
+        var put = p.put || "beside";
+        if ((put === "above" && (level || y < 60)) || (put === "below" && y > OY - 34)) put = "beside";
+        if (put === "beside" && x > W - 70) put = "above";
+        p.arrow.tag.setAttribute("text-anchor", put === "below" || x > W - 70 ? "middle" : "start");
+        p.arrow.tag.setAttribute("x", put === "beside" ? x + 14 : put === "above" && x <= W - 70 ? x - 6 : x);
+        p.arrow.tag.setAttribute("y", put === "beside" ? y + 5 : put === "above" ? y - 15 : y + 25);
+      });
+      roA.textContent = list(query.v);
+      var sums = others.map(function (p) { return dotOf(query.v, p.v); });
+      var fair = others.map(function (p) { return fairScore(query.v, p.v); });
+      var scored = fair.filter(function (n) { return n !== null; });
+      var bestSum = Math.max.apply(null, sums), bestFair = Math.max.apply(null, scored);
+      others.forEach(function (p, n) {
+        p.cells[0].textContent = p.name + " " + list(p.v);
+        p.cells[1].textContent = String(sums[n]);
+        p.cells[2].textContent = fair[n] === null ? "none" : fmt(fair[n]);
+        p.cells[1].classList.toggle("best", scored.length > 0 && sums[n] === bestSum);
+        p.cells[2].classList.toggle("best", fair[n] !== null && fair[n] === bestFair);
+      });
+      if (!scored.length) { say.textContent = "There is nothing to compare: an article with neither word in it has no direction."; return; }
+      var bySum = others[sums.indexOf(bestSum)].name, byFair = others[fair.indexOf(bestFair)].name;
+      say.textContent = bySum === byFair ? "Both columns choose “" + bySum + "”."
+        : "The dot product chooses “" + bySum + "”. The cosine chooses “" + byFair + "”, whose arrow lies nearest to a.";
+    }
+    function count(n) { return Math.max(0, Math.min(LIM, Math.round(n))) || 0; }
+    all.forEach(function (p) {
+      dragOn(plot, p.grip, W, function (x, y) { level = false; p.v = [count((x - OX) / U), count((OY - y) / U)]; draw(); },
+        function (dx, dy) { p.v = [count(p.v[0] + dx), count(p.v[1] + dy)]; draw(); });
+    });
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     1b. adding and scaling: k times a, plus b
+     ========================================================== */
+  function mixLab(mount) {
+    var S = 340, O = S / 2, U = 30, LIM = 5, k = 1;
+    var a = { v: [2, 1], cls: "a" }, c = { v: [-1, 2], cls: "b" };
+    var f = frame("Add and scale", "drag a and b, then change k");
+    var lab = el("div", "veclab");
+    var plot = svg("svg", { viewBox: "0 0 " + S + " " + S, role: "img",
+      "aria-label": "Arrows a and b, and the arrow you get from k times a plus b." });
+    for (var i = -LIM; i <= LIM; i++) {
+      var p = O + i * U, cls = i ? "g-line" : "g-axis";
+      plot.appendChild(svg("line", { x1: p, y1: 8, x2: p, y2: S - 8, class: cls }));
+      plot.appendChild(svg("line", { x1: 8, y1: p, x2: S - 8, y2: p, class: cls }));
+    }
+    var guide = svg("polyline", { class: "g-arc" });
+    plot.appendChild(guide);
+    var total = arrowOn(plot, "c", "");
+    [a, c].forEach(function (w) { w.arrow = arrowOn(plot, w.cls, w.cls); });
+    [a, c].forEach(function (w) { w.grip = gripOn(plot, w.cls, "Arrow " + w.cls + ". Use the arrow keys to move it."); });
+
+    var side = el("div", "readouts"), say = el("p", "map-say");
+    var roA = readoutIn(side, "a"), roB = readoutIn(side, "b");
+    var roScaled = readoutIn(side, "k × a"), roTotal = readoutIn(side, "k × a + b", true);
+    side.appendChild(slider("k", -2, 2, k, function (n) { k = n; draw(); }).root);
+    side.appendChild(say);
+    lab.appendChild(plot); lab.appendChild(side);
+    f.body.appendChild(lab);
+    foot(f.root, [b("Try this: "), "set k to −1, and see what happens to a. Then find a, b and k that bring the green arrow back to the middle."]);
+
+    function written(v) { return "[" + v.map(signed).join(", ") + "]"; }
+    function at(v) { return [O + v[0] * U, O - v[1] * U]; }
+    function draw() {
+      [a, c].forEach(function (w) {
+        var tip = at(w.v);
+        pointArrow(w.arrow, O, O, tip[0], tip[1]);
+        placeGrip(w.grip, tip[0], tip[1]);
+        w.arrow.tag.setAttribute("x", tip[0] + (w.v[0] >= 0 ? 13 : -21));
+        w.arrow.tag.setAttribute("y", tip[1] + (w.v[1] >= 0 ? -11 : 21));
+      });
+      var scaled = [k * a.v[0] || 0, k * a.v[1] || 0], sum = [scaled[0] + c.v[0], scaled[1] + c.v[1]], end = at(sum);
+      pointArrow(total, O, O, end[0], end[1]);
+      /* Along k × a first, and then b from there. */
+      guide.setAttribute("points", [[O, O], at(scaled), end].map(function (q) { return q.join(","); }).join(" "));
+      roA.textContent = written(a.v); roB.textContent = written(c.v);
+      roScaled.textContent = written(scaled); roTotal.textContent = written(sum);
+      say.textContent = "The dashed path goes along " + (k === 1 ? "a" : signed(k) + " × a") + ", and then along b." +
+        (Math.max(Math.abs(sum[0]), Math.abs(sum[1])) > 5.4 ? " The green arrow is now too long for the picture." : "");
+    }
+    function whole(n) { return Math.max(-LIM, Math.min(LIM, Math.round(n))) || 0; }
+    [a, c].forEach(function (w) {
+      dragOn(plot, w.grip, S, function (x, y) { w.v = [whole((x - O) / U), whole((O - y) / U)]; draw(); },
+        function (dx, dy) { w.v = [whole(w.v[0] + dx), whole(w.v[1] + dy)]; draw(); });
+    });
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     1c. vector lab: drag two vectors, watch the dot product
      ========================================================== */
   function vectorLab(mount) {
     var S = 340, O = S / 2, U = 30;              // size, origin, pixels per unit
@@ -82,8 +314,9 @@ var Widgets = (function () {
         r: 9, class: "fl-" + key + " grip vec-handle", tabindex: "0", role: "button"
       });
       var tag = svg("text", { class: "fl-" + key + " vtag" });
+      var reach = reachOn(plot);
       plot.appendChild(line); plot.appendChild(head); plot.appendChild(grip); plot.appendChild(tag);
-      return { line: line, head: head, grip: grip, tag: tag };
+      return { line: line, head: head, grip: grip, tag: tag, reach: reach };
     }
     var va = vecParts("a");
     var vb = vecParts("b");
@@ -112,21 +345,23 @@ var Widgets = (function () {
     lab.appendChild(reads);
     f.body.appendChild(lab);
 
-    /* ---- controls ---- */
+    /* ---- controls ----
+       The buttons are exact: rounded to the grid, "perpendicular" would not read 0. They make b
+       2.5 long, so that twice as long still fits. */
     var ctrls = el("div", "ctrls");
     ctrls.appendChild(el("span", "ctrl-label", "set b"));
     [
-      ["same direction", function () { var m = mag(a) || 1; return { x: a.x / m * 3, y: a.y / m * 3 }; }],
-      ["perpendicular", function () { var m = mag(a) || 1; return { x: -a.y / m * 3, y: a.x / m * 3 }; }],
-      ["opposite", function () { var m = mag(a) || 1; return { x: -a.x / m * 3, y: -a.y / m * 3 }; }],
+      ["same direction", function () { var m = mag(a) || 1; return { x: a.x / m * 2.5, y: a.y / m * 2.5 }; }],
+      ["perpendicular", function () { var m = mag(a) || 1; return { x: -a.y / m * 2.5, y: a.x / m * 2.5 }; }],
+      ["opposite", function () { var m = mag(a) || 1; return { x: -a.x / m * 2.5, y: -a.y / m * 2.5 }; }],
       ["45°", function () {
         var m = mag(a) || 1, c = Math.SQRT1_2;
-        return { x: (a.x * c - a.y * c) / m * 3, y: (a.x * c + a.y * c) / m * 3 };
+        return { x: (a.x * c - a.y * c) / m * 2.5, y: (a.x * c + a.y * c) / m * 2.5 };
       }]
     ].forEach(function (row) {
       var btn = el("button", "pill", row[0]);
       btn.type = "button";
-      btn.addEventListener("click", function () { bb = snapVec(row[1]()); draw(); });
+      btn.addEventListener("click", function () { bb = row[1](); draw(); });
       ctrls.appendChild(btn);
     });
 
@@ -138,7 +373,7 @@ var Widgets = (function () {
       btn.type = "button";
       btn.addEventListener("click", function () {
         var n = { x: bb.x * row[1], y: bb.y * row[1] };
-        if (Math.abs(n.x) <= LIM && Math.abs(n.y) <= LIM && mag(n) > 0.2) { bb = snapVec(n); draw(); }
+        if (Math.max(Math.abs(n.x), Math.abs(n.y)) < LIM + 0.001 && mag(n) > 0.2) { bb = n; draw(); }
       });
       ctrls.appendChild(btn);
     });
@@ -185,6 +420,8 @@ var Widgets = (function () {
 
       parts.grip.setAttribute("cx", tx);
       parts.grip.setAttribute("cy", ty);
+      parts.reach.setAttribute("cx", tx);
+      parts.reach.setAttribute("cy", ty);
       parts.tag.setAttribute("x", tx + (v.x >= 0 ? 13 : -21));
       parts.tag.setAttribute("y", ty + (v.y >= 0 ? -11 : 21));
     }
@@ -378,108 +615,261 @@ var Widgets = (function () {
     mount.appendChild(f.root);
   }
 
+  /* A slider with its name and value above it. */
+  function slider(name, from, to, value, onChange) {
+    var row = el("div", "slider-row"), top = el("div", "top"), shown = el("span", "vl", signed(value));
+    top.appendChild(el("span", "nm", name)); top.appendChild(shown);
+    var input = document.createElement("input");
+    input.type = "range"; input.min = String(from); input.max = String(to); input.step = "1"; input.value = String(value);
+    input.setAttribute("aria-label", name);
+    input.addEventListener("input", function () { shown.textContent = signed(+input.value); onChange(+input.value); });
+    row.appendChild(top); row.appendChild(input);
+    return { root: row, set: function (n) { input.value = String(n); shown.textContent = signed(n); } };
+  }
+
   /* ==========================================================
-     3. a working similarity search, on three dimensions
+     3. Pythagoras: the tiles of two squares fill a third
+     ========================================================== */
+  function tilesLab(mount) {
+    var f = frame("Why it is five", "nine tiles and sixteen tiles");
+    var u = 26, ox = 118, oy = 212, moved = false;
+    var plot = svg("svg", { viewBox: "0 0 330 330", role: "img", class: "tiles",
+      "aria-label": "An arrow four across and three up. The nine tiles on its short side and the sixteen on the other fill a square five tiles wide along the arrow." });
+    var ex = [0.8, 0.6], ey = [-0.6, 0.8], tiles = [];
+    function at(x, y) { return "translate(" + (ox + x * u).toFixed(1) + "px, " + (oy - y * u).toFixed(1) + "px)"; }
+    function add(kind, x, y) {
+      var n = tiles.length, a = n % 5 + 0.5, c = Math.floor(n / 5) + 0.5;
+      var r = svg("rect", { x: -u / 2 + 1, y: -u / 2 + 1, width: u - 2, height: u - 2, rx: 2, class: "tile-" + kind });
+      r.style.transitionDelay = n * 45 + "ms";
+      plot.appendChild(r);
+      tiles.push({ node: r, home: at(x + 0.5, y + 0.5) + " rotate(0deg)",
+        away: at(a * ex[0] + c * ey[0], a * ex[1] + c * ey[1]) + " rotate(-36.87deg)" });
+    }
+    var i, j;
+    for (i = 0; i < 9; i++) add("a", 4 + i % 3, Math.floor(i / 3));
+    for (j = 0; j < 16; j++) add("b", j % 4, -1 - Math.floor(j / 4));
+    [["line", { x1: ox, y1: oy, x2: ox + 4 * u, y2: oy, class: "tri" }],
+      ["line", { x1: ox + 4 * u, y1: oy, x2: ox + 4 * u, y2: oy - 3 * u, class: "tri" }],
+      ["line", { x1: ox, y1: oy, x2: ox + 3.72 * u, y2: oy - 2.79 * u, class: "hyp" }],
+      ["polygon", { points: [[4, 3], [3.5, 2.35], [3.26, 2.72]].map(function (q) { return (ox + q[0] * u) + "," + (oy - q[1] * u); }).join(" "), class: "hyp-head" }]
+    ].forEach(function (d) { plot.appendChild(svg(d[0], d[1])); });
+    var wrap = el("div", "tiles-wrap"), side = el("div", "readouts"), say = el("p", "map-say");
+    var go = el("button", "pill", "Move the tiles");
+    go.type = "button";
+    go.addEventListener("click", function () { moved = !moved; draw(); });
+    side.appendChild(say); side.appendChild(go);
+    wrap.appendChild(plot); wrap.appendChild(side);
+    f.body.appendChild(wrap);
+    function draw() {
+      tiles.forEach(function (t) { t.node.style.transform = moved ? t.away : t.home; });
+      go.textContent = moved ? "Put them back" : "Move the tiles";
+      say.textContent = moved
+        ? "All twenty-five tiles fill one square, five wide. The arrow lies along its side, so the arrow is five long."
+        : "The arrow goes four across and three up. The square on the short side has 9 tiles, and the other has 16.";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     4. two arrows, both 1 long, and the shadow one throws on the other
+     ========================================================== */
+  function shadowLab(mount) {
+    var f = frame("The shadow", "both arrows are 1 long");
+    var W = 340, H = 210, O = W / 2, G = 178, R = 140, turn = 40;
+    var lab = el("div", "veclab shadowlab");
+    var plot = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "One arrow lies flat. The other turns, and its shadow on the first gets shorter, disappears, and falls on the other side." });
+    plot.appendChild(svg("path", { d: "M " + (O - R) + " " + G + " A " + R + " " + R + " 0 0 1 " + (O + R) + " " + G, class: "g-arc" }));
+    plot.appendChild(svg("line", { x1: 10, y1: G, x2: W - 10, y2: G, class: "g-axis" }));
+    var light = svg("line", { class: "g-arc" }), cast = svg("line", { y1: G + 8, y2: G + 8, x1: O, class: "ln-c wide" });
+    plot.appendChild(light); plot.appendChild(cast);
+    plot.appendChild(svg("line", { x1: O, y1: G, x2: O + R - 9, y2: G, class: "ln-b" }));
+    plot.appendChild(svg("polygon", { points: [[O + R, G], [O + R - 12, G - 6], [O + R - 12, G + 6]].join(" "), class: "fl-b" }));
+    var line = svg("line", { x1: O, y1: G, class: "ln-a" }), head = svg("polygon", { class: "fl-a" });
+    plot.appendChild(line); plot.appendChild(head);
+    [["−1", O - R], ["0", O], ["1", O + R]].forEach(function (m) {
+      var tx = svg("text", { x: m[1], y: H - 6, class: "g-name", "text-anchor": "middle" });
+      tx.textContent = m[0];
+      plot.appendChild(tx);
+    });
+    var side = el("div", "readouts"), ro = el("div", "ro hero-ro"), value = el("span", "v"), say = el("p", "map-say");
+    ro.appendChild(el("span", "k", "length of the shadow")); ro.appendChild(value);
+    var turner = slider("turn the arrow, in degrees", 0, 180, turn, function (n) { turn = n; draw(); });
+    side.appendChild(ro); side.appendChild(turner.root); side.appendChild(say);
+    lab.appendChild(plot); lab.appendChild(side);
+    f.body.appendChild(lab);
+    foot(f.root, ["A shadow cannot be longer than the arrow that throws it, so the number always stays between −1 and 1."]);
+    function draw() {
+      var r = turn * Math.PI / 180, c = Math.cos(r), d = Math.sin(r), x = O + R * c, y = G - R * d;
+      line.setAttribute("x2", x - 9 * c); line.setAttribute("y2", y + 9 * d);
+      head.setAttribute("points", [[x, y], [x - 12 * c - 6 * d, y + 12 * d - 6 * c], [x - 12 * c + 6 * d, y + 12 * d + 6 * c]].join(" "));
+      light.setAttribute("x1", x); light.setAttribute("x2", x); light.setAttribute("y1", y); light.setAttribute("y2", G + 8);
+      cast.setAttribute("x2", x);
+      cast.style.display = Math.abs(c) < 0.004 ? "none" : "";
+      value.textContent = fmt(c).replace("-", "−");
+      say.textContent = turn === 0 ? "The same direction. The shadow is as long as the arrow."
+        : turn < 90 ? "The shadow is shorter than the arrow, and on the same side."
+        : turn === 90 ? "A perfect corner. The light falls straight down the arrow, and there is no shadow."
+        : turn < 180 ? "The shadow falls on the other side, so the number is below zero."
+        : "Exactly opposite.";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     5. a picture is a grid of numbers, and a grid can be read as a list
+     ========================================================== */
+  function pixelsLab(mount) {
+    var N = 6, on = "011110 000010 000100 001000 010000 010000".replace(/ /g, "").split("").map(Number);
+    var f = frame("A picture is a list too", "click the squares");
+    var wrap = el("div", "pixels"), grid = el("div", "px-grid"), out = el("p", "px-list"), side = el("div");
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", "A picture, six squares wide and six high");
+    var cells = on.map(function (_, i) {
+      var c = el("button", "px");
+      c.type = "button";
+      c.setAttribute("aria-label", "Row " + (Math.floor(i / N) + 1) + ", square " + (i % N + 1));
+      c.addEventListener("click", function () { on[i] = 1 - on[i]; draw(); });
+      grid.appendChild(c);
+      return c;
+    });
+    side.appendChild(el("div", "ctrl-label", "the same picture, read row by row"));
+    side.appendChild(out);
+    side.appendChild(el("p", "map-say", "Thirty-six squares, so this vector has thirty-six dimensions. A photograph works the same way, with millions of squares and a number for how bright each one is."));
+    wrap.appendChild(grid); wrap.appendChild(side);
+    f.body.appendChild(wrap);
+    function draw() {
+      cells.forEach(function (c, i) { c.classList.toggle("on", !!on[i]); c.setAttribute("aria-pressed", on[i] ? "true" : "false"); });
+      out.textContent = "[" + on.join(", ") + "]";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     6. one neuron: a list goes in, a yes or a no comes out
+     ========================================================== */
+  function neuronLab(mount) {
+    var FILMS = [["funny, a little scary", [3, 1]], ["not funny, very scary", [0, 3]], ["both", [4, 4]]];
+    var x = [3, 1], w = [2, 1], bias = -5;
+    var f = frame("Go to the cinema tonight?", "one neuron, with every number showing");
+    var lab = el("div", "neuron"), left = el("div", "sliders"), right = el("div", "readouts");
+    var inputs = ["how funny", "how scary"].map(function (name, i) {
+      return slider(name, 0, 5, x[i], function (n) { x[i] = n; draw(); });
+    });
+    left.appendChild(el("div", "ctrl-label", "the film"));
+    inputs.forEach(function (s) { left.appendChild(s.root); });
+    left.appendChild(el("div", "ctrl-label", "the neuron"));
+    ["weight for funny", "weight for scary"].forEach(function (name, i) {
+      left.appendChild(slider(name, -3, 3, w[i], function (n) { w[i] = n; draw(); }).root);
+    });
+    left.appendChild(slider("bias", -10, 0, bias, function (n) { bias = n; draw(); }).root);
+    var ros = ["funny", "scary", "add them", "add the bias", "the rule: below zero becomes 0"].map(function (name, i) {
+      var r = el("div", "ro" + (i === 4 ? " hero-ro" : "")), v = el("span", "v");
+      r.appendChild(el("span", "k", name)); r.appendChild(v); right.appendChild(r);
+      return v;
+    });
+    var say = el("p", "map-say is-verdict");
+    right.appendChild(say);
+    lab.appendChild(left); lab.appendChild(right);
+    f.body.appendChild(lab);
+    var picks = el("div", "ctrls");
+    FILMS.forEach(function (film) {
+      var btn = el("button", "pill", film[0]);
+      btn.type = "button";
+      btn.addEventListener("click", function () { x = film[1].slice(); inputs.forEach(function (s, i) { s.set(x[i]); }); draw(); });
+      picks.appendChild(btn);
+    });
+    f.body.appendChild(picks);
+    foot(f.root, [b("Try this: "), "change the weights until this neuron belongs to somebody who loves scary films and does not care about funny ones."]);
+    function draw() {
+      var sum = dotOf(x, w), after = sum + bias, out = Math.max(0, after);
+      ros[0].textContent = signed(x[0]) + " × " + signed(w[0]) + " = " + signed(x[0] * w[0]);
+      ros[1].textContent = signed(x[1]) + " × " + signed(w[1]) + " = " + signed(x[1] * w[1]);
+      ros[2].textContent = signed(sum);
+      ros[3].textContent = signed(sum) + " − " + -bias + " = " + signed(after);
+      ros[4].textContent = signed(out);
+      say.textContent = out > 0 ? "Go and see it." : "Stay at home.";
+      say.classList.toggle("is-yes", out > 0);
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     7. a search engine small enough to check by hand
      ========================================================== */
   function searchDemo(mount) {
-    var DIMS = ["programming", "cooking", "learning"];
-    var LIB = [
-      { name: "Python tutorial for beginners", v: [0.90, 0.05, 0.85] },
-      { name: "How the Rust borrow checker works", v: [0.95, 0.05, 0.40] },
-      { name: "Sourdough starter, day by day", v: [0.05, 0.95, 0.55] },
-      { name: "Knife skills every cook needs", v: [0.05, 0.90, 0.60] },
-      { name: "Restaurant menu, autumn", v: [0.02, 0.90, 0.03] },
-      { name: "Teaching yourself to draw", v: [0.08, 0.10, 0.90] }
+    var ABOUT = ["bicycles", "repairing", "baking"];
+    var PAGES = [
+      { name: "Repairing punctures", v: [3, 4, 0] },
+      { name: "A history of the bicycle", v: [10, 0, 0] },
+      { name: "Mend your oven", v: [0, 3, 4] },
+      { name: "Easy bread", v: [0, 0, 5] }
     ];
-    var q = [0.8, 0.1, 0.7];
+    var ASKED = [["fix a flat tyre", [4, 3, 0]], ["my loaf will not rise", [0, 1, 5]], ["the oven is broken", [0, 5, 3]]];
+    var q = ASKED[0][1].slice(), fair = false;
 
-    var f = frame("Similarity search, for real", "exercise 7, made visible");
-    var grid = el("div", "searchgrid");
-
-    var left = el("div");
-    left.appendChild(el("div", "ctrl-label", "your query vector"));
+    var f = frame("A search engine, by hand", "what each page is about, in three numbers");
+    var grid = el("div", "searchgrid"), left = el("div");
+    left.appendChild(el("div", "ctrl-label", "what the search is about"));
     var sliders = el("div", "sliders");
-    sliders.style.marginTop = "10px";
-    var vals = [];
-    DIMS.forEach(function (name, i) {
-      var rw = el("div", "slider-row");
-      var top = el("div", "top");
-      top.appendChild(el("span", "nm", name));
-      var vl = el("span", "vl", q[i].toFixed(2));
-      top.appendChild(vl);
-      rw.appendChild(top);
-      var input = document.createElement("input");
-      input.type = "range";
-      input.min = "0"; input.max = "1"; input.step = "1.01";
-      input.value = String(q[i]);
-      input.setAttribute("aria-label", name);
-      input.addEventListener("input", function () {
-        q[i] = parseFloat(input.value);
-        vl.textContent = q[i].toFixed(2);
-        render();
-      });
-      vals.push({ input: input, label: vl });
-      rw.appendChild(input);
-      sliders.appendChild(rw);
+    var inputs = ABOUT.map(function (name, i) {
+      var s = slider(name, 0, 5, q[i], function (n) { q[i] = n; draw(); });
+      sliders.appendChild(s.root);
+      return s;
     });
     left.appendChild(sliders);
-
-    var presets = el("div", "ctrls");
-    [
-      ["learn to code", [0.9, 0.05, 0.9]],
-      ["cook something", [0.05, 0.95, 0.3]],
-      ["just learning", [0.1, 0.1, 0.95]]
-    ].forEach(function (row) {
-      var btn = el("button", "pill", row[0]);
+    var asks = el("div", "ctrls");
+    ASKED.forEach(function (a) {
+      var btn = el("button", "pill", a[0]);
       btn.type = "button";
-      btn.addEventListener("click", function () {
-        q = row[1].slice();
-        vals.forEach(function (s, i) { s.input.value = String(q[i]); s.label.textContent = q[i].toFixed(2); });
-        render();
-      });
-      presets.appendChild(btn);
+      btn.addEventListener("click", function () { q = a[1].slice(); inputs.forEach(function (s, i) { s.set(q[i]); }); draw(); });
+      asks.appendChild(btn);
     });
-    left.appendChild(presets);
+    left.appendChild(asks);
 
-    var results = el("div", "results");
-    grid.appendChild(left);
-    grid.appendChild(results);
+    var right = el("div"), how = el("div", "ctrls is-top"), results = el("div", "results");
+    results.setAttribute("aria-live", "polite");
+    how.appendChild(el("span", "ctrl-label", "score each page by"));
+    var ways = [["the dot product", false], ["cosine similarity", true]].map(function (w) {
+      var btn = el("button", "pill", w[0]);
+      btn.type = "button";
+      btn.addEventListener("click", function () { fair = w[1]; draw(); });
+      how.appendChild(btn);
+      return btn;
+    });
+    right.appendChild(how); right.appendChild(results);
+    grid.appendChild(left); grid.appendChild(right);
     f.body.appendChild(grid);
+    foot(f.root, [b("Try this: "), "search for “fix a flat tyre” both ways. The long page about history wins one of them."]);
 
-    foot(f.root, [
-      "Six items, three dimensions, ranked by cosine similarity — the function you write in exercise 6. " +
-      "Real systems differ only in scale: ", b("millions of items and 1536 dimensions"),
-      ", produced by a model instead of chosen by hand."
-    ]);
-
-    function cos(u, v) {
-      var d = 0, mu = 0, mv = 0;
-      for (var i = 0; i < u.length; i++) { d += u[i] * v[i]; mu += u[i] * u[i]; mv += v[i] * v[i]; }
-      return (mu && mv) ? d / (Math.sqrt(mu) * Math.sqrt(mv)) : 0;
-    }
-
-    function render() {
-      var scored = LIB.map(function (item) {
-        return { name: item.name, s: cos(q, item.v) };
-      }).sort(function (m, n) { return n.s - m.s; });
-
+    function draw() {
+      ways.forEach(function (btn, i) {
+        btn.classList.toggle("on", fair === !!i);
+        btn.setAttribute("aria-pressed", fair === !!i ? "true" : "false");
+      });
       results.textContent = "";
-      scored.forEach(function (item, idx) {
-        var r = el("div", "result" + (idx === 0 ? " top" : ""));
-        var col = el("div");
-        col.appendChild(el("div", "nm", item.name));
-        var track = el("div", "track");
-        var fill = el("i");
-        fill.style.width = Math.max(0, item.s * 100).toFixed(1) + "%";
-        track.appendChild(fill);
-        col.appendChild(track);
-        r.appendChild(col);
-        r.appendChild(el("div", "sc", item.s.toFixed(3)));
-        results.appendChild(r);
+      if (!lengthOf(q)) {
+        results.appendChild(el("p", "map-say", "A search with three zeros is about nothing, so there is nothing to compare."));
+        return;
+      }
+      var scored = PAGES.map(function (page) { return { page: page, s: fair ? fairScore(q, page.v) : dotOf(q, page.v) }; })
+        .sort(function (m, n) { return n.s - m.s; });
+      var most = scored[0].s || 1;
+      scored.forEach(function (item, n) {
+        var row = el("div", "result" + (n === 0 ? " top" : "")), col = el("div"), track = el("div", "track"), bar = el("i");
+        col.appendChild(el("div", "nm", item.page.name + " " + list(item.page.v)));
+        bar.style.width = Math.max(0, item.s / (fair ? 1 : most)) * 100 + "%";
+        track.appendChild(bar); col.appendChild(track);
+        row.appendChild(col);
+        row.appendChild(el("div", "sc", fair ? fmt(item.s) : String(item.s)));
+        results.appendChild(row);
       });
     }
-
-    render();
+    draw();
     mount.appendChild(f.root);
   }
 
@@ -1142,10 +1532,91 @@ var Widgets = (function () {
     mount.appendChild(f.root);
   }
 
+  /* ==========================================================
+     practice: questions answered on the page
+
+       <ol class="practice">
+         <li data-answer="0.6, 0.8">                    one number or several
+           <p>The question.</p>
+           <p data-if="3, 4">What to say to this wrong answer.</p>
+           <details><summary>Working</summary>...</details>
+         <li data-choices="Yes|No" data-answer="2">     or the number of the right choice
+
+     Right answers stay until the page is closed, and nothing is scored: only the tests
+     say that an exercise passes.
+     ========================================================== */
+  function numbersIn(text) {
+    return (text.replace(/[−–]/g, "-").match(/-?\d*\.?\d+(?:\s*\/\s*\d+)?/g) || []).map(function (n) {
+      var parts = n.split("/");
+      return parts.length > 1 ? parts[0] / parts[1] : +n;
+    });
+  }
+  function sameNumbers(given, wanted) {
+    return given.length === wanted.length && given.every(function (n, i) { return Math.abs(n - wanted[i]) < 0.0061; });
+  }
+  var answered = {};           /* the right answers given so far, by question */
+  function practice(listEl) {
+    var items = [].slice.call(listEl.children), done = 0;
+    var tally = el("p", "practice-tally");
+    listEl.parentNode.insertBefore(tally, listEl);
+    function count() { tally.textContent = done === items.length ? "Practice: all " + done + " done" : "Practice: " + done + " of " + items.length + " done"; }
+    items.forEach(function (li, n) {
+      var wanted = numbersIn(li.getAttribute("data-answer")), choices = li.getAttribute("data-choices");
+      var hints = [].slice.call(li.querySelectorAll("[data-if]")).map(function (h) {
+        h.remove();
+        return { when: numbersIn(h.getAttribute("data-if")), say: h };
+      });
+      var form = el("form", "practice-try"), reply = el("div", "practice-reply");
+      reply.setAttribute("role", "status");
+      function judge(given) {
+        var right = sameNumbers(given, wanted), hint = hints.filter(function (h) { return sameNumbers(given, h.when); })[0];
+        reply.textContent = "";
+        reply.classList.toggle("is-right", right);
+        reply.appendChild(right ? el("p", null, "Right.") : hint ? hint.say
+          : el("p", null, given.length !== wanted.length && !choices ? "The answer has " + (wanted.length === 1 ? "one number" : wanted.length + " numbers") + " in it."
+            : "Not yet. Try it once more on paper, or open the working."));
+        if (right && !li.classList.contains("is-done")) {
+          li.classList.add("is-done"); done++; count();
+          answered[key] = choices ? given[0] : box.value;
+        }
+        return right;
+      }
+      if (choices) {
+        choices.split("|").forEach(function (text, c) {
+          var btn = pillIn(form, text, function () {
+            [].slice.call(form.children).forEach(function (o) { o.classList.toggle("on", o === btn); });
+            judge([c + 1]);
+          });
+        });
+      } else {
+        var box = el("input"), go = el("button", "pill", "Check");
+        box.type = "text"; box.autocomplete = "off"; box.spellcheck = false;
+        box.setAttribute("aria-label", "Your answer to question " + (n + 1));
+        box.placeholder = wanted.length === 1 ? "your answer" : new Array(wanted.length + 1).join("?").split("").join(", ");
+        form.appendChild(box); form.appendChild(go);
+        form.addEventListener("submit", function (evt) { evt.preventDefault(); if (box.value.trim()) judge(numbersIn(box.value)); });
+      }
+      form.addEventListener("submit", function (evt) { evt.preventDefault(); });
+      var key = li.textContent, again = answered[key];
+      if (again) {
+        if (choices) form.children[again - 1].click(); else { box.value = again; judge(numbersIn(again)); }
+      }
+      var working = li.querySelector("details");
+      li.insertBefore(form, working); li.insertBefore(reply, working);
+    });
+    count();
+  }
+
   /* ========================================================== */
   var BUILDERS = {
+    rank: rankLab,
+    mix: mixLab,
     vectorlab: vectorLab,
     dotsteps: dotSteps,
+    tiles: tilesLab,
+    shadow: shadowLab,
+    pixels: pixelsLab,
+    neuron: neuronLab,
     search: searchDemo,
     axislab: axisLab,
     basislab: basisLab,
@@ -1159,6 +1630,11 @@ var Widgets = (function () {
         if (!build || node.dataset.mounted) return;
         node.dataset.mounted = "1";
         try { build(node); } catch (e) { node.remove(); }
+      });
+      scope.querySelectorAll("ol.practice").forEach(function (node) {
+        if (node.dataset.mounted) return;
+        node.dataset.mounted = "1";
+        practice(node);
       });
     }
   };
