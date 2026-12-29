@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbnail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>body { margin: 0; background: #333; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="thumbnail" width="1280" height="720"></canvas>
+<script src="../kit.js"></script>
+<script>
+/* Seen at the size of a stamp, so: four words, one list, and the arrow it stands for.
+   YouTube prints the length over the bottom right corner, which stays empty. */
+window.ready = Promise.all(["600 104px Newsreader", '600 96px "IBM Plex Mono"'].map(function (f) { return document.fonts.load(f, "Aa0−?"); })).then(function (sets) {
+  var g = document.getElementById("thumbnail").getContext("2d"), K = KIT, C = K.C;
+  g.fillStyle = C.bg; g.fillRect(0, 0, 1280, 720);
+  var S = K.sheet(200, 775, 560, [640, 0, 640, 720]);
+  K.clip(g, S, function () {
+    for (var i = -3; i <= 4; i++) { K.segment(g, S.at([i, -9]), S.at([i, 9]), i ? C.paper : C.axis, i ? 3 : 7); K.segment(g, S.at([-9, i]), S.at([9, i]), i ? C.paper : C.axis, i ? 3 : 7); }
+    var veil = g.createLinearGradient(640, 0, 740, 0); veil.addColorStop(0, C.bg); veil.addColorStop(1, C.bg + "00"); g.fillStyle = veil; g.fillRect(640, 0, 100, 720);
+  });
+  K.arrow(g, S.at([0, 0]), S.at([2, 1]), C.a, 26);
+  K.dot(g, S.at([0, 0]), 18, C.ink);
+  g.fillStyle = C.bg; g.fillRect(900, 36, 200, 308);
+  K.vector(g, [2, 1], 1000, 190, 104, C.a, 1, 1.5);
+  K.text(g, "What is", 56, 330, "600 116px " + K.DISPLAY, C.ink);
+  K.text(g, "a vector?", 56, 452, "600 116px " + K.DISPLAY, C.ink);
+  return sets.every(function (s) { return s.length > 0; });
+});
+</script>
+</body>
+</html>

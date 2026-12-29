@@ -60,6 +60,12 @@ function run(command, args, input) {
 }
 const ffmpeg = (...args) => run("ffmpeg", ["-v", "error", "-y", ...args]);
 
+/* The title on the screen and the one on YouTube are written in two files: they must agree. */
+const listed = join(folder, "video.json");
+if (scene.title && existsSync(listed) && JSON.parse(readFileSync(listed, "utf8")).title !== scene.title) {
+  throw new Error(`"${scene.title}" is on the screen, but video.json has another title`);
+}
+
 /* ---------- picture ---------- */
 async function withChrome(work) {
   const path = [process.env.CHROME_PATH,
@@ -117,7 +123,7 @@ async function openTab(port, shape) {
     if (!result || exceptionDetails) throw new Error(exceptionDetails?.exception?.description ?? JSON.stringify(reply));
     return result.value;
   };
-  for (let i = 0; i < 100 && !(await evaluate("typeof frame === 'function'")); i++) await sleep(50);
+  for (let i = 0; i < 300 && !(await evaluate("typeof frame === 'function'")); i++) await sleep(100);
   if (!(await evaluate("ready"))) console.warn("warning: a font did not load, so the fallback will show");
   return async (t) => Buffer.from(await evaluate(`frame(${t})`), "base64");
 }

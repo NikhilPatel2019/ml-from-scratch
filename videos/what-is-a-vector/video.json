@@ -1,0 +1,44 @@
+{
+  "lesson": "1.1",
+  "title": "What is a vector?",
+  "why": "The whole lesson, from plain words to the maths: what a vector is, the dot product, length, normalising and cosine similarity, what they are used for, and the seven programs you will write.",
+  "seconds": 1966.0333333333333,
+  "youtube": {
+    "wide": "6RJPzyqQYzc",
+    "tall": null
+  },
+  "needs": [
+    {
+      "film": "start-here",
+      "why": "Watch a computer find a rule by being a little less wrong each time."
+    }
+  ],
+  "next": [
+    {
+      "film": "what-a-matrix-does",
+      "why": "Move two arrows, and every other arrow follows."
+    }
+  ],
+  "upload": {
+    "title": "What is a vector? Dot product, length and cosine similarity from zero",
+    "description": "You search for \"fix a flat tyre\", and the best answer is a page called \"Repairing punctures\". Not one word is the same. How does a computer know?\n\nThis is a full lesson that starts in plain words and goes on to the maths:\n\n1. The idea, with friends who score comedy and horror films\n2. The same idea in the symbols that books use: the dot product, the length, normalising and cosine similarity\n3. What it is used for: houses, pictures, words, a neuron, and a search engine worked out by hand\n4. A recap of the four ideas, each with its formula and an example\n5. Seven small programs to write yourself, explained one by one\n\nThere are sums to pause and try, with the answers straight after. No maths background needed: everything is built from multiplying and adding. If you only want the idea, stop after the chapter \"What you know so far\".\n\nIt goes with lesson 1.1 of ML From Scratch, Vectors and the dot product. The seven programs, with tests that tell you when each one is right, are there:\nhttps://nikhilpatel2019.github.io/ml-from-scratch/#1.1\n\nThe Python to know first:\n- Lists: https://docs.python.org/3/tutorial/introduction.html#lists\n- Loops: https://docs.python.org/3/tutorial/controlflow.html#for-statements\n- Functions: https://docs.python.org/3/tutorial/controlflow.html#defining-functions\n- Raising an error: https://docs.python.org/3/tutorial/errors.html#raising-exceptions\n- Dictionaries: https://docs.python.org/3/tutorial/datastructures.html#dictionaries\n- NumPy, making an array: https://numpy.org/doc/stable/user/absolute_beginners.html#how-to-create-a-basic-array\n- NumPy, sums with a whole array: https://numpy.org/doc/stable/user/absolute_beginners.html#basic-array-operations\n- NumPy, the shape of an array: https://numpy.org/doc/stable/user/absolute_beginners.html#how-do-you-know-the-shape-and-size-of-an-array",
+    "footer": "Tabla recordings: Rohit M. A., Amitrajit Bhattacharjee and Preeti Rao, \"4-way Tabla Stroke Classification with Models Adapted from ADT\", CC BY 4.0, adapted. https://zenodo.org/records/24908253\n\n#linearalgebra #machinelearning #math",
+    "playlist": "Foundations: the maths behind machine learning",
+    "tags": [
+      "vector",
+      "what is a vector",
+      "vectors explained",
+      "dot product",
+      "cosine similarity",
+      "linear algebra",
+      "numpy",
+      "python for machine learning",
+      "what is a neuron",
+      "embeddings",
+      "semantic search",
+      "machine learning maths",
+      "maths for programmers",
+      "ml from scratch"
+    ]
+  }
+}

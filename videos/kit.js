@@ -37,12 +37,13 @@ var KIT = (function () {
 
   /* The film is as long as it takes to say. Each line starts when the one before it has been
      said and has had its pause; "hold" is extra quiet afterwards, to think in. */
-  function timeline(lines, spoken, fps) {
-    var by = {}, chapters = [], t = 0;
+  /* `opening` is how long the intro and the title take, before the first line. */
+  function timeline(lines, spoken, fps, opening) {
+    var by = {}, chapters = [], t = opening || 0;
     lines.forEach(function (l) {
       if (l.chapter) {
         if (chapters.length) { t = Math.ceil((t + 0.7) * fps) / fps; chapters[chapters.length - 1].to = t; }
-        chapters.push({ title: l.chapter, key: l.key, from: t });
+        chapters.push({ title: l.chapter, key: l.key, from: chapters.length ? t : 0 });
         t += 0.7;
       }
       var known = spoken[l.id], seconds = known ? known.seconds : l.say.split(" ").length / 2.6;
@@ -94,9 +95,10 @@ var KIT = (function () {
     g.beginPath(); g.arc(p[0], p[1], Math.max(0, r), 0, 7); g.fill(); g.globalAlpha = 1;
   }
   function text(g, s, x, y, font, color, align, alpha) {
-    if (alpha === 0) return 0;
-    g.globalAlpha = alpha == null ? 1 : alpha;
-    g.font = font; g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "alphabetic";
+    g.font = font;
+    /* Text that is hidden still has a width, so that what comes after it does not move later. */
+    if (alpha === 0) return g.measureText(s).width;
+    g.globalAlpha = alpha == null ? 1 : alpha; g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "alphabetic";
     g.fillText(s, x, y);
     g.globalAlpha = 1;
     return g.measureText(s).width;
@@ -217,6 +219,114 @@ var KIT = (function () {
     segment(g, [x, y + 34], [x + w * (1 - clamp((t - from) / seconds)), y + 34], C.c, 8, a);
   }
 
+  /* ---------- the way in and the way out ----------
+     The same few seconds in every film. Each is drawn to its piece of the theme, and the times
+     here, in seconds, are the ones in theme/score.json. A scene adds [from, "theme", "intro"],
+     and gives OPENING to timeline(), so that the voice waits until the title has been read. */
+  var HOME = [915, 540], LOGO = [-100, -300], OPENING = 6.7;
+  function swing(length, degrees) {
+    var r = Math.atan2(LOGO[1], LOGO[0]) + degrees * Math.PI / 180, m = length * Math.hypot(LOGO[0], LOGO[1]);
+    return [HOME[0] + m * Math.cos(r), HOME[1] + m * Math.sin(r)];
+  }
+  function badge(g, a, u, tip, fill) {
+    var O = HOME, b = [O[0] + 200 * u, O[1]];
+    if (a <= 0) return;
+    segment(g, [O[0] - 900 * u, O[1]], [O[0] + 900 * u, O[1]], C.rule, 3, a);
+    if (fill > 0) polygon(g, [O, [O[0] + 200, O[1]], [O[0] + 200 + LOGO[0], O[1] + LOGO[1]], [O[0] + LOGO[0], O[1] + LOGO[1]]], C.a, 0.18 * fill * a, 0.5 * fill * a, 3);
+    arrow(g, O, b, C.a, 20, a); if (tip) arrow(g, O, tip, C.b, 20, a);
+    dot(g, O, 14, C.ink, a);
+  }
+  function ring(g, p, r, color, width, alpha) {
+    if (alpha <= 0) return;
+    g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.stroke(); g.globalAlpha = 1;
+  }
+  function glow(g, p, r, color, alpha) {
+    if (alpha <= 0) return;
+    var light = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+    light.addColorStop(0, color); light.addColorStop(0.35, color + "78"); light.addColorStop(0.7, color + "1C"); light.addColorStop(1, color + "00");
+    g.globalAlpha = alpha; g.fillStyle = light; g.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); g.globalAlpha = 1;
+  }
+  function named(g, a, t, from, line) {
+    text(g, "ML From Scratch", 960, 740, "600 128px " + DISPLAY, C.ink, "center", a * ease(t, from, 0.2));
+    if (line) text(g, line, 960, 830, "500 50px " + DISPLAY, C.ink2, "center", a * ease(t, from + 0.7, 0.5));
+  }
+  /* The camera moves in slowly, and the landing shakes it a little. */
+  function camera(g, s, lands, draw) {
+    var z = 0.93 + 0.07 * ease(s, 0, lands) + (s > lands ? 0.02 * Math.exp(-7 * (s - lands)) : 0);
+    g.save(); g.translate(960, 540); g.scale(z, z); g.translate(-960, -540); draw(); g.restore();
+  }
+  function flash(g, s, lands, a) { if (s > lands) glow(g, swing(1, 0), 720, C.b, 0.6 * a * Math.exp(-3.2 * (s - lands))); }
+  function landing(g, s, lands, a) {
+    var after = s - lands, hit = clamp(after / 1.1), mark = swing(1, 0);
+    if (after > 0 && hit < 1) { ring(g, mark, 20 + 330 * Math.sqrt(hit), C.b, 6, a * (1 - hit) * 0.75); ring(g, mark, 20 + 190 * Math.sqrt(hit), C.ink, 3, a * (1 - hit) * 0.45); }
+  }
+
+  /* One arrow learns. It leans up with the flute, then makes one try for each time the drum
+     says its phrase: too short and too far right, then too far left, then on the mark. A try
+     arrives exactly on the stroke. Its misses stay behind it, faintly.
+     Each row is: arrives, takes, length, degrees off, and whether it strikes. */
+  var LANDS = 3.013;
+  var TRIES = [[0.86, 0.8, 0.36, 44], [1.424, 0.17, 0.68, 31, 1], [1.95, 0.32, 0.5, 16], [2.204, 0.17, 0.92, -17, 1], [LANDS, 0.17, 1, 0, 1]];
+  /* The strokes of the phrase, from its first. It is played three times. */
+  var PHRASE = [0, 0.15, 0.32, 0.38, 0.43, 0.49, 0.555], AGAIN = [0.867, 1.647, 2.46];
+  function intro(g, t, from, title) {
+    var a = during(t, from, from + OPENING, 0.4), s = t - from, length = 0, turn = 78, shiver = 0, beat = 0, mark = swing(1, 0);
+    if (a <= 0) return;
+    AGAIN.forEach(function (start, n) {
+      PHRASE.forEach(function (at) { var d = s - start - at; if (d >= 0) beat = Math.max(beat, [0.35, 0.65, 1][n] * Math.exp(-13 * d)); });
+    });
+    var near = 0.05 + 0.1 * ease(s, 1.3, 0.3) + 0.15 * ease(s, 2.1, 0.8);
+    glow(g, mark, 380, C.b, a * (near + 0.14 * beat) * ease(s, 0.1, 0.6) * (1 - ease(s, LANDS, 0.5)));
+    /* Then the logo makes room for the title of the film, which the last notes ring under. */
+    var room = ease(s, 4.2, 0.6);
+    g.save(); g.translate(960, 490 - 150 * room); g.scale(1 - 0.52 * room, 1 - 0.52 * room); g.translate(-960, -490);
+    camera(g, s, LANDS, function () {
+      flash(g, s, LANDS, a);
+      TRIES.forEach(function (n, i) {
+        var u = clamp((s - n[0] + n[1]) / n[1]), d = s - n[0], miss = n[4] && i < 4;
+        u = n[4] ? u * u : u * u * (3 - 2 * u);
+        length = mix(length, n[2], u); turn = mix(turn, n[3], u);
+        if (n[4] && d > 0) shiver = (miss ? 5 : 2) * Math.exp(-9 * d) * Math.sin(38 * d);
+        if (miss && d > 0) arrow(g, HOME, swing(n[2], n[3]), C.b, 9, 0.26 * a * ease(s, n[0] + 0.12, 0.2) * (1 - ease(s, LANDS, 0.7)));
+      });
+      ring(g, mark, 30 + 7 * beat, C.ink2, 4, a * (0.55 + 0.45 * beat) * ease(s, 0, 0.5) * (1 - ease(s, LANDS - 0.03, 0.12)));
+      badge(g, a, ease(s, 0, 1.1), length > 0.02 ? swing(length, turn + shiver) : null, ease(s, LANDS, 0.25));
+      if (beat > 0.02 && s < LANDS + 0.2) { dot(g, HOME, 14 + 9 * beat, C.ink, a); ring(g, HOME, 26 + 34 * (1 - beat), C.ink, 3, a * beat * 0.5); }
+      landing(g, s, LANDS, a);
+      named(g, a, t, from + LANDS);
+    });
+    g.restore();
+    g.font = "600 150px " + DISPLAY;
+    var size = Math.min(150, Math.floor(150 * 1600 / g.measureText(title).width)), come = ease(s, 4.45, 0.6);
+    text(g, title, 960, 740 + 24 * (1 - come), "600 " + size + "px " + DISPLAY, C.ink, "center", a * come);
+  }
+
+  /* Many arrows come to agree. Each time the drum's phrase lands, more of them turn: a third,
+     then nearly all, then the last few. The logo opens out of the field. */
+  var TURNS = [1.795, 2.583, 3.329];
+  function exit(g, t, from, line) {
+    var a = ease(t, from - 0.5, 0.5), s = t - from, lands = TURNS[2], i, j;
+    if (a <= 0) return;
+    var quiet = 1 - 0.86 * ease(s, lands + 0.1, 0.7), aim = Math.atan2(LOGO[1], LOGO[0]);
+    camera(g, s, lands, function () {
+      for (i = -1; i < 17; i++) for (j = -1; j < 10; j++) {
+        var k = (i + 1) * 11 + j + 1, wild = Math.sin(k * 12.9898) * 43758.5453, pick = Math.sin(k * 78.233) * 12543.123;
+        wild -= Math.floor(wild); pick -= Math.floor(pick);
+        var turned = TURNS[pick < 0.34 ? 0 : pick < 0.92 ? 1 : 2], u = clamp((s - turned + 0.3) / 0.36), d = s - turned - 0.06;
+        u = u * u * (3 - 2 * u);
+        var off = (wild * 2 - 1) * Math.PI * 0.92; off += (off > 0 ? 0.42 : -0.42);
+        var r = aim + (off + 0.22 * Math.sin(1.5 * s + k)) * (1 - u) + (d > 0 ? 0.1 * Math.exp(-8 * d) * Math.sin(34 * d) : 0);
+        var x = 60 + i * 120, y = 60 + j * 120, m = 34, lit = d > 0 ? Math.exp(-3 * d) : 0;
+        arrow(g, [x - m * Math.cos(r), y - m * Math.sin(r)], [x + m * Math.cos(r), y + m * Math.sin(r)], (i + j + 3) % 3 ? C.a : C.b, 6, a * quiet * (0.26 + 0.34 * u + 0.35 * lit));
+      }
+      var up = ease(s, lands + 0.05, 0.6);
+      flash(g, s, lands + 0.55, a * 0.6);
+      badge(g, a * ease(s, lands, 0.3), up, up > 0.02 ? swing(up, 0) : null, ease(s, lands + 0.5, 0.7));
+      landing(g, s, lands + 0.55, a * 0.7);
+      named(g, a, t, from + lands + 0.35, line);
+    });
+  }
+
   /* ---------- space ---------- */
   function space(U, x, y, yaw, tilt) {
     var cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
@@ -253,5 +363,6 @@ var KIT = (function () {
   return { C: C, ARROW: ARROW, DISPLAY: DISPLAY, MONO: MONO, SANS: SANS, clamp: clamp, ease: ease, during: during, mix: mix, between: between,
            track: track, timeline: timeline, segment: segment, dashed: dashed, arrow: arrow, polygon: polygon, dot: dot, text: text, rich: rich,
            label: label, tidy: tidy, matrix: matrix, vector: vector, sheet: sheet, clip: clip, grid: grid, pair: pair, recipe: recipe,
-           letter: letter, thinking: thinking, space: space, cube: cube };
+           letter: letter, thinking: thinking, space: space, cube: cube,
+           intro: intro, exit: exit, OPENING: OPENING };
 })();

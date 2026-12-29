@@ -1,5 +1,5 @@
-/* The sound under a short, made from arithmetic. No samples and no music, so there is
- * nothing to license.
+/* The sound under a film. Everything here is arithmetic, except the course's theme, which
+ * music.py plays on recorded instruments and leaves in theme/.
  *
  * A scene lists its cues: [seconds, kind, ...settings]. They come from the same numbers
  * that move the picture, so a sound cannot drift away from what it belongs to.
@@ -8,10 +8,24 @@
  *   [from, "slide", to, hz, hz, pan, gain]   something moves: a quiet tone that follows it
  *   [t, "thud"]                              something hits the floor
  *   [from, "pad", to, [hz, ...], gain]       the held chord underneath, fading in and out
+ *   [t, "theme", piece, gain]                a piece of the theme, such as "intro"
  */
+
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 export const RATE = 48000;
 const TAU = Math.PI * 2;
+
+/* A piece of the theme, unpacked: two tracks of 16-bit numbers. Each is read once. */
+const kept = new Map();
+function theme(piece) {
+  if (!kept.has(piece)) {
+    const file = fileURLToPath(new URL(`./theme/${piece}.flac`, import.meta.url));
+    kept.set(piece, execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "s16le", "-ar", String(RATE), "-ac", "2", "-"], { maxBuffer: 1 << 28 }));
+  }
+  return kept.get(piece);
+}
 
 export function soundBed(scene) {
   const n = Math.ceil(scene.duration * RATE);
@@ -46,6 +60,13 @@ export function soundBed(scene) {
         phase += TAU * (48 + 70 * Math.exp(-s * 22)) / RATE;
         return 0.42 * Math.min(1, s / 0.003) * (1 - u) * Math.exp(-s * 7) * Math.sin(phase);
       });
+    },
+    theme(t, piece, gain = 1) {
+      const played = theme(piece), start = Math.round(t * RATE);
+      for (let i = Math.max(0, -start); i * 4 + 3 < played.length && start + i < n; i++) {
+        left[start + i] += gain * played.readInt16LE(i * 4) / 32768;
+        right[start + i] += gain * played.readInt16LE(i * 4 + 2) / 32768;
+      }
     },
     pad(t, to, chord, gain = 1) {
       const fade = 1.1;
@@ -83,8 +104,9 @@ export function subtitles(lines, script) {
   const stamp = (s) => new Date(Math.round(s * 1000)).toISOString().slice(11, 23).replace(".", ",");
   const cues = lines.flatMap((l, i) => {
     if (script) return [[script[i][0], script[i][1], l.say]];
-    const parts = [];
-    for (const sentence of l.say.match(/[^.?:]+[.?:]?\s*/g)) {
+    /* "read" is for a line whose commas are there for the voice to pause at. */
+    const parts = [], words = l.read ?? l.say;
+    for (const sentence of words.match(/[^.?:]+[.?:]?\s*/g)) {
       const last = parts.at(-1);
       if (last && (last + sentence).trim().length <= 84) parts[parts.length - 1] += sentence;
       else parts.push(sentence);
@@ -92,7 +114,7 @@ export function subtitles(lines, script) {
     let t = l.at;
     return parts.map((p) => {
       const from = t;
-      t += l.seconds * (p.length / l.say.length);
+      t += l.seconds * (p.length / words.length);
       return [from, t, p.trim()];
     });
   });
