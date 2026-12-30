@@ -8,7 +8,12 @@
     "tall": null
   },
   "needs": [],
-  "next": [],
+  "next": [
+    {
+      "film": "what-is-a-vector",
+      "why": "The first lesson, step by step, from plain words to the maths."
+    }
+  ],
   "upload": {
     "title": "Start here: how does a machine learn? | Machine learning from scratch",
     "description": "Watch a computer learn one number, with sums small enough to check yourself. Then see how the same idea grows into the models people use every day, and how you can build them from nothing.\n\nThis is the introduction to ML From Scratch, a free course where you write all the code. You need to be able to write a little code, in any language. You do not need any maths beyond adding and multiplying.",

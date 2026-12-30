@@ -66,6 +66,16 @@ if (scene.title && existsSync(listed) && JSON.parse(readFileSync(listed, "utf8")
   throw new Error(`"${scene.title}" is on the screen, but video.json has another title`);
 }
 
+/* A film that goes through the answers shows the same code as the lesson's page, spaces aside. */
+if (scene.code) {
+  const { lesson } = JSON.parse(readFileSync(listed, "utf8"));
+  const { solutions } = JSON.parse(readFileSync(join(HERE, "..", "site", "src", "lessons", lesson, "solutions.json"), "utf8"));
+  const bare = (s) => s.replace(/\s/g, "");
+  for (const { name: exercise, code } of solutions) {
+    if (bare(scene.code[exercise]?.join("") ?? "") !== bare(code)) throw new Error(`${exercise} is not the code in lesson ${lesson}'s solutions.json`);
+  }
+}
+
 /* ---------- picture ---------- */
 async function withChrome(work) {
   const path = [process.env.CHROME_PATH,
@@ -244,8 +254,9 @@ function describe() {
     video.seconds = scene.duration;
     writeFileSync(about, `${JSON.stringify(video, null, 2)}\n`);
   }
-  /* A film has the number of its lesson, on YouTube as on the site, and so does its trailer. */
-  const { lesson } = video.trailer_for ? filmOf(video.trailer_for) : video;
+  /* A film has the number of its lesson, on YouTube as on the site. A Short adds its own place in
+     that lesson, so no two have the same number: the third Short of lesson 1.1 is 1.1.3. */
+  const lesson = video.trailer_for ? `${filmOf(video.trailer_for).lesson}.${video.number}` : video.lesson;
   writeFileSync(join(out, `${name}.title.txt`), `${lesson === "home" ? "" : `${lesson} `}${video.upload.title}\n`);
   const related = [["Watch first", video.needs], ["Watch next", video.next]].map(([title, films]) => {
     const rows = (films ?? []).map((f) => ({ why: f.why, film: filmOf(f.film) })).filter((f) => link(f.film));

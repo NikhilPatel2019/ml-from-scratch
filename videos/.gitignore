@@ -4,3 +4,6 @@ voice/
 
 # Recordings of real instruments: large, and not ours to hand on.
 instruments/
+
+# Shorts are made here but kept off GitHub.
+short*

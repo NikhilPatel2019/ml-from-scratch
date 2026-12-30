@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbnail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>body { margin: 0; background: #333; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="thumbnail" width="1280" height="720"></canvas>
+<script src="../kit.js"></script>
+<script>
+/* The seven names, ticked off, and none of the code. YouTube prints the length over the bottom
+   right corner, which stays empty. */
+window.ready = Promise.all(["600 104px Newsreader", '600 44px "IBM Plex Mono"'].map(function (f) { return document.fonts.load(f, "Aa0−?"); })).then(function (sets) {
+  var g = document.getElementById("thumbnail").getContext("2d"), K = KIT, C = K.C;
+  g.fillStyle = C.bg; g.fillRect(0, 0, 1280, 720);
+  K.text(g, "Seven", 56, 270, "600 128px " + K.DISPLAY, C.ink);
+  K.text(g, "programs,", 56, 396, "600 128px " + K.DISPLAY, C.ink);
+  K.text(g, "step by step", 56, 520, "600 104px " + K.DISPLAY, C.b);
+  ["dot_loop", "dot_numpy", "magnitude_loop", "magnitude", "normalise", "cosine_similarity", "most_similar"].forEach(function (n, i) {
+    var y = 104 + i * 82, x = 706;
+    K.segment(g, [x, y - 14], [x + 15, y + 1], C.c, 8); K.segment(g, [x + 15, y + 1], [x + 42, y - 33], C.c, 8);
+    K.text(g, n, x + 72, y, "600 42px " + K.MONO, C.ink);
+  });
+  return sets.every(function (s) { return s.length > 0; });
+});
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ Films that explain one idea from a lesson, drawn in code.
 |---|---|
 | `start-here/` | The introduction to the course, for the home page. |
 | `what-is-a-vector/` | The whole of lesson 1.1, from plain words to the maths, for someone who has never met a vector. |
+| `seven-programs/` | The answers to lesson 1.1, one line at a time, for after the exercises. Unlisted, and behind the Compare step. |
 | `what-a-matrix-does/` | The full explanation behind lesson 1.4, for someone who has never met a matrix. |
 | `two-arrows/` | Its trailer: 42 seconds, wide and tall, for people scrolling past. |
 
@@ -57,7 +58,20 @@ Write the script before drawing anything, and check the plain-words part against
 9. **Three things to remember,** and a question to leave with.
 
 Run every number before it is spoken. Say coordinates as movements, "two right, one up",
-because "one, three" is heard as thirteen. Never show how an exercise is solved.
+because "one, three" is heard as thirteen. Never show how an exercise is solved: that is for the
+film of the answers.
+
+## A film of the answers
+
+It is for people who have written their own, so nobody should come across it by accident. It is
+unlisted on YouTube, it is in no playlist, and `"answers_for"` in `video.json` puts it in the
+lesson's Compare step, behind the same gate as the written answers. It says so in its first line.
+
+Every problem goes the same way: the sum by hand, the steps in words, a place to stop and try, the
+code with the numbers moving through it, what goes wrong, and the tests. It uses the people and the
+numbers of the lesson's film, and it does not teach the Python, which that film lists. The code is
+the code in `solutions.json`, and `render.mjs` stops if they differ. Run every other right answer
+and every mistake against the real tests before saying what happens. `stretch.py` is never explained.
 
 ## Making one
 
@@ -132,7 +146,7 @@ The tabla has to be credited, so a film that uses it says so in its description.
 ## Publishing
 
 1. Watch the finished film with the sound on. Nothing is uploaded before it is approved.
-2. Upload the wide file as an ordinary video and add it to its playlist. Upload a trailer as
+2. Upload the wide file as an ordinary video and add it to its playlist. Upload a tall one as
    a Short that points to the film, and add it to the Shorts playlist: the lesson playlists hold
    full films only. The tags and playlist are in `video.json`, the title and
    description are in `videos/out/`, and the `.srt` is the subtitles. Name the lesson there

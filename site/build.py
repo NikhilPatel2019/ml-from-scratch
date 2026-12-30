@@ -265,13 +265,16 @@ def code_spans(text: str) -> list:
     return out
 
 
-def published_videos() -> dict[str, dict]:
+def published_videos(answers: bool = False) -> dict[str, dict]:
     """Lesson id, or "home" -> its own video, for every video that is on YouTube.
 
     Each folder in videos/ says which lesson it belongs to. A video exists in two
     shapes, wide and tall, and each has a YouTube id once it is published and null
     until then. A lesson with neither shows nothing: the page never offers a video
     that is not there.
+
+    A film that goes through the answers names the lesson's film in "answers_for". Those come
+    back only when they are asked for, because the page keeps them behind the Compare step.
     """
     out: dict[str, dict] = {}
     for path in sorted((ROOT / "videos").glob("*/video.json")):
@@ -281,6 +284,8 @@ def published_videos() -> dict[str, dict]:
             if shape not in ("wide", "tall") or not re.fullmatch(r"[\w-]{11}", vid):
                 sys.exit(f"{path}: {shape}: {vid!r} is not a YouTube video id (11 characters)")
         if not ids or "trailer_for" in video:       # a trailer is for YouTube; the lesson gets the film
+            continue
+        if ("answers_for" in video) != answers:
             continue
         if video["lesson"] in out:
             sys.exit(f"{path}: lesson {video['lesson']} already has a video")
@@ -321,7 +326,7 @@ def main() -> int:
         ]
     }
 
-    videos = published_videos()
+    videos, answers = published_videos(), published_videos(answers=True)
     if "home" in videos:
         trimmed["video"] = videos.pop("home")
 
@@ -344,6 +349,8 @@ def main() -> int:
                         les[key] = loaded.get(key, loaded)
                 if les["id"] in videos:
                     les["video"] = videos[les["id"]]
+                if les["id"] in answers:
+                    les["answers"] = answers[les["id"]]
                 # The Compare step closes by pointing at the lesson's own
                 # stretch file. No stretch.py, no card.
                 if les["dir"]:
@@ -368,7 +375,7 @@ def main() -> int:
     if missing:
         sys.exit(f"lessons marked available with no content: {sorted(missing)}")
 
-    unplaced = set(videos) - set(sections)
+    unplaced = (set(videos) | set(answers)) - set(sections)
     if unplaced:
         sys.exit(f"videos for lessons with no content: {sorted(unplaced)}")
 

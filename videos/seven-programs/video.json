@@ -1,0 +1,33 @@
+{
+  "lesson": "1.1",
+  "answers_for": "what-is-a-vector",
+  "title": "The seven programs, step by step",
+  "why": "One way of writing each of the seven, for after you have written yours.",
+  "seconds": 929.7333333333333,
+  "youtube": {
+    "wide": null
+  },
+  "needs": [
+    {
+      "film": "what-is-a-vector",
+      "why": "All the maths that these programs use, from the beginning."
+    }
+  ],
+  "next": [],
+  "upload": {
+    "title": "Solutions: dot product, length, normalise, cosine similarity and search in Python",
+    "description": "This video shows the answers to the seven exercises of lesson 1.1 of ML From Scratch. Write your own first, even if it is slow or untidy, and then compare.\n\nEach problem goes the same way: the sum by hand with small numbers, the steps in plain words, the code, the usual mistake, and the tests. If you are stuck on one, open its chapter, watch the part by hand, then stop and try again.\n\nThe exercises, the tests and the written answers:\nhttps://nikhilpatel2019.github.io/ml-from-scratch/#1.1",
+    "footer": "Tabla recordings: Rohit M. A., Amitrajit Bhattacharjee and Preeti Rao, \"4-way Tabla Stroke Classification with Models Adapted from ADT\", CC BY 4.0, adapted. https://zenodo.org/records/24908253",
+    "playlist": null,
+    "visibility": "unlisted",
+    "tags": [
+      "dot product python",
+      "cosine similarity python",
+      "numpy dot product",
+      "vector magnitude",
+      "normalise a vector",
+      "semantic search python",
+      "ml from scratch"
+    ]
+  }
+}

@@ -1179,8 +1179,7 @@
   }
 
   /* A video has the number of its lesson. */
-  function filmRow(l) {
-    var v = l.video;
+  function filmRow(l, v) {
     var row = el("div", "watch-film");
     row.appendChild(filmPlayer(v));
     row.appendChild(el("span", "film-title", l.id + " " + v.title));
@@ -1195,7 +1194,7 @@
   function watchBlock(l) {
     if (!l.video) return null;
     var box = el("div", "watch");
-    box.appendChild(filmRow(l));
+    box.appendChild(filmRow(l, l.video));
     return box;
   }
 
@@ -1795,6 +1794,13 @@
       : "Open your exercises.py beside this page and check your reasoning against ours. Our own code " +
         "for this lesson is not published yet."));
 
+    /* The film that goes through the answers is offered here and nowhere else, so it is behind
+       the same gate as they are. */
+    if (l.answers) {
+      var film = el("div", "watch");
+      film.appendChild(filmRow(l, l.answers));
+      panel.appendChild(film);
+    }
     if (cards) panel.appendChild(solutionCards(l));
     if (tpl) {
       var prose = tpl.content.cloneNode(true);
