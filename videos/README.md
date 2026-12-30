@@ -73,6 +73,9 @@ numbers of the lesson's film, and it does not teach the Python, which that film 
 the code in `solutions.json`, and `render.mjs` stops if they differ. Run every other right answer
 and every mistake against the real tests before saying what happens. `stretch.py` is never explained.
 
+The first line of each problem in `script.js` has `exercise: "dot_loop"`. `render.mjs` writes when
+that part starts and ends into `video.json`, and the page plays it beside that function's answer.
+
 ## Making one
 
 - **Preview.** Open the folder's `index.html` in a browser. Space plays and pauses, and the
@@ -83,8 +86,8 @@ and every mistake against the real tests before saying what happens. `stretch.py
 - **Render.** `node videos/render.mjs what-a-matrix-does` writes the film, its subtitles and
   its YouTube description, with chapters, to `videos/out/`. `--only flat,ml` redraws those
   chapters and keeps the rest. `--resume` carries on after an interruption, such as the
-  computer going to sleep. `--sound` changes only the sound. `--stills 2,9,21` writes
-  those seconds as pictures.
+  computer going to sleep. `--sound` changes only the sound, and `--words` writes the title,
+  the description and the subtitles again. `--stills 2,9,21` writes those seconds as pictures.
 
 Rendering needs Node 22 or later, Chrome and ffmpeg, and nothing to install. The music
 is in `theme/`, already played, and `sound.mjs` puts it under the voice.

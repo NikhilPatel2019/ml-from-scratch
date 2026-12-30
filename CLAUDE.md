@@ -74,9 +74,11 @@ lessons/
 site/
   build.py                 assembles site/src/* into one self-contained page
   formulas.py              turns <tex>a \cdot b</tex> in a lesson into MathML
+  documents.py             writes ROADMAP.md and the table on each phase's page
   index.html               GENERATED — never edit by hand
   src/                     styles.css, app.js, widgets.js, lessons/<id>/*.html
 src/mlfs/                  the `progress` command and its test harness
+videos/                    the films, drawn in code; see videos/README.md
 ```
 
 ## Commands
@@ -91,9 +93,10 @@ python site/build.py         # rebuild site/index.html after editing site/src/
 ruff check .                 # lint
 ```
 
-`site/index.html` is generated and committed. CI fails if it does not match a
-fresh build, so **run `python site/build.py` after any change under `site/src/`**
-and commit the result in the same commit.
+`site/index.html`, `ROADMAP.md` and the lesson table in each phase's `README.md` are
+generated and committed. CI fails if one does not match a fresh build, so **run
+`python site/build.py` after any change under `site/src/`, to `curriculum.json` or to
+`reading-list.json`**, and commit the result in the same commit.
 
 ## Conventions
 
@@ -120,16 +123,22 @@ and commit the result in the same commit.
    `test_exercises.py`, `watch.md`, `notes.md`.
 3. Create `site/src/lessons/<id>/` with `brief.html`, `lesson.html`,
    `exercises.html`, `walkthrough.html`, `closeout.html`, `resources.html`, plus
-   optional `watch.json`. In `exercises.html`, `<div data-help></div>` marks
-   where the page puts its general advice for someone who is stuck. Maths goes in
+   optional `watch.json`. Implement and Compare are the same list, with one row for each
+   function. A row on Implement is the function's docstring, so nothing is copied, and
+   under it the lines of `exercises.html` that name it: `<li data-for="dot_loop">` in a
+   `<ul hidden>`. `<p data-lead>` is the introduction above the list, and each `<h2>`
+   becomes something to open below it. In `walkthrough.html` a heading starts with the
+   number of its function, `<h2>3 — the angle</h2>`, or of two, `4 and 5 — projection`,
+   and the text under it goes into that row on Compare, or into the second of the two.
+   It adds to `solutions.json` and never says the same thing again. Maths goes in
    `<tex>…</tex>`, or `<tex block>…</tex>` for a line of its own; `site/formulas.py`
    lists the signs it knows, and the build stops at one it does not. `lesson.html`
    stands on its own: it starts at the first idea, and never sends anyone to the
    film. Divide it with `<div class="part">Name</div>` before the `<h2>` that opens
    each part: the page shows one part at a time and numbers them itself, and
    `<a href="#1.2/3">Part 3</a>` is a link to one (`#1.2/implement` and
-   `#1.2/compare` are the other two steps). The left menu, the bar over the lesson
-   and the Back button all follow those divisions. Practice is an `<ol class="practice">`, where each `<li>` carries its
+   `#1.2/compare` are the other two steps). The left menu, the bar over the
+   lesson and the Back button all follow the three steps, and the parts belong to Read. Practice is an `<ol class="practice">`, where each `<li>` carries its
    `data-answer` (and `data-choices`), a `<p data-if="…">` for each mistake worth
    answering, and the working in `<details>`; `practice()` in `widgets.js` says
    how. Use other numbers than the exercises do. A right answer is never recorded
@@ -189,6 +198,7 @@ prose.
 
 A diagram for a solution goes in `walkthrough.html` under that exercise's
 heading, as `<figure class="diagram" data-solution="n">`. `app.js` moves it
-into solution card *n* and removes it from the walkthrough, so it is seen only
-once the gate opens. Every lesson shares one page, so SVG ids — arrow markers
+into row *n* on Compare, so it is seen only once the gate opens. A film of the answers
+is offered there too, and each row plays its own part of it: the parts come from
+`exercise` in the film's `script.js`, by way of `render.mjs`. Every lesson shares one page, so SVG ids — arrow markers
 especially — must be unique across all of them.
