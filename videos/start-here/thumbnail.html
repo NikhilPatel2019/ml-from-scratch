@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbnail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>body { margin: 0; background: #333; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="thumbnail" width="1280" height="720"></canvas>
+<script src="../kit.js"></script>
+<script>
+/* Seen at the size of a stamp, so: four words, and a line getting closer to three dots.
+   YouTube prints the length over the bottom right corner, which stays empty. */
+window.ready = Promise.all(["600 96px Newsreader"].map(function (f) { return document.fonts.load(f, "Aa0−?"); })).then(function (sets) {
+  var g = document.getElementById("thumbnail").getContext("2d"), K = KIT, C = K.C;
+  g.fillStyle = C.bg; g.fillRect(0, 0, 1280, 720);
+  function spot(km, minutes) { return [750 + km * 145, 640 - minutes * 52]; }
+  for (var m = 0; m <= 12; m += 2) K.segment(g, spot(0, m), spot(3.7, m), m ? C.paper : C.axis, m ? 3 : 6);
+  K.segment(g, spot(0, 0), spot(0, 12), C.axis, 6);
+  [1, 2].forEach(function (w, i) { K.segment(g, spot(0, 0), spot(3.4, 3.4 * w), C.a, 9, 0.22 + 0.2 * i); });
+  K.segment(g, spot(0, 0), spot(3.55, 10.65), C.a, 18);
+  [[1, 3], [2, 5], [3, 10]].forEach(function (p) { K.dot(g, spot(p[0], p[1]), 38, C.bg); K.dot(g, spot(p[0], p[1]), 29, C.b); });
+  K.text(g, "How does", 56, 285, "600 96px " + K.DISPLAY, C.ink);
+  K.text(g, "a machine", 56, 393, "600 96px " + K.DISPLAY, C.ink);
+  K.text(g, "learn?", 56, 501, "600 96px " + K.DISPLAY, C.ink);
+  return sets.every(function (s) { return s.length > 0; });
+});
+</script>
+</body>
+</html>

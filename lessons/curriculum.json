@@ -233,7 +233,7 @@
         {
           "id": "3.7",
           "title": "Optimisers",
-          "summary": "SGD, momentum, RMSProp, Adam — and precisely what problem each one was invented to fix.",
+          "summary": "SGD, momentum, RMSProp, Adam, AdamW and Muon — and precisely what problem each one was invented to fix.",
           "status": "planned"
         },
         {
@@ -321,42 +321,54 @@
         },
         {
           "id": "4.6",
-          "title": "Pretraining and scaling laws",
-          "summary": "What 'emergence' does and does not mean, and how compute, data and parameters trade off.",
+          "title": "From GPT-2 to today's models",
+          "summary": "Take the GPT you wrote and swap its parts for the ones current open models use: rotary positions, RMSNorm, SwiGLU, then a mixture of experts. Measure what each swap buys.",
           "status": "planned"
         },
         {
           "id": "4.7",
+          "title": "Pretraining and scaling laws",
+          "summary": "Where training text comes from and how it is filtered, what 'emergence' does and does not mean, and how compute, data and parameters trade off.",
+          "status": "planned"
+        },
+        {
+          "id": "4.8",
           "title": "Fine-tuning",
           "summary": "Full fine-tuning, LoRA and PEFT, and instruction tuning — adapting a model you did not train.",
           "status": "planned"
         },
         {
-          "id": "4.8",
+          "id": "4.9",
           "title": "Alignment",
           "summary": "RLHF and DPO: how a text predictor becomes something you can hold a conversation with.",
           "status": "planned"
         },
         {
-          "id": "4.9",
-          "title": "Inference",
-          "summary": "Sampling, temperature, top-k and top-p, the KV cache, and quantisation.",
+          "id": "4.10",
+          "title": "Reasoning models",
+          "summary": "Reinforcement learning when the answer can be checked: rewards you can verify, GRPO, and what thinking for longer buys at inference time.",
           "status": "planned"
         },
         {
-          "id": "4.10",
+          "id": "4.11",
+          "title": "Inference",
+          "summary": "Sampling, temperature, top-k and top-p, the KV cache, grouped-query attention, and quantisation.",
+          "status": "planned"
+        },
+        {
+          "id": "4.12",
           "title": "Embeddings, vector search and RAG",
           "summary": "Retrieval done properly rather than cargo-culted — and this is where lesson 1.1 comes back around.",
           "status": "planned"
         },
         {
-          "id": "4.11",
+          "id": "4.13",
           "title": "Evaluations",
           "summary": "The most underrated skill in applied AI, and the one that separates demos from products.",
           "status": "planned"
         },
         {
-          "id": "4.12",
+          "id": "4.14",
           "title": "Agents and tool use",
           "summary": "The current frontier: planning, tool calling, and where it genuinely does not work yet.",
           "status": "planned"
@@ -388,6 +400,12 @@
           "id": "5.3",
           "title": "Reproducibility and experiment tracking",
           "summary": "Versioning data, code and weights so that a result from six months ago can be rebuilt.",
+          "status": "planned"
+        },
+        {
+          "id": "5.4",
+          "title": "Diffusion and generative models",
+          "summary": "Start from noise and walk back to a picture. A small diffusion model from scratch, and the first of the directions you could go deep in.",
           "status": "planned"
         }
       ]

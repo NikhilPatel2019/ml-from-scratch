@@ -1,0 +1,9 @@
+out/
+# Made by voice.py. To keep recordings of your own in git, remove this line.
+voice/
+
+# Recordings of real instruments: large, and not ours to hand on.
+instruments/
+
+# Shorts are made here but kept off GitHub.
+short*

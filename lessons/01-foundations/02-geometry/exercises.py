@@ -129,8 +129,7 @@ def reject(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
     Together, project and reject split a into two pieces that add back to a
     exactly: the part lying along b, and the part that does not. That split is
-    the idea behind PCA, behind least squares, and behind what an attention
-    head does when it decides how much of one token to mix into another.
+    the idea behind PCA and behind least squares.
     """
     if float(np.sqrt(np.sum(np.square(b)))) == 0.0 or float(np.sqrt(np.sum(np.square(a)))) == 0.0:
         raise ValueError("Vector b has zero magnitude, cannot reject onto it.")

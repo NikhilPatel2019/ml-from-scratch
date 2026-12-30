@@ -1,5 +1,7 @@
 <div class="prose">
 
+<div class="part">Shape and axis</div>
+
 <p class="lead">For two lessons you have worked with one vector at a time. Real data does not arrive one at a time — it arrives as a table, one row per thing. This lesson is about doing something to every row at once, without a loop, and it ends with the search from 1.1 written the way a real system writes it.</p>
 
 <h2>A matrix is a stack of the vectors you already have</h2>
@@ -99,6 +101,10 @@ shape (3, 1)    three rows of one</code></pre>
 <figcaption>Check it: <code>1+4=5</code>, <code>2+5=7</code>, <code>3+6=9</code> down the columns; <code>1+2+3=6</code> and <code>4+5+6=15</code> across the rows. People memorise "axis=0 means columns" and then have it backwards forever, because it sounds like it should mean rows. Do not memorise the conclusion — you start at <code>(2, 3)</code>, naming <code>axis=0</code> removes the <code>2</code>, and the shape arithmetic gives you the answer every time.</figcaption>
 </figure>
 
+<div data-widget="axislab"></div>
+
+<div class="part">Arrays of different shapes</div>
+
 <h2>Broadcasting: the rule, and then the reason</h2>
 
 <p>You want to subtract three column averages from a <code>(2, 3)</code> table. Different shapes, and numpy does it anyway. The rule is shorter than its reputation:</p>
@@ -162,6 +168,8 @@ shape (3, 1)    three rows of one</code></pre>
   <span class="lbl">Why this one gets a whole section</span>
   <p>On a <strong>square</strong> table the bug is completely silent: the shapes are compatible, nothing raises, the answer is wrong. The tests for exercise 4 use a non-square table on purpose so numpy raises instead — but a real dataset will not do you that favour.</p>
 </div>
+
+<div class="part">Transpose and new axes</div>
 
 <h2>Transpose, and every dot product at once</h2>
 

@@ -1,5 +1,7 @@
 <div class="prose">
 
+<div class="part">What a matrix does</div>
+
 <h2>The same numbers, a different question</h2>
 
 <p>In 1.3 a matrix was a filing cabinet. <code>X</code> had one row per document and one column per feature, and every operation was about organising numbers.</p>
@@ -93,7 +95,11 @@
 
 <p>And knowing those two is enough to know where <em>everything</em> goes, because every vector is built from the basis. <code>v = [4, 5]</code> is 4 of the first arrow and 5 of the second, so afterwards it is 4 of wherever the first one went and 5 of wherever the second went: <code>4&#215;[2, 0] + 5&#215;[&#8722;1, 3] = [3, 15]</code>. The same arithmetic as before, read as a sentence.</p>
 
+<div data-widget="basislab"></div>
+
 <p>Exercise 3 has you build this rather than take it from me, and the shape is the interesting part. <code>M</code> is <code>(d_out, d_in)</code>, and one image per input axis is <code>(d_in, d_out)</code>. Those are not the same shape.</p>
+
+<div class="part">Conventions and rules</div>
 
 <h2>Rows and columns: the convention clash</h2>
 
@@ -119,7 +125,7 @@
   <text x="40" y="234" class="lbl-sm">(n, d_in) against (d_out, d_in) puts d_in opposite d_out, which fails.</text>
   <text x="40" y="256" class="lbl-sm">Write down the other arrangements, transposes included. One ends at (n, d_out).</text>
 </svg>
-<figcaption>Do not try both orders until one stops raising an error. On a square matrix both orders run and only one is right &#8212; the 1.3 <code>keepdims</code> lesson in new clothes. This is exercise 2, and when you read <code>x @ W.T</code> in someone's PyTorch code, it is this.</figcaption>
+<figcaption>Do not try both orders until one stops raising an error. On a square matrix both orders run and only one is right &#8212; the 1.3 <code>keepdims</code> lesson in new clothes. This is exercise 2, and once you have written it you will recognise it in every PyTorch layer you read.</figcaption>
 </figure>
 
 <h2>What "linear" actually means</h2>
@@ -149,7 +155,9 @@
 <figcaption>Put <code>s = 0</code> in the second rule and you get <code>f(0) = 0</code>: a linear function can never move the origin. A bias does, which is why <code>M @ v + c</code> has its own name &#8212; <strong>affine</strong> &#8212; and why exercise 4 spends its time here.</figcaption>
 </figure>
 
-<p>If you drew a grid on the plane and applied a matrix to every point, the grid lines would stay straight, stay parallel and stay evenly spaced, and the origin would not move. That is the picture those two rules make, and it is what 3Blue1Brown's chapter 3 animates.</p>
+<p>If you drew a grid on the plane and applied a matrix to every point, the grid lines would stay straight, stay parallel and stay evenly spaced, and the origin would not move. That is the picture those two rules make. You have already moved it with your own hands above, and it is what 3Blue1Brown's chapter 3 animates.</p>
+
+<div class="part">Building a matrix</div>
 
 <h2>Decide where the basis goes, and the matrix writes itself</h2>
 
@@ -182,6 +190,10 @@
 </svg>
 <figcaption>None of those needed a formula. You decided where two arrows go, and the matrix is those two arrows written as columns. The shear pins the bottom edge and slides the top one; vertical lines tilt and horizontal ones do not move.</figcaption>
 </figure>
+
+<p>Nothing in that rule mentions two. Give each arrow a third number and the grid becomes space, the square becomes a cube, and the columns still say where the arrows land. The last button is the <code>(3, 2)</code> matrix from the top of the page, the one that takes 2-D in and gives 3-D out.</p>
+
+<div data-widget="spacelab"></div>
 
 <h2>Turning by an angle</h2>
 
@@ -267,8 +279,10 @@
 
   <text x="40" y="196" class="lbl-sm">Numbers, dots and sums have all been happily commutative until now. Matrix products are not.</text>
 </svg>
-<figcaption>Turning 90&#176; and then mirroring the first axis is not the same transformation as mirroring and then turning, and the matrix product reflects that: swapping the order changes the answer. This is the first operation in the curriculum where that is true.</figcaption>
+<figcaption>Turning 90&#176; and then mirroring the first axis is not the same transformation as mirroring and then turning, and the matrix product reflects that: swapping the order changes the answer. You have met this once before: in 1.2, projecting <code>a</code> onto <code>b</code> was not projecting <code>b</code> onto <code>a</code>.</figcaption>
 </figure>
+
+<div class="part">In neural networks</div>
 
 <h2>Why this makes neural networks click</h2>
 

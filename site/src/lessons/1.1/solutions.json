@@ -14,14 +14,14 @@
       "headline": "the same result, loop pushed into C",
       "mechanism": "np.dot and np.matmul (also spelled @) agree for 1-D inputs and diverge only in higher dimensions: np.dot sums over the last axis of one and the second-to-last of the other, while matmul broadcasts stacks of matrices. For two vectors, either is right.",
       "code": "def dot_numpy(a: np.ndarray, b: np.ndarray) -> float:\n    return float(np.dot(a, b))",
-      "why": "The float() matters more than it looks: without it you return np.float64, which behaves almost like a Python float right up until it does not — it will not JSON-serialise, and it leaks numpy semantics into code that expected a plain number."
+      "why": "The float() matters more than it looks. The first line promises a Python float, and np.dot gives back one of numpy's own numbers: np.float64 here, or np.int64 when both arrays hold integers. They behave almost like Python's until they do not. json.dumps refuses an np.int64, and an np.float64 divided by zero gives inf and a warning where a Python float stops with an error."
     },
     {
       "n": 3,
       "name": "magnitude_loop",
       "headline": "Pythagoras, nothing more",
       "mechanism": "The length of [3, 4] is the hypotenuse of a right triangle with legs 3 and 4. Squaring removes signs so direction cannot cancel length out; the root brings the answer back to the original units.",
-      "code": "def magnitude_loop(v: list[float]) -> float:\n    squared = [x ** 2 for x in v]\n    return math.sqrt(sum(squared))",
+      "code": "import math\n\n\ndef magnitude_loop(v: list[float]) -> float:\n    squared = [x ** 2 for x in v]\n    return math.sqrt(sum(squared))",
       "why": "A comprehension plus sum() is idiomatic Python and allowed here — exercise 1 already proved you can accumulate by hand, and the point of this one is Pythagoras. Using a generator, sum(x ** 2 for x in v), is marginally better for very long inputs since it never materialises the intermediate list."
     },
     {
@@ -39,7 +39,7 @@
       "headline": "keep the direction, throw away the length",
       "mechanism": "Dividing a vector by its own magnitude leaves it pointing exactly where it was, with length precisely 1. Every such vector lands on the unit circle. The zero vector is the one case with no answer: no direction to preserve, and the division would be by zero.",
       "code": "def normalise(v: np.ndarray) -> np.ndarray:\n    length = magnitude(v)\n    if length == 0:\n        raise ValueError(\"Cannot normalise a zero vector.\")\n    return v / length",
-      "why": "Calling magnitude(v) rather than rewriting the formula gives you one source of truth. Naming the local `length` and not `magnitude` matters — a local of the same name shadows the function, and the next person to add a second call inside this function gets a confusing TypeError."
+      "why": "Calling magnitude(v) rather than rewriting the formula gives you one source of truth. Naming the local `length` and not `magnitude` matters. Once a function assigns to a name, Python treats that name as local everywhere inside it, so `magnitude = magnitude(v)` stops with an UnboundLocalError before anything is worked out."
     },
     {
       "n": 6,
@@ -47,7 +47,7 @@
       "headline": "why the division works",
       "mechanism": "One identity sits underneath the whole exercise: a · b = |a| × |b| × cos θ. The dot product was never purely about agreement — it is agreement scaled by both lengths. Divide both sides by |a| × |b| and the lengths cancel, leaving the angle alone. You are not inventing a metric; you are rearranging an identity to isolate what you actually wanted.",
       "code": "def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:\n    a_magnitude = magnitude(a)\n    b_magnitude = magnitude(b)\n    if a_magnitude == 0 or b_magnitude == 0:\n        raise ValueError(\"Cannot compute cosine similarity with a zero vector.\")\n    return float(np.dot(a, b) / (a_magnitude * b_magnitude))",
-      "why": "np.dot(normalise(a), normalise(b)) is equally correct and returns the identical value bit for bit — shorter, and it inherits the zero-vector check from normalise for free. The version above was chosen only because it mirrors the formula in the docstring. The zero check is not required by the tests, but the cosine of an angle with a directionless vector is genuinely undefined, so raising beats returning a made-up number.",
+      "why": "np.dot(normalise(a), normalise(b)) is equally correct. The two can differ in the last digit, around the sixteenth, because they round at different moments, and nothing depends on that. It is shorter, and it inherits the zero-vector check from normalise for free. The version above was chosen only because it mirrors the formula in the docstring. The zero check is not required by the tests, but the cosine of an angle with a directionless vector is genuinely undefined, so raising beats returning a made-up number.",
       "trap": "Calling normalise where you meant magnitude gives you an array where a scalar belongs — then `if array == 0` raises “the truth value of an array with more than one element is ambiguous”."
     },
     {

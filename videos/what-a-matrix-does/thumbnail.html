@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbnail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>body { margin: 0; background: #333; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="thumbnail" width="1280" height="720"></canvas>
+<script src="../kit.js"></script>
+<script>
+/* Seen at the size of a stamp, so: four words, four numbers, two arrows. YouTube prints the
+   length over the bottom right corner, which stays empty. */
+window.ready = Promise.all(["600 128px Newsreader", '600 150px "IBM Plex Mono"'].map(function (f) { return document.fonts.load(f, "Aa0−?"); })).then(function (sets) {
+  var g = document.getElementById("thumbnail").getContext("2d"), K = KIT, M = [[2, 0], [-1, 3]];
+  g.fillStyle = K.C.bg; g.fillRect(0, 0, 1280, 720);
+  var S = K.sheet(128, 890, 600, [560, 0, 720, 720]);
+  K.grid(g, S, 1, M, 1);
+  K.polygon(g, [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (p) { return S.at(p, M); }), K.C.a, 0.22, 0.9, 4);
+  K.pair(g, S, M, 1, 24);
+  K.text(g, "What does", 60, 165, "600 124px " + K.DISPLAY, K.C.ink);
+  K.text(g, "this do?", 60, 290, "600 124px " + K.DISPLAY, K.C.ink);
+  K.matrix(g, M, 280, 510, 140, 1, { wide: 1.45 });
+  return sets.every(function (s) { return s.length > 0; });
+});
+</script>
+</body>
+</html>

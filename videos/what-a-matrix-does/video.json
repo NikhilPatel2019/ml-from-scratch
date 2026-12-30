@@ -1,0 +1,30 @@
+{
+  "lesson": "1.4",
+  "title": "What does a matrix actually do?",
+  "why": "The whole idea behind this lesson, slowly, with an example to work out yourself.",
+  "seconds": 572.0666666666667,
+  "youtube": {
+    "wide": "peyIX-85OcI",
+    "tall": null
+  },
+  "needs": [],
+  "next": [],
+  "upload": {
+    "title": "What does a matrix actually do? | Matrices explained from zero",
+    "description": "Most of us are taught how to multiply matrices and never told what one means. This video builds the idea from nothing. A matrix is a note that says where two arrows land, and everything else follows from that.\n\nNo maths background needed. There is an example to work out yourself, and four matrices to practise reading.\n\nIt goes with lesson 1.4 of ML From Scratch, Matrices as transformations.",
+    "footer": "Free lesson, with code to write and tests that tell you when it works:\nhttps://nikhilpatel2019.github.io/ml-from-scratch/\n\n#linearalgebra #machinelearning #math",
+    "playlist": "Foundations: the maths behind machine learning",
+    "tags": [
+      "matrix",
+      "matrices explained",
+      "linear algebra",
+      "matrix multiplication",
+      "basis vectors",
+      "linear transformation",
+      "singular matrix",
+      "machine learning maths",
+      "maths for programmers",
+      "ml from scratch"
+    ]
+  }
+}

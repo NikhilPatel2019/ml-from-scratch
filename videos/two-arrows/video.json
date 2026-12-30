@@ -1,0 +1,33 @@
+{
+  "trailer_for": "what-a-matrix-does",
+  "number": 1,
+  "title": "A matrix is two arrows",
+  "why": "The one picture to have in your head before you read on: what each column does, and what happens when the third arrow lands on the floor.",
+  "seconds": 42.5,
+  "youtube": {
+    "wide": null,
+    "tall": "ni54bGeQ70I"
+  },
+  "upload": {
+    "title": "A matrix is two arrows | Linear algebra for machine learning",
+    "description": "A matrix is not a block of numbers. Each column says where one arrow lands, and everything else follows from that.",
+    "tags": [
+      "linear algebra",
+      "matrix",
+      "matrices",
+      "machine learning",
+      "basis vectors",
+      "linear transformation",
+      "maths for programmers",
+      "ml from scratch"
+    ],
+    "playlist": "Shorts: the maths behind machine learning",
+    "footer": "Free lesson, with code to write and tests that tell you when it works:\nhttps://nikhilpatel2019.github.io/ml-from-scratch/\n\n#linearalgebra #machinelearning #math"
+  },
+  "next": [
+    {
+      "film": "what-a-matrix-does",
+      "why": "The full explanation, step by step, with an example to try."
+    }
+  ]
+}

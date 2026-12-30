@@ -6,9 +6,9 @@ Ordered. Do not binge the whole playlist — the point is one idea, then code it
 
 - [ ] **3Blue1Brown, Essence of Linear Algebra — Ch 1, "Vectors"** (~10 min)
       https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab
-      The geometric picture I deliberately withheld. Watch for the three views of a
-      vector: physics (an arrow), CS (a list of numbers), and maths (either, who cares).
-      You have the CS view already. This adds the other two.
+      The same picture, animated by somebody else. Watch for the three views of a vector:
+      physics (an arrow), computing (a list of numbers), and maths (either one). You have
+      the first two already. This adds the third.
 
 - [ ] **3Blue1Brown — Ch 2, "Linear combinations, span, and basis vectors"** (~10 min)
       Sets up why the numbers in a vector are *coordinates* rather than just values.

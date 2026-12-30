@@ -1,13 +1,13 @@
 {
   "before": [
     {
-      "title": "3Blue1Brown — Essence of Linear Algebra, ch. 1 “Vectors”",
+      "title": "3Blue1Brown — ch. 1, “Vectors”",
       "length": "~10 min",
-      "why": "The geometric picture, animated far better than the demo below. Watch for the three views of a vector; you already have the CS one.",
+      "why": "The same picture, told by somebody else. Watch for the three views of a vector: the arrow, the list, and the one a mathematician uses.",
       "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
     },
     {
-      "title": "ch. 2 — Linear combinations, span, and basis vectors",
+      "title": "3Blue1Brown — ch. 2, “Linear combinations, span, and basis vectors”",
       "length": "~10 min",
       "why": "Why the numbers in a vector are coordinates rather than just values. Pays off in 1.4, and hugely in 2.12.",
       "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
@@ -20,7 +20,7 @@
     }
   ],
   "after": {
-    "title": "ch. 9 — Dot products and duality",
+    "title": "3Blue1Brown — ch. 9, “Dot products and duality”",
     "length": "~14 min",
     "why": "Only once your code passes. The second half, on duality, is genuinely hard and not needed yet — losing the thread there is expected.",
     "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"

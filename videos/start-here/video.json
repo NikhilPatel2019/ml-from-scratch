@@ -1,0 +1,34 @@
+{
+  "lesson": "home",
+  "title": "How does a machine learn?",
+  "why": "One step of learning, worked with numbers you can check, and what you will build in this course.",
+  "seconds": 206.06666666666666,
+  "youtube": {
+    "wide": "eM7UIC0vHXs",
+    "tall": null
+  },
+  "needs": [],
+  "next": [
+    {
+      "film": "what-is-a-vector",
+      "why": "The first lesson, step by step, from plain words to the maths."
+    }
+  ],
+  "upload": {
+    "title": "Start here: how does a machine learn? | Machine learning from scratch",
+    "description": "Watch a computer learn one number, with sums small enough to check yourself. Then see how the same idea grows into the models people use every day, and how you can build them from nothing.\n\nThis is the introduction to ML From Scratch, a free course where you write all the code. You need to be able to write a little code, in any language. You do not need any maths beyond adding and multiplying.",
+    "footer": "The free course, with code to write and tests that tell you when it works:\nhttps://nikhilpatel2019.github.io/ml-from-scratch/\n\n#machinelearning #learntocode #math",
+    "playlist": "Foundations: the maths behind machine learning",
+    "tags": [
+      "machine learning",
+      "machine learning from scratch",
+      "how machines learn",
+      "machine learning for beginners",
+      "machine learning course",
+      "what is machine learning",
+      "maths for programmers",
+      "learn ai",
+      "ml from scratch"
+    ]
+  }
+}

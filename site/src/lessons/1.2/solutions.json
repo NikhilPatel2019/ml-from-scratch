@@ -5,7 +5,7 @@
       "name": "distance_loop",
       "headline": "Pythagoras between two points",
       "mechanism": "One formula, three steps, in this order: subtract the two points position by position to get the gap, square each difference, add the squares, take the root. Squaring is what makes the order of subtraction irrelevant — (a-b)² and (b-a)² are the same number — which is why distance(a, b) always equals distance(b, a). The length check comes first because the operation is undefined for mismatched lengths: there is no sensible answer, so failing loudly beats guessing.",
-      "code": "def distance_loop(a: list[float], b: list[float]) -> float:\n    if len(a) != len(b):\n        raise ValueError(\"The two points must have the same number of components.\")\n\n    total = 0.0\n    for x, y in zip(a, b):\n        total += (x - y) ** 2\n    return math.sqrt(total)",
+      "code": "import math\n\n\ndef distance_loop(a: list[float], b: list[float]) -> float:\n    if len(a) != len(b):\n        raise ValueError(\"The two points must have the same number of components.\")\n\n    total = 0.0\n    for x, y in zip(a, b):\n        total += (x - y) ** 2\n    return math.sqrt(total)",
       "why": "zip(a, b) walks two sequences in step and is the idiomatic form when you do not need the index for anything else. Accumulating with an explicit loop and indexing by range(len(a)) is equally correct and is what most people write first; both are fine here. A comprehension — math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b))) — collapses it to one line, and is worth writing out once you have seen the loop, because the loop is the thing you are proving you can do.",
       "trap": "Starting the accumulator at 0 rather than 0.0 makes the return type depend on the input: integer points would give you an int back on some paths, and the annotation says float."
     },
@@ -16,7 +16,7 @@
       "mechanism": "The whole exercise is noticing which vector to measure. a - b is itself a vector — the one that points from b to a — and its length is the distance between the two points. So distance is not a new formula. It is the magnitude you wrote in 1.1, handed the difference instead of a single point.",
       "code": "def distance(a: np.ndarray, b: np.ndarray) -> float:\n    return float(np.linalg.norm(a - b))",
       "why": "np.linalg.norm is what you would reach for in real code, for readability rather than robustness. It does not rescale: it squares and sums exactly as the long form np.sqrt(np.sum(np.square(v))) does, so a gap of [1e-200, 1e-200] comes back as 0.0 from both, and a gap of [1e200, 1e200] as inf. The standard library's math.hypot is the one that rescales — math.hypot(*v) gets 1.414e-200 and 1.414e200 for those same two gaps. Writing the long form once, as in 1.1, is worth it to see square-sum-sqrt compose; reaching for norm afterwards is a shorter spelling of the same arithmetic, not a more careful one.",
-      "trap": "np.linalg.norm returns np.float64, not a Python float. It behaves like one until something checks — it will not JSON-serialise, and `type(x) is float` is False. The float() wrapper is the difference between an annotation that is true and one that is decoration."
+      "trap": "np.linalg.norm returns np.float64, not a Python float. It behaves like one until something looks closely: it prints as np.float64(5.0), and `type(x) is float` is False. The float() wrapper is the difference between an annotation that is true and one that is decoration."
     },
     {
       "n": 3,
@@ -43,7 +43,7 @@
       "mechanism": "Subtract the shadow from the original. What is left cannot have any component along b — you just removed all of it — so the result is perpendicular to b, always, for every a and b. That is not a property to verify afterwards; it is what subtraction of the projection means.",
       "code": "def reject(a: np.ndarray, b: np.ndarray) -> np.ndarray:\n    return a - project(a, b)",
       "why": "Calling project rather than repeating its formula gives you one source of truth: fix a bug in the ratio and both functions get it. It also inherits project's zero-vector check for free, which is the right behaviour — if there is no line to project onto, there is no decomposition either. The pair is a decomposition, and the test proves it by checking that project(a, b) + reject(a, b) reconstructs a on random six-dimensional input, where no amount of eyeballing would help.",
-      "trap": "This is the four lines with the longest reach in phase 1. Least squares finds the projection of your data onto what the model can express, and the rejection is the residual. PCA looks for directions that leave the smallest rejection. An attention head decides how much of one token to mix into another; the amount is a dot product and the mixing is a projection."
+      "trap": "This is the four lines with the longest reach in phase 1. Least squares finds the projection of your data onto what the model can express, and the rejection is the residual. PCA looks for directions that leave the smallest rejection."
     },
     {
       "n": 6,

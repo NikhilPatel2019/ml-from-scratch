@@ -13,9 +13,9 @@ All of machine learning stands on four ideas: vectors, matrix multiplication, th
 | | Lesson | What it covers | |
 |---:|---|---|---|
 | `1.1` | **[Vectors and the dot product](01-vectors/)** | Python and NumPy essentials, what a vector really is, and the single operation that everything else is built from. | ready |
-| `1.2` | Vector geometry | Length, distance, angle, cosine similarity, projection. Why 'similarity' turns out to be a geometry problem. | planned |
-| `1.3` | Matrices as data | Shape, indexing, slicing, broadcasting, transpose. Thinking in two dimensions without loops. | planned |
-| `1.4` | Matrices as transformations | Matrix multiplication as a function that moves space. This is the one that makes neural networks click. | planned |
+| `1.2` | **[Vector geometry](02-geometry/)** | Length, distance, angle, cosine similarity, projection. Why 'similarity' turns out to be a geometry problem. | ready |
+| `1.3` | **[Matrices as data](03-matrices/)** | Shape, indexing, slicing, broadcasting, transpose. Thinking in two dimensions without loops. | ready |
+| `1.4` | **[Matrices as transformations](04-transformations/)** | Matrix multiplication as a function that moves space. This is the one that makes neural networks click. | ready |
 | `1.5` | Systems, inverses, and rank | Solving Ax = b, the cases where you cannot, and what 'singular' actually means. | planned |
 | `1.6` | Functions and slopes | The derivative discovered numerically, in code, before a single symbol of calculus notation. | planned |
 | `1.7` | Derivative rules | Power, product and quotient rules — and the handful of derivatives you will actually reuse forever. | planned |

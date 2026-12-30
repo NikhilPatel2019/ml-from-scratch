@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .harness import FAIL, PASS, TODO, bar, enable_utf8, report, run_lesson
@@ -174,7 +174,7 @@ def site_progress(curriculum: dict) -> dict:
             }
 
     return {
-        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated": datetime.now(UTC).isoformat(timespec="seconds"),
         "lessons": lessons,
     }
 
