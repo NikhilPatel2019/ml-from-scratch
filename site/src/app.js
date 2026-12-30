@@ -299,15 +299,6 @@
     }
     return null;
   }
-  function testTotals() {
-    if (!progressData) return null;
-    var passed = 0, total = 0;
-    Object.keys(progressData.lessons).forEach(function (k) {
-      passed += progressData.lessons[k].tests_passed;
-      total += progressData.lessons[k].tests_total;
-    });
-    return { passed: passed, total: total };
-  }
   /* ---------- what counts as done ----------
      One tick per exercise, not per lesson. The runner wins wherever it has
      spoken; a hand tick is what you have while progress.json is absent, and
@@ -340,9 +331,6 @@
     if (!l.written || !s.length) return false;
     for (var i = 0; i < s.length; i++) if (!exerciseChecked(l, s[i])) return false;
     return true;
-  }
-  function completionIsDerived(l) {
-    return !!lessonTests(l.id);
   }
   function checkedTotals() {
     var out = { done: 0, total: 0, fromRunner: false };
@@ -403,9 +391,9 @@
     return wrap;
   }
 
-  /* ---------- protect the walkthrough (HANDOFF step 7) ----------
+  /* ---------- protect the answers ----------
      The curriculum's stated principle is that nobody hands you the answer.
-     Individual solutions are already collapsed behind a deliberate click; this
+     Each answer is already closed until you click it; this
      applies the same friction one level up. Friction, not a lock — and it is
      not remembered, so a fresh visit asks again. */
   var unlockedWalkthrough = {};
@@ -415,10 +403,7 @@
     return !unlockedWalkthrough[l.id];
   }
 
-  /* ---------- progress export / import (HANDOFF step 8) ----------
-     Progress is device-local with no way to carry it to a new laptop, which
-     makes "clear my progress" the only irreversible action in the product. */
-  /* ---------- search (HANDOFF step 8) ----------
+  /* ---------- search ----------
      Six months in the question is "where did the chain rule bit live", not
      "what is lesson 2.4". Headings and exercise names come from the build, so
      the index cannot drift from the content. */
@@ -455,7 +440,7 @@
       });
       (l.exercises || []).forEach(function (e) {
         out.push({ kind: "exercise", label: e.name, sub: l.id + ": " + e.summary,
-                   act: function () { openStep(l.id, "exercises"); } });
+                   act: function () { openStep(l.id, "exercises", e.name); } });
       });
     });
     return out;
@@ -619,15 +604,33 @@
     return row;
   }
 
-  /* The lesson you are in, opened: every part of it is one click away. */
+  /* The lesson you are in, opened: its three steps, and the parts of the one you are reading. */
   function railPlaces(l) {
-    var places = placesIn(l), now = placeNow(l, places), list = el("ol", "rail-places");
-    places.forEach(function (p, i) {
-      var li = el("li"), a = placeLink("rail-place", l, p);
-      a.appendChild(el("span", "rail-place-n", p.part ? String(p.part) : ""));
-      a.appendChild(el("span", null, p.title));
-      if (i === now) a.setAttribute("aria-current", "step");
+    var places = placesIn(l), here = places[placeNow(l, places)], list = el("ol", "rail-places");
+    function row(cls, p, n, title) {
+      var li = el("li"), a = placeLink(cls, l, p);
+      a.appendChild(el("span", "rail-place-n", n));
+      a.appendChild(el("span", null, title));
       li.appendChild(a);
+      li.here = function () { a.setAttribute("aria-current", "step"); };
+      return li;
+    }
+    stepsOf(l).forEach(function (s, i) {
+      var parts = places.filter(function (p) { return p.step === i && p.part; });
+      var li = row("rail-place", { step: i, part: parts.length ? standing(l.id).part : 0 }, i + 1 + ".", s.label);
+      if (here.step === i) {
+        /* The parts belong to the reading, so they show while you are reading. */
+        if (parts.length) {
+          var inside = el("ol", "rail-parts");
+          parts.forEach(function (p) {
+            var part = row("rail-place", p, String(p.part), p.title);
+            if (p === here) part.here();
+            inside.appendChild(part);
+          });
+          li.classList.add("is-open");
+          li.appendChild(inside);
+        } else li.here();
+      }
       list.appendChild(li);
     });
     return list;
@@ -1098,12 +1101,12 @@
     return scoredExercises(l).filter(function (e) { return !exerciseChecked(l, e); });
   }
 
-  /* What the step button says under the step's name. */
+  /* What the step button says beside the step's name. */
   function stepState(l, name) {
-    var c = lessonCounts(l);
-    if (name === "lesson") return hasSeen(l.id, name) ? "Opened" : "Start here";
-    if (name === "exercises") return c.done + " of " + c.total + " done";
-    return isComplete(l) ? "Open" : unlockedWalkthrough[l.id] ? "Opened early" : "After you finish";
+    var c = lessonCounts(l), parts = partNames(l).length;
+    if (name === "lesson") return parts ? parts + " parts" : "";
+    if (name === "exercises") return c.done + " of " + c.total;
+    return gateWalkthrough(l) ? "locked" : "";
   }
   function stepDone(l, name) {
     if (name === "lesson") return hasSeen(l.id, name);
@@ -1140,28 +1143,186 @@
     }
     play.appendChild(el("span", "film-play"));
     play.appendChild(el("span", "film-len", filmLength(v)));
-    play.addEventListener("click", function () {
-      var s = shape();
-      /* YouTube refuses to play inside a page opened straight from disk. */
-      if (!/^https?:$/.test(location.protocol)) {
-        window.open("https://www.youtube.com/watch?v=" + v.youtube[s], "_blank", "noopener");
-        return;
-      }
-      var f = el("iframe", "film-frame is-" + s);
-      f.src = "https://www.youtube-nocookie.com/embed/" + v.youtube[s] + "?autoplay=1&playsinline=1&rel=0";
-      f.title = v.title;
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      f.referrerPolicy = "strict-origin-when-cross-origin";
-      play.parentNode.replaceChild(f, play);
-      f.focus();
-    });
+    play.addEventListener("click", function () { startFilm(v, shape(), play); });
     return play;
   }
 
+  /* Plays a film where its button was, or only one part of it. One film plays at a time, and
+     the button comes back when it ends or another one starts. */
+  var stopFilm = null;
+  function startFilm(v, s, place, part) {
+    var id = v.youtube[s];
+    /* YouTube refuses to play inside a page opened straight from disk. */
+    if (!/^https?:$/.test(location.protocol)) {
+      window.open("https://www.youtube.com/watch?v=" + id + (part ? "&t=" + part.from + "s" : ""), "_blank", "noopener");
+      return;
+    }
+    if (stopFilm) stopFilm();
+    /* With a mouse the film gets the bar below. On a touch screen it keeps YouTube's own
+       controls, which know how to fill a phone. */
+    var ours = window.matchMedia("(hover: hover)").matches;
+    var box = el("div", "player is-" + s), f = el("iframe", "film-frame");
+    function load(own) {
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0" +
+        (part ? "&start=" + part.from + "&end=" + part.to : "") +
+        (own ? "&controls=0&disablekb=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : "");
+    }
+    f.title = v.title;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    load(ours);
+    box.appendChild(f);
+    place.replaceWith(box);
+    var bar = ours ? filmBar(box, f, part ? part.from : 0, part ? part.to : v.seconds, function () { load(false); }) : null;
+    stopFilm = function () {
+      var back = box.contains(document.activeElement);
+      stopFilm = null;
+      if (bar) bar.stop();
+      box.replaceWith(place);
+      if (back) place.focus();
+    };
+    if (bar) bar.focus(); else f.focus();
+  }
+
+  /* YouTube's script, which lets a page drive a film. Asked for when the first film plays. */
+  var youTubeWaits = null;
+  function withYouTube(ready, failed) {
+    if (window.YT && window.YT.Player) { ready(); return; }
+    if (!youTubeWaits) {
+      youTubeWaits = [];
+      window.onYouTubeIframeAPIReady = function () { youTubeWaits.forEach(function (w) { w.ready(); }); youTubeWaits = null; };
+      var script = el("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = function () { youTubeWaits.forEach(function (w) { w.failed(); }); youTubeWaits = null; };
+      document.head.appendChild(script);
+    }
+    youTubeWaits.push({ ready: ready, failed: failed });
+  }
+
+  function clock(seconds) {
+    var n = Math.max(0, Math.floor(seconds));
+    return Math.floor(n / 60) + ":" + ("0" + n % 60).slice(-2);
+  }
+
+  /* The controls of a film, in a strip under the picture so that they never cover it. They show
+     while the mouse is on the film or a key has brought you to them. The slider is as long as
+     what is being played, so one part of a film is a short film of its own. */
+  var ICONS = {
+    play: "M7 4.5v15l12-7.5z", pause: "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z",
+    sound: "M4 9.5v5h3.5L12 19V5L7.5 9.5zM14.5 8.8a4.5 4.5 0 0 1 0 6.4M16.8 6.3a8 8 0 0 1 0 11.4",
+    muted: "M4 9.5v5h3.5L12 19V5L7.5 9.5zM15 9.5l5 5M20 9.5l-5 5",
+    full: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", small: "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"
+  };
+  var SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+
+  function filmBar(box, frame, from, to, giveUp) {
+    var bar = el("div", "player-bar"), player = null, ticking = null, dragging = false, speed = 0, subtitled = false, started = false;
+    function draw(b, icon, label) {
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" class="is-' + icon + '"><path d="' + ICONS[icon] + '"/></svg>';
+      b.setAttribute("aria-label", label);
+      b.title = label;
+    }
+    function add(cls, act) { var b = button(cls, null, act); bar.appendChild(b); return b; }
+    var play = add("bar-btn", function () { if (player) player[playing() ? "pauseVideo" : "playVideo"](); });
+    var time = el("span", "bar-time"), slide = el("input", "bar-slide");
+    slide.type = "range"; slide.min = 0; slide.max = to - from; slide.step = 1; slide.value = 0;
+    slide.setAttribute("aria-label", "Place in the film");
+    bar.appendChild(slide);
+    bar.appendChild(time);
+    var words = add("bar-btn is-text is-cc", function () {
+      if (!player) return;
+      showWords(!subtitled);
+      if (subtitled) player.loadModule("captions");
+      player.setOption("captions", "track", subtitled ? { languageCode: "en" } : {});
+    });
+    words.textContent = "CC";
+    words.title = "Subtitles";
+    words.setAttribute("aria-label", "Subtitles");
+    var fast = add("bar-btn is-text", function () {
+      speed = (speed + 1) % SPEEDS.length;
+      if (player) player.setPlaybackRate(SPEEDS[speed]);
+      showSpeed();
+    });
+    var sound = add("bar-btn", function () {
+      if (!player) return;
+      var off = player.isMuted();
+      player[off ? "unMute" : "mute"]();
+      draw(sound, off ? "sound" : "muted", off ? "Mute" : "Turn the sound on");
+    });
+    var full = add("bar-btn", function () {
+      if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen();
+    });
+    if (!document.fullscreenEnabled) full.hidden = true;
+    box.addEventListener("fullscreenchange", showFull);
+
+    function playing() { var s = player.getPlayerState(); return s === 1 || s === 3; }
+    function showWords(on) { subtitled = on; words.setAttribute("aria-pressed", on ? "true" : "false"); }
+    function showSpeed() {
+      fast.textContent = SPEEDS[speed] + "×";
+      fast.setAttribute("aria-label", "Speed: " + SPEEDS[speed] + " times");
+      fast.title = "Speed";
+    }
+    function showFull() {
+      var on = document.fullscreenElement === box;
+      draw(full, on ? "small" : "full", on ? "Leave full screen" : "Full screen");
+    }
+    function showTime(at) {
+      time.textContent = clock(at) + " / " + clock(to - from);
+      slide.style.setProperty("--at", at / (to - from) * 100 + "%");
+      slide.setAttribute("aria-valuetext", clock(at) + " of " + clock(to - from));
+    }
+    function tick() {
+      if (!box.isConnected) { clearInterval(ticking); return; }
+      var at = player.getCurrentTime() || from;
+      if (at >= to - 0.2) { if (stopFilm) stopFilm(); return; }
+      if (dragging) return;
+      slide.value = Math.max(0, at - from);
+      showTime(Math.max(0, at - from));
+    }
+    slide.addEventListener("input", function () { dragging = true; showTime(+slide.value); });
+    slide.addEventListener("change", function () { dragging = false; if (player) player.seekTo(from + +slide.value, true); });
+
+    draw(play, "pause", "Pause");
+    draw(sound, "sound", "Mute");
+    showWords(false); showSpeed(); showFull(); showTime(0);
+    box.appendChild(bar);
+    withYouTube(function () {
+      if (!box.isConnected) return;
+      new window.YT.Player(frame, { events: {
+        onReady: function (evt) { player = evt.target; ticking = setInterval(tick, 250); },
+        onStateChange: function (evt) {
+          if (evt.data === 0) { if (stopFilm && box.isConnected) stopFilm(); return; }
+          var on = evt.data === 1 || evt.data === 3;
+          if (evt.data === 1 && !started) {
+            /* YouTube turns subtitles on for people who like them on, and says so only now. */
+            started = true;
+            var track = player.getOption("captions", "track");
+            showWords(!!(track && track.languageCode));
+          }
+          draw(play, on ? "pause" : "play", on ? "Pause" : "Play");
+        }
+      } });
+    }, function () { bar.remove(); giveUp(); });
+
+    return { focus: function () { play.focus({ focusVisible: false, preventScroll: true }); }, stop: function () { clearInterval(ticking); } };
+  }
+
+  /* A film offered in one line, beside what it explains. */
+  function filmLine(v, text, part) {
+    var seconds = Math.round(part ? part.to - part.from : v.seconds);
+    var b = button("film-line", null, function () { startFilm(v, v.youtube.wide ? "wide" : "tall", b, part); });
+    b.appendChild(el("span", "film-line-go"));
+    b.appendChild(el("span", null, text));
+    b.appendChild(el("span", "film-line-len", clock(seconds)));
+    return b;
+  }
+
   /* A part of the page that stays closed until you want it. */
-  function fold(title, body) {
+  function fold(title, body, open) {
     var box = el("details", "fold");
+    box.open = !!open;
+    box.setAttribute("data-head", title);
     box.appendChild(el("summary", null, title));
     var inside = el("div", "fold-body");
     inside.appendChild(body);
@@ -1232,31 +1393,31 @@
     prose.remove();
     return parts;
   }
-  /* Stays in view while you read: where you are, and one step back or on from there. */
-  function lessonBar(l) {
-    var bar = el("nav", "lesson-bar"), row = el("div", "lesson-bar-in");
-    bar.setAttribute("aria-label", "Places in this lesson");
+  /* Stays in view: the three steps, and on Read which part you are at, with one back and one on.
+     The arrows stay inside the reading, because the steps are right beside them. */
+  function lessonBar(l, stepper, reading) {
+    var bar = el("nav", "lesson-bar"), row = el("div", "lesson-bar-in"), turn = el("div", "bar-parts");
+    bar.setAttribute("aria-label", "Steps of this lesson");
+    row.appendChild(stepper);
     bar.appendChild(row);
+    var parts = reading ? placesIn(l).filter(function (p) { return p.part; }) : [];
+    if (parts.length) { row.appendChild(turn); bar.classList.add("has-parts"); }
 
-    function arrow(cls, word, p, other) {
-      if (!p && !other) return el("span");
-      var name = p ? p.title : other.id + " " + other.title;
-      var a = p ? placeLink(cls, l, p) : lessonLink(cls, other);
-      a.setAttribute("aria-label", word + ": " + name);
-      a.title = word + ": " + name;
-      a.appendChild(el("span", "bar-t", name));
+    function arrow(cls, word, p) {
+      if (!p) return el("span", cls + " is-off");
+      var a = placeLink(cls, l, p);
+      a.setAttribute("aria-label", word + " part: " + p.title);
+      a.title = p.title;
       return a;
     }
     bar.fill = function () {
-      var places = placesIn(l), now = placeNow(l, places), here = places[now];
-      var pool = writtenLessons(), n = pool.indexOf(l);
-      var parts = places.filter(function (p) { return p.part; }).length;
-
+      if (!parts.length) return;
+      var now = placeNow(l, parts), here = parts[now];
       var menu = el("details", "bar-menu"), sum = el("summary"), list = el("ol");
-      if (here.part) sum.appendChild(el("span", "bar-n", "Part " + here.part + " of " + parts));
+      sum.appendChild(el("span", "bar-n", "Part " + here.part + " of " + parts.length));
       sum.appendChild(el("span", "bar-here", here.title));
-      places.forEach(function (p, i) {
-        var li = el("li"), a = placeLink(null, l, p, (p.part ? p.part + ". " : "") + p.title);
+      parts.forEach(function (p, i) {
+        var li = el("li"), a = placeLink(null, l, p, p.part + ". " + p.title);
         if (i === now) a.setAttribute("aria-current", "step");
         li.appendChild(a);
         list.appendChild(li);
@@ -1268,11 +1429,10 @@
         menu.open = false;
         sum.focus();
       });
-
-      row.textContent = "";
-      row.appendChild(arrow("bar-go", "Previous", places[now - 1], pool[n - 1]));
-      row.appendChild(menu);
-      row.appendChild(arrow("bar-go is-next", "Next", places[now + 1], pool[n + 1]));
+      turn.textContent = "";
+      turn.appendChild(arrow("bar-go", "Previous", parts[now - 1]));
+      turn.appendChild(menu);
+      turn.appendChild(arrow("bar-go is-next", "Next", parts[now + 1]));
     };
     bar.fill();
     return bar;
@@ -1290,7 +1450,7 @@
     goPlace(lessonById(to.id), { step: to.step, part: to.step ? 0 : to.part });
   });
 
-  /* The right-hand column: what is on this step, and on Read what it is for.
+  /* The right-hand column of Read: what is on the page, and what the lesson is for.
      The list follows the page, so it is read from the panel and never written here. */
   var followScroll = null;
   (function () {
@@ -1302,11 +1462,11 @@
     }, { passive: true });
   })();
 
-  function stepAside(l, panel, reading, parts) {
+  function stepAside(l, panel, parts) {
     var side = el("aside", "step-side");
     var inner = el("div", "step-side-inner");
 
-    var heads = [].slice.call(panel.querySelectorAll("h2, [data-toc]")).filter(function (h) {
+    var heads = [].slice.call(panel.querySelectorAll("h2")).filter(function (h) {
       return !h.closest("details");
     });
     if (heads.length > 1) {
@@ -1316,8 +1476,7 @@
       var list = el("nav", "side-toc");
       list.setAttribute("aria-label", called);
       var links = heads.map(function (h) {
-        var name = h.getAttribute("data-toc");
-        return button("side-link" + (name ? " is-code" : ""), name || h.textContent, function () {
+        return button("side-link", h.textContent, function () {
           h.scrollIntoView({ block: "start", behavior: "smooth" });
         });
       });
@@ -1347,7 +1506,7 @@
     }
 
     var tpl = document.getElementById("lesson-" + l.id + "-brief");
-    var outcomes = tpl && reading ? [].slice.call(tpl.content.querySelectorAll(".brief-outcomes li")) : [];
+    var outcomes = tpl ? [].slice.call(tpl.content.querySelectorAll(".brief-outcomes li")) : [];
     if (outcomes.length) {
       var goals = el("div", "side-goals");
       goals.appendChild(el("div", "side-k", "You will be able to"));
@@ -1365,106 +1524,151 @@
     return side;
   }
 
+  /* ---------- the functions of a lesson ----------
+     Implement and Compare are the same list, with one row for each function. A row opens to
+     show the rest of it, and is still open when the page is drawn again. */
+  var openRows = {};
+
+  function functionRow(l, step, e, right, build) {
+    var key = "fn-" + [l.id.replace(/\./g, "-"), step, e.name].join("-");
+    var row = el("section", "fn"), top = el("div", "fn-top"), body = el("div", "fn-body");
+    row.setAttribute("data-head", e.name);
+    var head = button("fn-head", null, function () { row.show(body.hidden); });
+    head.id = key;
+    head.setAttribute("aria-controls", key + "-body");
+    body.id = key + "-body";
+    head.appendChild(el("span", "fn-n", String((l.exercises || []).indexOf(e.at || e) + 1)));
+    var text = el("span", "fn-text");
+    text.appendChild(el("code", "fn-name", e.name));
+    text.appendChild(el("span", "fn-sum", e.summary));
+    head.appendChild(text);
+    if (right) head.appendChild(el("span", "fn-right", right));
+    top.appendChild(head);
+    row.appendChild(top);
+    row.appendChild(body);
+    function draw(on) {
+      if (!on && stopFilm && body.querySelector(".player")) stopFilm();
+      if (on && !body.firstChild) { build(body); highlight(body); }
+      body.hidden = !on;
+      row.classList.toggle("is-open", on);
+      head.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    row.show = function (on) { openRows[key] = on; draw(on); };
+    /* How it stands before you touch it, which is not remembered: a new row can be next. */
+    row.start = function (on) { draw(key in openRows ? openRows[key] : on); };
+    return row;
+  }
+
+  /* Text from a file, with `code` in it. */
+  function withCode(cls, text) {
+    return sentence(text.split("`").map(function (t, i) { return i % 2 ? { code: t } : t; })
+      .filter(function (t) { return t; }), cls);
+  }
+  function codeBox(text, cls) {
+    var pre = el("pre", "fn-code");
+    pre.appendChild(el("code", cls || "language-python", text));
+    return pre;
+  }
+
   /* ---------- step 2 ---------- */
-  function exerciseRows(l) {
-    var box = el("div", "exrows");
-    (l.exercises || []).forEach(function (e, i) {
-      var runner = exerciseResult(l.id, e.name);
-      var on = exerciseChecked(l, e);
-      var row = el("button", "exrow" +
-        (on ? " is-on" : "") + (e.optional ? " is-optional" : "") +
-        (runner ? " is-runner" : ""));
-      row.type = "button";
-      row.id = "ex-" + l.id + "-" + e.name;
-      row.setAttribute("aria-pressed", on ? "true" : "false");
+  /* What the tests look for is written once, in exercises.html, and each line of it says which
+     functions it is about. */
+  function testNotes(tpl) {
+    var notes = {};
+    if (tpl) [].slice.call(tpl.content.querySelectorAll("[data-for]")).forEach(function (li) {
+      li.getAttribute("data-for").split(" ").forEach(function (name) { (notes[name] = notes[name] || []).push(li); });
+    });
+    return notes;
+  }
+
+  function implementRows(l, tpl) {
+    var box = el("div", "fns"), notes = testNotes(tpl), next = stillOpen(l)[0];
+    (l.exercises || []).forEach(function (e) {
+      var runner = exerciseResult(l.id, e.name), on = exerciseChecked(l, e);
+      var row = functionRow(l, "implement", e, e.optional ? "Optional" : ruleText(e), function (body) {
+        (e.doc || []).forEach(function (d) {
+          body.appendChild(d.code ? codeBox(d.code, "language-plaintext") : sentence(d.text, "fn-p"));
+        });
+        if (!notes[e.name]) return;
+        body.appendChild(el("h3", "fn-k", "What the tests check"));
+        var list = el("ul", "fn-list");
+        notes[e.name].forEach(function (li) { list.appendChild(li.cloneNode(true)); });
+        body.appendChild(list);
+      });
+      if (on) row.classList.add("is-done");
+
+      var tick = button("fn-tick", null, function () {
+        /* Ticked: this row closes, and the next one to write opens. */
+        if (!on) row.show(false);
+        toggleChecked(l.id, e.name);
+      });
+      tick.id = row.querySelector(".fn-head").id + "-tick";
+      tick.setAttribute("aria-pressed", on ? "true" : "false");
+      tick.setAttribute("aria-label", e.name + (on ? " is done" : ": mark as done"));
       if (runner) {
-        row.disabled = true;
-        row.title = "Read from site/progress.json, written by the test runner";
-      } else {
-        row.addEventListener("click", function () { toggleChecked(l.id, e.name); });
+        tick.disabled = true;
+        tick.title = "Read from site/progress.json, written by the test runner";
+        if (runner.message) row.appendChild(el("p", "fn-msg", runner.message));
       }
-
-      var box2 = el("span", "exbox", on ? "✓" : "");
-      box2.setAttribute("aria-hidden", "true");
-      row.appendChild(box2);
-      row.appendChild(el("span", "exn", String(i + 1)));
-
-      var body = el("span", "exbody");
-      var head = el("span", "exhead");
-      head.appendChild(el("code", "exname", e.name));
-      if (e.optional) head.appendChild(el("span", "exopt", "Optional, not scored"));
-      body.appendChild(head);
-      body.appendChild(el("span", "exsum", e.summary));
-      if (runner && runner.message) body.appendChild(el("span", "exmsg", runner.message));
-      row.appendChild(body);
-
-      var rule = ruleText(e);
-      if (rule) row.appendChild(el("span", "exbans", rule));
+      row.firstChild.insertBefore(tick, row.firstChild.firstChild);
+      row.start(e === next);
       box.appendChild(row);
     });
     return box;
   }
 
   /* ---------- step 3 ---------- */
-  var openSolution = {};
-
-  /* Figures live in walkthrough.html, tagged with the exercise they draw.
-     They move into that exercise's card, where the mechanism they explain is. */
-  function solutionFigures(l) {
-    var tpl = document.getElementById("lesson-" + l.id + "-walkthrough");
-    var out = {};
+  /* walkthrough.html has a heading for each function, or for two of them: "4 and 5 — projection".
+     The text goes into the row of the last one named, and a figure into the row it is tagged
+     with, so everything about a function is in one place. */
+  function longerText(l) {
+    var tpl = document.getElementById("lesson-" + l.id + "-walkthrough"), out = { figures: {}, text: {} };
     if (!tpl) return out;
-    var frag = tpl.content.cloneNode(true);
-    [].slice.call(frag.querySelectorAll("figure[data-solution]")).forEach(function (f) {
-      out[f.getAttribute("data-solution")] = f;
+    var root = tpl.content.cloneNode(true).querySelector(".prose"), into = null;
+    [].slice.call(root.querySelectorAll("figure[data-solution]")).forEach(function (f) {
+      out.figures[f.getAttribute("data-solution")] = f;
+      f.remove();
+    });
+    [].slice.call(root.children).forEach(function (n) {
+      var named = n.tagName === "H2" && n.textContent.trim().match(/^(\d+)(?: and (\d+))?\s*—\s*(.+)$/);
+      if (named) {
+        into = { title: named[3], heading: n.textContent.trim(), body: el("div", "prose") };
+        out.text[named[2] || named[1]] = into;
+      } else if (into) into.body.appendChild(n);
     });
     return out;
   }
 
-  function solutionCards(l) {
-    var list = el("div", "solutions");
-    var figures = solutionFigures(l);
-    (l.solutions || []).forEach(function (s) {
-      var card = el("section", "solution-card");
-      card.setAttribute("data-toc", s.name);
-
-      var head = el("div", "sol-head");
-      var top = el("h3", "sol-top");
-      top.appendChild(el("code", "sol-name", s.name));
-      top.appendChild(el("span", "sol-headline", s.headline));
-      head.appendChild(top);
-      head.appendChild(el("p", "sol-mech", s.mechanism));
-      if (s.trap) {
-        var trap = el("p", "sol-trap");
-        trap.appendChild(el("b", null, "Easy to get wrong: "));
-        trap.appendChild(document.createTextNode(s.trap));
-        head.appendChild(trap);
-      }
-      card.appendChild(head);
-
-      var fig = figures[String(s.n)];
-      if (fig) {
-        var band = el("div", "sol-figure");
-        band.appendChild(fig);
-        card.appendChild(band);
-      }
-
-      var key = l.id + ":" + s.n;
-      var code = el("details", "sol-code");
-      code.open = !!openSolution[key];
-      code.addEventListener("toggle", function () { openSolution[key] = code.open; });
-      code.appendChild(el("summary", null, "Our code for " + s.name));
-      var pre = el("pre");
-      pre.appendChild(el("code", "language-python", s.code));
-      code.appendChild(pre);
-      var why = el("p", "sol-why");
-      why.appendChild(el("b", null, "Why this way: "));
-      why.appendChild(document.createTextNode(s.why));
-      code.appendChild(why);
-      card.appendChild(code);
-      list.appendChild(card);
+  function compareRows(l) {
+    var box = el("div", "fns"), more = longerText(l), answers = {}, parts = {};
+    (l.solutions || []).forEach(function (s) { answers[s.name] = s; });
+    ((l.answers || {}).parts || []).forEach(function (p) { parts[p.exercise] = p; });
+    scoredExercises(l).forEach(function (e, i) {
+      var s = answers[e.name], part = parts[e.name], n = String(i + 1), long = more.text[n];
+      var row = functionRow(l, "compare", s ? { name: e.name, summary: s.headline, at: e } : e, "", function (body) {
+        function section(title, text) {
+          body.appendChild(el("h3", "fn-k", title));
+          body.appendChild(withCode("fn-p", text));
+        }
+        if (part) body.appendChild(filmLine(l.answers, "Watch this function explained", part));
+        if (s) {
+          body.appendChild(el("h3", "fn-k", "Our code"));
+          body.appendChild(codeBox(s.code));
+          section("How it works", s.mechanism);
+        }
+        if (more.figures[n]) body.appendChild(more.figures[n].cloneNode(true));
+        if (s) section("Why this way", s.why);
+        if (s && s.trap) section("Easy to get wrong", s.trap);
+        if (long && long.body.firstChild) {
+          var text = long.body.cloneNode(true);
+          body.appendChild(s ? fold("More detail: " + long.title, text) : text);
+        }
+      });
+      if (long) row.setAttribute("data-also", long.heading);
+      row.start(false);
+      box.appendChild(row);
     });
-    return list;
+    return box;
   }
 
   function walkthroughGate(l, openAnyway, backToExercises) {
@@ -1579,22 +1783,21 @@
           show(at);
         }));
       } else {
-        buildCompare(l, panel, tpl);
+        buildCompare(l, panel);
       }
 
       panel.hidden = i !== activeTab[l.id];
       panels.appendChild(panel);
 
-      var b = button("step-btn" + (stepDone(l, step.name) ? " is-done" : "") +
-                     (step.name === "walkthrough" && !isComplete(l) ? " is-warn" : ""),
-                     null, function () { show(i); });
+      var b = button("step-btn" + (stepDone(l, step.name) ? " is-done" : ""), null, function () { show(i); });
       b.id = "step-" + slug;
       b.setAttribute("role", "tab");
       b.setAttribute("aria-controls", "panel-" + slug);
       b.setAttribute("aria-selected", i === activeTab[l.id] ? "true" : "false");
       b.tabIndex = i === activeTab[l.id] ? 0 : -1;
       b.appendChild(el("span", "step-label", (i + 1) + ". " + step.label));
-      b.appendChild(el("span", "step-n", stepState(l, step.name)));
+      var state = stepState(l, step.name);
+      if (state) b.appendChild(el("span", "step-n", state));
       b.addEventListener("keydown", function (evt) {
         var d = { ArrowRight: 1, ArrowLeft: -1 }[evt.key];
         var t = null;
@@ -1622,9 +1825,9 @@
     function show(i) { showStep(l, i); }
     entries.forEach(function (e, j) { e.btn.classList.toggle("on", j === activeTab[l.id]); });
     markSeen(l.id, steps[activeTab[l.id]].name);
-    head.appendChild(bar);
     root.appendChild(head);
-    var places = lessonBar(l);
+    var live = entries[activeTab[l.id]], reading = live.step.name === "lesson";
+    var places = lessonBar(l, bar, reading);
     root.appendChild(places);
 
     var band = el("div", "lesson-band");
@@ -1634,14 +1837,14 @@
     highlight(panels);
     if (typeof Widgets !== "undefined") Widgets.mount(panels);
 
-    var live = entries[activeTab[l.id]];
-    var parts = live.step.name === "lesson" ? splitParts(l, live.panel) : [];
+    var parts = reading ? splitParts(l, live.panel) : [];
     var onlyLast = [];
     var foot = stepFooter(l, steps, activeTab[l.id], show);
     if (foot) { live.panel.appendChild(foot); onlyLast.push(foot); }
 
-    /* Two columns: the step, and a list of what is on it. */
-    var aside = stepAside(l, live.panel, live.step.name === "lesson", parts);
+    /* Reading has a list of what is on the page beside it. The other two steps are lists. */
+    var aside = reading ? stepAside(l, live.panel, parts) : null;
+    if (!reading) live.panel.classList.add("is-list");
     if (aside) {
       var cols = el("div", "step-cols");
       var main = el("div", "step-main");
@@ -1687,7 +1890,11 @@
     }
     /* Search opens a lesson at the heading it found. */
     headingJump = function (text) {
-      var h = [].slice.call(live.panel.querySelectorAll("h2")).filter(function (x) { return x.textContent.trim() === text; })[0];
+      var h = [].slice.call(live.panel.querySelectorAll("[data-head]")).filter(function (x) {
+        return x.getAttribute("data-head") === text || x.getAttribute("data-also") === text;
+      })[0];
+      if (h) { if (h.show) h.show(true); else h.open = true; h.scrollIntoView({ block: "start" }); return; }
+      h = [].slice.call(live.panel.querySelectorAll("h2")).filter(function (x) { return x.textContent.trim() === text; })[0];
       if (!h) return;
       var home = parts.filter(function (p) { return p.node.contains(h); })[0];
       if (home) partJump(home.n);
@@ -1699,23 +1906,21 @@
   /* The four things you do, over and over, in the order you do them. */
   function routine(l, c) {
     var list = el("ol", "routine");
-    function step(title, text, cmd) {
+    function step(title, text) {
       var li = el("li");
       li.appendChild(el("h3", null, title));
       var p = el("p", null, text);
       li.appendChild(p);
-      if (cmd) li.appendChild(commandChip(cmd, "cmdchip plain"));
       list.appendChild(li);
       return p;
     }
-    var open = step("Open the file", "It is the only file you edit. If Python is not ready yet, do ",
-      l.dir + "/exercises.py");
+    var open = step("Open exercises.py", "It is the only file you edit, and its path is above. If Python is not ready yet, do ");
     open.appendChild(pageLink(null, "setup", null, "Setup"));
     open.appendChild(document.createTextNode(" first."));
     step("Write one function", "The text under its name says what it must do. Your code replaces the line " +
       "that raises NotImplementedError.");
-    step("Run the tests", "PASS means it works. FAIL says what went wrong. TODO means you have not started " +
-      "it. In a new terminal, activate the environment again first.", "progress " + l.id);
+    step("Run the tests", "Type the command above in your terminal. PASS means it works, FAIL says what went " +
+      "wrong, and TODO means you have not started it. In a new terminal, activate the environment again first.");
     step(c.fromRunner ? "Do the next one" : "Tick it off", c.fromRunner
       ? "The list below shows what your test runner found."
       : "Mark it in the list below, then start the next one.");
@@ -1723,9 +1928,7 @@
   }
 
   function helpBlock() {
-    var box = el("div", "prose");
-    box.appendChild(el("h2", null, "If you are stuck"));
-    var list = el("ul");
+    var list = el("ul", "fn-list");
     [["Read the text inside the function again. ", "It says exactly what to return."],
      ["Print the values in between. ", "For an array, print its .shape as well."],
      ["Do it on paper first. ", "Take two small numbers, write down each step, then make the code do the same steps."],
@@ -1736,38 +1939,56 @@
       li.appendChild(document.createTextNode(h[1]));
       list.appendChild(li);
     });
-    box.appendChild(list);
-    return box;
+    return list;
+  }
+
+  function stepHead(title, status, done) {
+    var head = el("div", "step-head");
+    head.appendChild(el("h2", "step-h2", title));
+    if (status) head.appendChild(el("p", "step-status" + (done ? " is-done" : ""), status));
+    return head;
   }
 
   function buildImplement(l, panel, tpl) {
-    var c = lessonCounts(l);
-    var sh = el("div", "step-head");
-    sh.appendChild(el("h2", "step-h2", "Write " + c.total + " functions"));
-    sh.appendChild(el("p", "step-status" + (c.done === c.total ? " is-done" : ""),
-      c.done + " of " + c.total + (c.fromRunner ? " passing" : " done")));
-    panel.appendChild(sh);
-    panel.appendChild(routine(l, c));
+    var c = lessonCounts(l), all = c.done === c.total;
+    panel.appendChild(stepHead("Write " + c.total + " functions",
+      c.done + " of " + c.total + (c.fromRunner ? " passing" : " done"), all));
+    var track = el("div", "step-track"), fill = el("span");
+    fill.style.width = c.done / c.total * 100 + "%";
+    track.appendChild(fill);
+    panel.appendChild(track);
 
-    panel.appendChild(el("h2", "step-h2 is-next", "The functions"));
-    var key = el("p", "step-lead");
-    key.appendChild(document.createTextNode("A rule beside a function is part of its test. "));
-    key.appendChild(el("b", null, "No NumPy"));
-    key.appendChild(document.createTextNode(" means plain Python, so that you see how it works inside. "));
-    key.appendChild(el("b", null, "No loops"));
-    key.appendChild(document.createTextNode(" means NumPy does the whole list at once. With no rule, anything that passes is fine."));
-    panel.appendChild(key);
-    panel.appendChild(exerciseRows(l));
-    panel.appendChild(el("p", "exfoot", c.fromRunner
+    var extra = tpl ? tpl.content.cloneNode(true) : document.createDocumentFragment();
+    var lead = extra.querySelector("[data-lead]");
+    if (lead) panel.appendChild(el("p", "step-lead", lead.textContent));
+
+    var kit = el("dl", "kit");
+    [["Write in", l.dir + "/exercises.py"], ["Test with", "progress " + l.id]].forEach(function (k) {
+      var pair = el("div"), dd = el("dd");
+      dd.appendChild(commandChip(k[1], "cmdchip plain"));
+      pair.appendChild(el("dt", null, k[0]));
+      pair.appendChild(dd);
+      kit.appendChild(pair);
+    });
+    panel.appendChild(kit);
+    panel.appendChild(fold("How to do an exercise, step by step", routine(l, c), !c.done));
+
+    panel.appendChild(implementRows(l, tpl));
+    panel.appendChild(el("p", "fn-foot", c.fromRunner
       ? "These results come from your test runner. This page never invents a pass."
       : "You tick these yourself, and they are saved in this browser."));
 
-    /* What this lesson adds. Its data-help marks where the general advice goes. */
-    var extra = tpl ? tpl.content.cloneNode(true) : document.createDocumentFragment();
-    var mount = extra.querySelector("[data-help]");
-    if (mount) mount.parentNode.replaceChild(helpBlock(), mount);
-    else extra.appendChild(helpBlock());
-    panel.appendChild(extra);
+    var folds = el("div", "folds");
+    folds.appendChild(fold("If you are stuck", helpBlock()));
+    /* What this lesson adds: each heading in its exercises.html is something to open. */
+    var into = null;
+    [].slice.call((extra.querySelector(".prose") || extra).children).forEach(function (n) {
+      if (n.tagName === "H2") {
+        into = el("div", "prose");
+        folds.appendChild(fold(n.textContent.trim(), into, all && /pass/.test(n.textContent)));
+      } else if (into && !n.querySelector("[data-for]")) into.appendChild(n);
+    });
+    panel.appendChild(folds);
   }
 
   /* The card that closes Compare, read at build time out of the lesson's own
@@ -1785,31 +2006,19 @@
     return box;
   }
 
-  function buildCompare(l, panel, tpl) {
+  function buildCompare(l, panel) {
     var cards = (l.solutions || []).length;
-    panel.appendChild(el("h2", "step-h2", cards ? "Compare your code with ours" : "How each function works"));
+    panel.appendChild(stepHead(cards ? "Compare your code with ours" : "How each function works"));
     panel.appendChild(el("p", "step-lead", cards
-      ? "Open your exercises.py beside this page. For each function, read the reasoning, open our code, " +
-        "and find one thing we did differently."
-      : "Open your exercises.py beside this page and check your reasoning against ours. Our own code " +
+      ? "Keep your exercises.py open beside this page. Open one function at a time, and find one thing " +
+        "that we did differently."
+      : "Keep your exercises.py open beside this page and check your reasoning against ours. Our own code " +
         "for this lesson is not published yet."));
 
-    /* The film that goes through the answers is offered here and nowhere else, so it is behind
-       the same gate as they are. */
-    if (l.answers) {
-      var film = el("div", "watch");
-      film.appendChild(filmRow(l, l.answers));
-      panel.appendChild(film);
-    }
-    if (cards) panel.appendChild(solutionCards(l));
-    if (tpl) {
-      var prose = tpl.content.cloneNode(true);
-      /* Whatever a card already shows is not repeated down here. */
-      if (cards) [].slice.call(prose.querySelectorAll("figure[data-solution]")).forEach(function (f) {
-        f.parentNode.removeChild(f);
-      });
-      panel.appendChild(cards ? fold("The same functions, explained at more length", prose) : prose);
-    }
+    /* The film of the answers is offered here and nowhere else, so it is behind the same gate as
+       they are. Each function has its own part of it, and this is the whole of it. */
+    if (l.answers) panel.appendChild(filmLine(l.answers, "Watch all " + cards + " in one film"));
+    panel.appendChild(compareRows(l));
 
     var closeTpl = document.getElementById("lesson-" + l.id + "-closeout");
     if (closeTpl) panel.appendChild(closeTpl.content.cloneNode(true));

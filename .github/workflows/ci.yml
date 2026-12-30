@@ -31,7 +31,7 @@ jobs:
         run: ruff check .
 
       - name: Every source file compiles
-        run: python -m compileall -q src lessons site/build.py site/formulas.py
+        run: python -m compileall -q src lessons site/build.py site/documents.py site/formulas.py
 
       # The exercises ship unsolved on purpose, so `pytest` is expected to fail on a
       # fresh clone. CI validates the scaffolding instead: that the curriculum file is
@@ -83,18 +83,19 @@ jobs:
           n = sum(v["tests_total"] for v in data["lessons"].values())
           print(f"ok: {len(data['lessons'])} lessons, {n} tests reported")
 
-      # site/index.html is generated. If someone edits it by hand, or edits the
-      # source and forgets to rebuild, the committed file stops matching its
-      # source — catch that here rather than shipping a stale page.
+      # site/index.html, ROADMAP.md and the table on each phase's page are generated.
+      # If someone edits one by hand, or edits the source and forgets to rebuild, the
+      # committed file stops matching its source — catch that here rather than
+      # shipping a stale page.
       - name: Site is rebuilt from source
         run: python site/build.py
 
       - name: Site build is committed
         shell: bash
         run: |
-          if ! git diff --quiet -- site/index.html; then
-            echo "::error::site/index.html differs from a fresh build. Run: python site/build.py"
-            git --no-pager diff --stat -- site/index.html
+          if ! git diff --quiet -- site/index.html ROADMAP.md 'lessons/*/README.md'; then
+            echo "::error::a generated file differs from a fresh build. Run: python site/build.py"
+            git --no-pager diff --stat -- site/index.html ROADMAP.md 'lessons/*/README.md'
             exit 1
           fi
           echo "ok: committed build matches source"

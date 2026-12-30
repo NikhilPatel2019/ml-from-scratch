@@ -43,7 +43,7 @@ var KIT = (function () {
     lines.forEach(function (l) {
       if (l.chapter) {
         if (chapters.length) { t = Math.ceil((t + 0.7) * fps) / fps; chapters[chapters.length - 1].to = t; }
-        chapters.push({ title: l.chapter, key: l.key, from: chapters.length ? t : 0 });
+        chapters.push({ title: l.chapter, key: l.key, exercise: l.exercise, from: chapters.length ? t : 0 });
         t += 0.7;
       }
       var known = spoken[l.id], seconds = known ? known.seconds : l.say.split(" ").length / 2.6;

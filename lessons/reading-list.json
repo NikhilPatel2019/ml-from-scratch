@@ -62,7 +62,7 @@
     },
     {
       "id": "andrej-karpathy-neural-networks-zero-to-hero",
-      "kind": "book",
+      "kind": "video",
       "title": "Andrej Karpathy, Neural Networks: Zero to Hero",
       "url": "https://karpathy.ai/zero-to-hero.html",
       "lessons": [],
@@ -83,6 +83,29 @@
       ],
       "by": "Zhang, Lipton, Li, Smola",
       "note": "A full textbook where every equation is followed by the code that runs it. The reference to reach for when you want depth on a specific method."
+    },
+    {
+      "id": "hands-on-machine-learning",
+      "kind": "book",
+      "title": "Hands-On Machine Learning (3rd edition)",
+      "lessons": [],
+      "phases": [
+        2,
+        3
+      ],
+      "by": "Aurélien Géron",
+      "note": "The best single practical book in the field."
+    },
+    {
+      "id": "the-hundred-page-machine-learning-book",
+      "kind": "book",
+      "title": "The Hundred-Page Machine Learning Book",
+      "lessons": [],
+      "phases": [
+        2
+      ],
+      "by": "Andriy Burkov",
+      "note": "Short and honest. Read it after phase 2."
     },
     {
       "id": "jay-alammar-the-illustrated-transformer",

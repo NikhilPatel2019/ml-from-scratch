@@ -29,5 +29,42 @@
       "semantic search python",
       "ml from scratch"
     ]
-  }
+  },
+  "parts": [
+    {
+      "exercise": "dot_loop",
+      "from": 43,
+      "to": 195
+    },
+    {
+      "exercise": "dot_numpy",
+      "from": 195,
+      "to": 284
+    },
+    {
+      "exercise": "magnitude_loop",
+      "from": 284,
+      "to": 369
+    },
+    {
+      "exercise": "magnitude",
+      "from": 369,
+      "to": 470
+    },
+    {
+      "exercise": "normalise",
+      "from": 470,
+      "to": 568
+    },
+    {
+      "exercise": "cosine_similarity",
+      "from": 568,
+      "to": 724
+    },
+    {
+      "exercise": "most_similar",
+      "from": 724,
+      "to": 865
+    }
+  ]
 }

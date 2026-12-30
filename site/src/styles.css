@@ -224,7 +224,9 @@ code, kbd { font-family: var(--f-mono); }
 }
 .rail-place:hover { color: var(--ink); background: var(--paper); }
 .rail-place[aria-current] { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
-.rail-place-n { flex: none; width: 10px; font-variant-numeric: tabular-nums; }
+.rail-place-n { flex: none; width: 13px; font-variant-numeric: tabular-nums; }
+.rail-parts { list-style: none; margin: 0 0 4px; padding: 0 0 0 21px; }
+.rail-places > .is-open > .rail-place { color: var(--ink); font-weight: 600; }
 .lid {
   font-family: var(--f-mono); font-size: 12px; line-height: 19px; flex: none; width: 30px;
   color: var(--accent-ink); font-variant-numeric: tabular-nums;
@@ -332,9 +334,33 @@ a.lrow:hover { background: var(--surface-2); color: var(--ink); }
   position: absolute; right: 10px; bottom: 10px; padding: 2px 8px; border-radius: 5px;
   background: rgba(16, 23, 30, .86); color: #fff; font: 500 13px/1.5 var(--f-body);
 }
-.film-frame { display: block; border: 0; border-radius: 10px; background: #10171E; }
-.film-frame.is-wide { width: 100%; aspect-ratio: 16 / 9; }
-.film-frame.is-tall { width: min(300px, 100%); aspect-ratio: 9 / 16; margin: 0 auto; }
+.player { border-radius: 10px; background: #10171E; overflow: hidden; }
+.player.is-tall { width: min(300px, 100%); margin: 0 auto; }
+.film-frame { display: block; border: 0; width: 100%; aspect-ratio: 16 / 9; background: #10171E; }
+.player.is-tall .film-frame { aspect-ratio: 9 / 16; }
+/* The controls: under the picture, and there only while the mouse is on the film. */
+.player-bar { display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 8px; color: #fff; opacity: 0; transition: opacity .15s; }
+.player:hover .player-bar, .player-bar:has(:focus-visible) { opacity: 1; }
+.bar-btn { appearance: none; border: 0; background: none; color: inherit; cursor: pointer; flex: none; width: 36px; height: 36px; border-radius: 7px; display: grid; place-items: center; font: 600 13.5px/1 var(--f-body); }
+.bar-btn:hover { background: rgba(255, 255, 255, .14); }
+.bar-btn:focus-visible, .bar-slide:focus-visible { outline: 2px solid #7FD8E5; outline-offset: -2px; }
+.bar-btn.is-text { width: 46px; }
+.bar-btn.is-cc { width: 38px; }
+.bar-btn[aria-pressed="true"] { box-shadow: inset 0 -3px 0 -1px #4FC3D4; }
+.bar-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bar-btn svg.is-play, .bar-btn svg.is-pause { fill: currentColor; stroke: none; }
+.bar-time { flex: none; margin: 0 6px 0 10px; font: 13.5px/1 var(--f-body); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .86); }
+.bar-slide { appearance: none; flex: 1; min-width: 0; height: 36px; margin: 0 0 0 6px; background: none; cursor: pointer; border-radius: 7px; }
+.bar-slide::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #4FC3D4 var(--at, 0%), rgba(255, 255, 255, .28) 0); }
+.bar-slide::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; }
+.bar-slide::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); }
+.bar-slide::-moz-range-progress { height: 4px; border-radius: 2px; background: #4FC3D4; }
+.bar-slide::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.player.is-tall .bar-btn.is-text { display: none; }
+/* Full screen the mouse is always on the film, so there it has to be on the strip itself. */
+.player:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+.player:fullscreen .film-frame { flex: 1; aspect-ratio: auto; }
+.player:fullscreen .player-bar:not(:hover):not(:has(:focus-visible)) { opacity: 0; }
 .film-title { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); }
 .hero-film { margin: 0; min-width: 0; }
 .hero-film figcaption { margin-top: 12px; }
@@ -933,7 +959,7 @@ figcaption {
 
 
 /* ============================================================
-   real test results (HANDOFF step 5)
+   real test results
    ============================================================ */
 
 .pastebox {
@@ -988,49 +1014,43 @@ figcaption {
 }
 .lesson-lede { font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 11px 0 0; max-width: 62ch; }
 
-/* Tabs joined to the band below them: 1px of overlap, and the active one
-   carries an inset top rule in accent, or --active where a gate is waiting. */
-.stepper { display: flex; gap: 5px; margin-top: 24px; padding-bottom: 1px; overflow-x: auto; scrollbar-width: none; }
-.stepper::-webkit-scrollbar { display: none; }
+/* The three steps, in the bar that stays in view. The one you are on is underlined. */
+.stepper { display: flex; align-self: stretch; margin-left: -14px; }
 .step-btn {
-  appearance: none; cursor: pointer; text-align: left; font-family: var(--f-body);
-  padding: 11px 18px 13px; border-radius: 10px 10px 0 0; min-width: 160px; flex: none;
-  border: 1px solid var(--rule); border-bottom: 0; margin-bottom: -1px;
-  background: var(--paper); color: var(--ink-3);
+  appearance: none; border: 0; background: none; cursor: pointer; font-family: var(--f-body);
+  display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 44px; white-space: nowrap;
+  color: var(--ink-2); border-top: 3px solid transparent; border-bottom: 3px solid transparent;
 }
-.step-btn.is-done { color: var(--done); }
-.step-btn.on {
-  background: var(--surface); color: var(--ink);
-  border-color: var(--rule-firm); box-shadow: inset 0 2px 0 var(--accent);
-}
-.step-btn.on.is-warn {
-  border-color: color-mix(in srgb, var(--active) 42%, transparent);
-  box-shadow: inset 0 2px 0 var(--active);
-}
-.step-n { display: block; font-size: 13px; margin-top: 1px; color: var(--ink-3); }
-.step-label { display: block; font-size: 15.5px; font-weight: 600; }
+.step-btn:hover { color: var(--ink); }
+.step-btn:hover .step-label { text-decoration: underline; text-underline-offset: 4px; }
+.step-btn.on { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.step-btn.on:hover .step-label { text-decoration: none; }
+.step-btn:focus-visible { outline-offset: -3px; }
+.step-label { font-size: 15.5px; font-weight: 600; }
+.step-n { font-size: 13px; color: var(--ink-3); }
+.step-btn.is-done .step-n { color: var(--done); font-weight: 600; }
 
 .lesson-band { background: var(--surface); min-height: 520px; }
 .lesson-inner { max-width: 1060px; padding: 32px 40px 70px; }
 
-/* Under the steps, and then under the top of the window for as long as the lesson lasts. */
+/* Under the title, and then under the top of the window for as long as the lesson lasts. */
 .lesson-bar {
-  position: sticky; top: 53px; z-index: 20; background: var(--surface);
+  position: sticky; top: 53px; z-index: 20; background: var(--surface); margin-top: 24px;
   border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
 }
 .lesson-bar-in {
-  max-width: 1060px; height: 46px; padding: 0 40px;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: center;
+  max-width: 1060px; height: 52px; padding: 0 40px;
+  display: flex; justify-content: space-between; gap: 20px; align-items: center;
 }
-.bar-go { justify-self: start; max-width: 100%; min-height: 44px; display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--ink-2); text-decoration: none; }
-.bar-go.is-next { justify-self: end; color: var(--accent-ink); font-weight: 600; }
-.bar-go:hover .bar-t { text-decoration: underline; }
-.bar-go:not(.is-next)::before, .bar-go.is-next::after {
-  content: ""; width: 7px; height: 7px; flex: none; margin: 0 3px;
-  border-right: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor; transform: rotate(135deg);
+.bar-parts { display: flex; align-items: center; min-width: 0; margin-right: -12px; }
+.bar-go { width: 40px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--ink-2); }
+.bar-go:not(.is-off):hover { background: var(--surface-2); color: var(--accent-ink); }
+.bar-go.is-off { color: var(--rule-firm); }
+.bar-go::before {
+  content: ""; width: 8px; height: 8px; margin-left: 4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(135deg);
 }
-.bar-go.is-next::after { transform: rotate(-45deg); }
-.bar-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-go.is-next::before { margin: 0 4px 0 0; transform: rotate(-45deg); }
 .bar-menu { position: relative; min-width: 0; }
 .bar-menu > summary {
   cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -1045,7 +1065,7 @@ figcaption {
 .bar-n { flex: none; color: var(--ink-3); }
 .bar-here { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-menu > ol {
-  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); margin: 0; padding: 6px; list-style: none;
+  position: absolute; top: calc(100% + 6px); right: 0; margin: 0; padding: 6px; list-style: none;
   width: max-content; min-width: 100%; max-width: calc(100vw - 32px); max-height: calc(100vh - 130px); overflow-y: auto;
   background: var(--surface); border: 1px solid var(--rule-firm); border-radius: 10px; box-shadow: var(--shadow-lg);
 }
@@ -1056,7 +1076,7 @@ figcaption {
 /* ---------- step 1: videos ---------- */
 .watch { display: grid; gap: 12px; margin-bottom: 40px; }
 .watch-why { display: block; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); margin-top: 4px; max-width: 64ch; }
-.watch .film, .watch .film-frame.is-wide { max-width: 640px; }
+.watch .film, .watch .player.is-wide { max-width: 640px; }
 .watch .film-title { margin-top: 12px; }
 
 /* A link to someone else's video or page. */
@@ -1094,42 +1114,95 @@ figcaption {
 .routine li:last-child { padding-bottom: 0; }
 .routine h3 { font-family: var(--f-body); font-size: 16px; line-height: 28px; }
 .routine p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 62ch; }
-.routine .cmdchip { margin-top: 10px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 
-.exrows {
-  display: grid; gap: 1px; margin-top: 18px; background: var(--rule);
-  border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+/* ---------- the functions of a lesson: Implement and Compare are the same list ---------- */
+.panel.is-list { max-width: 800px; }
+.step-track { height: 4px; margin-top: 14px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.step-track span { display: block; height: 100%; background: var(--done); }
+
+/* The two things you copy. */
+.kit { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 22px 0 0; }
+.kit > div { min-width: 0; max-width: 100%; }
+.kit dt { font-size: 14px; color: var(--ink-3); margin-bottom: 6px; }
+.kit dd { margin: 0; }
+.kit .cmdchip { max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+.kit + .fold { margin-top: 22px; }
+
+.fns { margin-top: 26px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.fn + .fn { border-top: 1px solid var(--rule); }
+.fn { scroll-margin-top: 116px; }
+.fn-top { display: flex; align-items: stretch; }
+.fn-tick { appearance: none; border: 0; background: none; cursor: pointer; flex: none; width: 54px; padding: 18px 0 0 20px; display: flex; align-items: flex-start; }
+.fn-tick::before {
+  content: ""; width: 22px; height: 22px; border-radius: 6px; flex: none; border: 1.5px solid var(--ink-3); background: var(--surface);
 }
-.exrow {
-  background: var(--surface); padding: 12px 16px; display: flex; gap: 12px;
-  align-items: flex-start; width: 100%; border: 0; cursor: pointer;
-  font-family: var(--f-body); text-align: left; transition: background .15s;
+.fn-tick:not(:disabled):hover::before { border-color: var(--done); background: var(--done-wash); }
+.fn-tick[aria-pressed="true"] { font-size: 0; }
+.fn-tick[aria-pressed="true"]::before {
+  content: "✓"; display: grid; place-items: center; font: 600 14px/1 var(--f-body);
+  color: var(--on-accent); background: var(--done); border-color: var(--done);
 }
-.exrow:hover { background: var(--surface-2); }
-.exrow:focus-visible { outline-offset: -2px; }
-.exbox {
-  width: 20px; height: 20px; border-radius: 5px; flex: none; display: grid;
-  place-items: center; font-size: 12px; margin-top: 1px; color: var(--on-accent);
-  background: var(--surface); border: 1.5px solid var(--ink-3);
+.fn-tick:disabled { cursor: default; }
+.fn-head {
+  appearance: none; border: 0; background: none; cursor: pointer; font-family: var(--f-body); text-align: left;
+  flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 14px; padding: 15px 20px; color: var(--ink);
 }
-.exrow.is-optional .exbox { border-style: dashed; }
-.exrow.is-on .exbox { background: var(--done); border-color: var(--done); }
-.exrow.is-runner .exbox { box-shadow: 0 0 0 2px color-mix(in srgb, var(--done) 22%, transparent); }
-.exn { font-family: var(--f-mono); font-size: 13px; line-height: 22px; color: var(--ink-3); flex: none; width: 12px; }
-.exbody { min-width: 0; flex: 1; }
-.exhead { display: flex; gap: 9px; align-items: baseline; flex-wrap: wrap; }
-.exname { font-family: var(--f-mono); font-size: 14.5px; font-weight: 500; line-height: 22px; color: var(--ink); }
-.exopt { font-size: 13px; color: var(--ink-3); }
-.exsum { display: block; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
-.exmsg {
-  display: block; font-family: var(--f-mono); font-size: 12px; line-height: 1.5;
-  color: var(--danger); margin-top: 5px; word-break: break-word;
+.fn-tick + .fn-head { padding-left: 10px; }
+.fn-head:hover .fn-name { text-decoration: underline; text-underline-offset: 4px; }
+.fn-head:focus-visible, .fn-tick:focus-visible { outline-offset: -3px; }
+.fn-head::after {
+  content: ""; width: 8px; height: 8px; flex: none; margin: 7px 4px 0 0;
+  border-right: 1.75px solid var(--ink-3); border-bottom: 1.75px solid var(--ink-3); transform: rotate(45deg); transition: transform .18s;
 }
-.exbans { font-size: 13.5px; line-height: 22px; color: var(--ink-3); flex: none; }
-.exfoot { margin: 10px 0 0; font-size: 14px; color: var(--ink-3); line-height: 1.6; }
-.exfoot + .prose { margin-top: 44px; }
+.fn.is-open .fn-head::after { transform: rotate(225deg); margin-top: 11px; }
+.fn-n { font-size: 15px; line-height: 26px; color: var(--ink-3); flex: none; width: 12px; font-variant-numeric: tabular-nums; }
+.fn-text { flex: 1; min-width: 0; }
+.fn-name { font-family: var(--f-mono); font-size: 16px; font-weight: 600; line-height: 26px; overflow-wrap: anywhere; }
+.fn-sum { display: block; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.fn-sum::first-letter { text-transform: uppercase; }
+.fn-right { flex: none; font-size: 14px; line-height: 26px; color: var(--ink-3); }
+.fn.is-done .fn-name { color: var(--ink-2); font-weight: 500; }
+.fn-msg { margin: 0; padding: 0 20px 14px 90px; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; color: var(--danger); overflow-wrap: anywhere; }
+
+.fn-body { padding: 2px 24px 26px 46px; }
+.fn-tick ~ .fn-head { min-height: 56px; }
+.fn-top:has(.fn-tick) + .fn-body { padding-left: 90px; }
+.fn-p { display: block; margin: 10px 0 0; font-size: 16px; line-height: 1.65; color: var(--ink); max-width: 66ch; }
+.fn-p code, .fn-list code { font-family: var(--f-mono); font-size: .9em; }
+.fn-k { font-family: var(--f-body); font-size: 15px; font-weight: 600; margin: 24px 0 0; color: var(--ink); }
+.fn-k + .fn-p, .fn-k + .fn-list { margin-top: 6px; }
+.fn-list { margin: 8px 0 0; padding-left: 1.2em; font-size: 15.5px; line-height: 1.6; color: var(--ink); max-width: 66ch; }
+.fn-list li + li { margin-top: 6px; }
+.fn-code {
+  margin: 12px 0 0; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper);
+  font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; overflow-x: auto; color: var(--ink);
+}
+.fn-code + .fn-p { margin-top: 14px; }
+.fn-code code { background: none; padding: 0; }
+.fn-body > .diagram { margin: 20px 0 0; max-width: 620px; }
+.fn-body > .fold { margin-top: 24px; background: var(--paper); }
+.fn-body > .prose { font-size: 16px; }
+.fn-foot { margin: 10px 0 0; font-size: 14px; color: var(--ink-3); line-height: 1.6; }
+
+.folds { display: grid; gap: 10px; margin-top: 34px; }
+.fold-body > .prose { font-size: 16px; }
+.fold-body > .prose > :first-child { margin-top: 0; }
+
+/* A film in one line: the whole of it, or the part about one function. */
+.film-line {
+  appearance: none; cursor: pointer; display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 12px;
+  padding: 10px 16px 10px 10px; border: 1px solid var(--rule-firm); border-radius: 10px; background: var(--paper);
+  font: 600 15px/1.4 var(--f-body); color: var(--ink); text-align: left;
+}
+.film-line:hover { border-color: var(--accent); }
+.film-line-go { width: 34px; height: 34px; border-radius: 50%; flex: none; background: #0E6B78; display: grid; place-items: center; }
+.film-line-go::after { content: ""; margin-left: 3px; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.film-line-len { margin-left: auto; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.step-lead + .film-line { margin-top: 20px; }
+.panel.is-list .player { margin-top: 12px; }
 
 .notebox { margin-top: 16px; padding: 18px 20px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); }
+.notebox + .outside { margin-top: 24px; }
 .notebox h3 { font-family: var(--f-body); font-size: 16px; }
 .notebox p { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 66ch; }
 .notebox code { font-family: var(--f-mono); font-size: .9em; }
@@ -1150,32 +1223,10 @@ figcaption {
   text-decoration: none;
 }
 .btn-quiet:hover { color: var(--ink); border-color: var(--ink-3); }
-/* ---------- step 3: the gate, then one solution per exercise ---------- */
+/* ---------- step 3: the gate ---------- */
 .gate p { margin: 12px 0 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 66ch; }
 .gate code { font-family: var(--f-mono); font-size: .9em; color: var(--ink); }
 .gate-row { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
-
-.solutions { display: grid; gap: 16px; margin-top: 24px; }
-.solution-card {
-  border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--surface);
-  scroll-margin-top: 116px;
-}
-.sol-head { padding: 18px 20px; }
-.sol-top { font-family: var(--f-body); font-weight: 400; display: flex; gap: 4px 12px; align-items: baseline; flex-wrap: wrap; }
-.sol-name { font-family: var(--f-mono); font-size: 16px; font-weight: 600; color: var(--ink); }
-.sol-headline { font-size: 15px; color: var(--ink-3); line-height: 1.45; }
-.sol-mech, .sol-trap { margin: 10px 0 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-2); max-width: 68ch; }
-.sol-trap b, .sol-why b { font-weight: 600; color: var(--ink); }
-/* The figure sits between the reasoning and the code, because it explains the
-   first and you are meant to have seen it before you ask for the second. */
-.sol-figure { padding: 0 20px 18px; }
-.sol-figure .diagram { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; max-width: 600px; }
-.sol-figure figcaption { max-width: 68ch; }
-.solution-card pre {
-  margin: 0; padding: 4px 20px 16px; border: 0; border-radius: 0; background: none;
-  font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; overflow-x: auto; color: var(--ink);
-}
-.sol-why { margin: 0; padding: 0 20px 18px; font-size: 15px; line-height: 1.65; color: var(--ink-2); max-width: 74ch; }
 
 .lesson-foot {
   margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--rule);
@@ -1206,7 +1257,6 @@ figcaption {
   font-family: var(--f-body); font-size: 13.5px; line-height: 1.4; color: var(--ink-3);
   padding: 5px 10px; border-left: 2px solid transparent;
 }
-.side-link.is-code { font-family: var(--f-mono); font-size: 13px; }
 .side-link:hover { color: var(--ink-2); }
 .side-link.on { color: var(--accent-ink); font-weight: 500; border-left-color: var(--accent); }
 .side-list { margin: 10px 0 0; padding: 0 0 0 16px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
@@ -1215,24 +1265,20 @@ figcaption {
 /* Closed until it is wanted: the same chevron everywhere. */
 .fold { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
 .lesson-inner > .fold { margin-top: 32px; }
-.solutions + .fold { margin-top: 16px; }
-.fold > summary, .sol-code > summary {
+.fold > summary{
   cursor: pointer; list-style: none; padding: 14px 20px; font-size: 15px; font-weight: 600; color: var(--ink);
   display: flex; align-items: center; gap: 12px;
 }
-.sol-code { border-top: 1px solid var(--rule); }
-.sol-code > summary { color: var(--accent-ink); }
-.fold > summary:hover, .sol-code > summary:hover { background: var(--surface-2); }
-.fold > summary:focus-visible, .sol-code > summary:focus-visible { outline-offset: -2px; }
-.fold > summary::-webkit-details-marker, .sol-code > summary::-webkit-details-marker { display: none; }
-.fold > summary::before, .sol-code > summary::before {
+.fold > summary:hover{ background: var(--surface-2); }
+.fold > summary:focus-visible{ outline-offset: -2px; }
+.fold > summary::-webkit-details-marker{ display: none; }
+.fold > summary::before{
   content: ""; width: 7px; height: 7px; flex: none;
   border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3);
   transform: rotate(-45deg); transition: transform .18s;
 }
-.fold[open] > summary::before, .sol-code[open] > summary::before { transform: rotate(45deg); }
+.fold[open] > summary::before{ transform: rotate(45deg); }
 .fold-body { padding: 4px 20px 20px; }
-.fold-lead { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); max-width: 66ch; }
 
 @media (max-width: 1080px) {
   .step-cols { grid-template-columns: minmax(0, 1fr); gap: 26px; }
@@ -1242,19 +1288,27 @@ figcaption {
 @media (max-width: 720px) {
   .lesson-head { padding: 22px 20px 0; }
   .lesson-inner { padding: 26px 20px 60px; }
-  /* No room for three names: the arrows keep theirs for screen readers. */
-  .lesson-bar-in { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; padding: 0 8px; }
-  .bar-go { width: 44px; justify-content: center; }
-  .bar-t { display: none; }
+  /* Two rows. While you read, the row with the parts is the one that stays. */
+  .lesson-bar-in { height: auto; padding: 0; gap: 0; flex-direction: column; align-items: stretch; }
+  .stepper { margin: 0; height: 46px; }
+  .step-btn { flex: 1 1 auto; justify-content: center; padding: 0 6px; }
+  .lesson-bar.has-parts { top: 7px; }
+  .bar-parts { margin: 0; padding: 0 6px; height: 46px; justify-content: space-between; border-top: 1px solid var(--rule); }
+  .bar-menu > ol { right: auto; left: 50%; transform: translateX(-50%); }
   .tiles-wrap, .pixels, .neuron { grid-template-columns: minmax(0, 1fr); }
   .tiles, .px-grid { max-width: 300px; }
-  .exrow { flex-wrap: wrap; gap: 2px 12px; }
-  .exbody { flex-basis: calc(100% - 68px); }
-  .exbans { padding-left: 56px; }
+  .fn-tick { width: 44px; padding-left: 14px; }
+  .fn-head { padding: 15px 14px; gap: 10px; flex-wrap: wrap; position: relative; padding-right: 36px; }
+  .fn-tick + .fn-head { padding-left: 6px; }
+  .fn-head::after { position: absolute; right: 14px; top: 16px; }
+  .fn-text { flex-basis: calc(100% - 30px); }
+  .fn-right { padding-left: 22px; line-height: 1.5; }
+  .fn-body, .fn-top:has(.fn-tick) + .fn-body { padding: 0 16px 22px; }
+  .fn-msg { padding: 0 16px 14px; }
 }
 
 /* ============================================================
-   search palette (HANDOFF step 8)
+   search palette
    ============================================================ */
 .searchbtn { gap: 8px; }
 .searchbtn kbd {
@@ -1314,9 +1368,8 @@ figcaption {
 @media (max-width: 560px) {
   .film-play { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   .film-play::after { left: 18px; top: 14px; border-width: 9px 0 9px 14px; }
-  .stepper { gap: 4px; }
-  .step-btn { flex: 1 1 0; min-width: 0; padding: 10px 8px 12px; }
-  .step-label { font-size: 14px; }
+  .step-label { font-size: 14.5px; }
+  .step-btn { gap: 5px; }
   .step-n { font-size: 12.5px; }
   .prose { font-size: 16px; }
   .widget-body { padding: 14px; }

@@ -11,8 +11,8 @@ Lessons are authored as a directory of sections:
     site/src/lessons/1.1/lesson.html       step 1, Read
     site/src/lessons/1.1/exercises.html    step 2, Implement
     site/src/lessons/1.1/walkthrough.html  step 3, Compare
-    site/src/lessons/1.1/closeout.html     step 4, Close out
-    site/src/lessons/1.1/resources.html    footer
+    site/src/lessons/1.1/closeout.html     the end of step 3
+    site/src/lessons/1.1/resources.html    links to read next
 
 Only the sections that exist are emitted, so a lesson with no stretch material
 simply has no Compare step.
@@ -21,7 +21,8 @@ Curriculum data is read from lessons/curriculum.json — the same file the
 progress command uses — so the site and the dashboard can never disagree about
 what lessons exist.
 
-Maths is written as LaTeX in <tex> and set by formulas.py.
+Maths is written as LaTeX in <tex> and set by formulas.py. The documents that repeat the
+curriculum, ROADMAP.md and the table on each phase's page, are written by documents.py.
 
     python site/build.py
 """
@@ -34,8 +35,10 @@ import html
 import json
 import re
 import sys
+import textwrap
 from pathlib import Path
 
+from documents import write_documents
 from formulas import set_formulas
 
 SITE = Path(__file__).resolve().parent
@@ -204,8 +207,30 @@ def lesson_exercises(lesson_dir: Path) -> list[dict]:
             summary = told.get(node.name, summary)
         optional = node.name == "benchmark" or "stretch" in doc.lower()[:80]
         out.append({"name": node.name, "summary": summary, "optional": optional,
-                    "forbids": bans.get(node.name, [])})
+                    "forbids": bans.get(node.name, []), "doc": description(doc)})
     return [e for e in out if e["name"] != "benchmark"]
+
+
+def description(doc: str) -> list[dict]:
+    """What a function must do: its docstring after the first line, which is its summary.
+
+    Indented lines are examples and keep their layout. Everything else is prose, in the shape
+    app.js's `sentence()` takes.
+    """
+    out: list[dict] = []
+    for block in re.split(r"\n[ \t]*\n", "\n".join(doc.strip().splitlines()[1:]).strip("\n")):
+        lines = [line for line in block.splitlines() if line.strip()]
+        if not lines:
+            continue
+        if all(line.startswith(" ") for line in lines):
+            code = textwrap.dedent("\n".join(lines))
+            if out and "code" in out[-1]:
+                out[-1]["code"] += "\n\n" + code
+            else:
+                out.append({"code": code})
+        else:
+            out.append({"text": code_spans(" ".join(" ".join(lines).split()))})
+    return out
 
 
 def stretch_note(lesson_dir: Path, run_dir: str) -> dict | None:
@@ -289,13 +314,24 @@ def published_videos(answers: bool = False) -> dict[str, dict]:
             continue
         if video["lesson"] in out:
             sys.exit(f"{path}: lesson {video['lesson']} already has a video")
-        film = {**{k: video[k] for k in ("title", "why", "seconds")}, "youtube": ids}
+        film = {**{k: video[k] for k in ("title", "why", "seconds", "parts") if k in video}, "youtube": ids}
         # Its picture travels inside the page, so opening a lesson asks nothing of YouTube.
         poster = path.with_name("poster.webp")
         if poster.exists():
             film["poster"] = "data:image/webp;base64," + base64.b64encode(poster.read_bytes()).decode("ascii")
         out[video["lesson"]] = film
     return out
+
+
+def check_names(les: dict, folder: Path) -> None:
+    """A test note or a part of a film that names an exercise has to name one that exists."""
+    known = {e["name"] for e in les.get("exercises", [])}
+    page = folder / "exercises.html"
+    said = re.findall(r'data-for="([^"]*)"', page.read_text(encoding="utf-8")) if page.exists() else []
+    used = {name for names in said for name in names.split()}
+    used |= {p["exercise"] for p in les.get("answers", {}).get("parts", [])}
+    if used - known:
+        sys.exit(f"{les['id']}: no exercise called {sorted(used - known)}")
 
 
 def main() -> int:
@@ -351,6 +387,7 @@ def main() -> int:
                     les["video"] = videos[les["id"]]
                 if les["id"] in answers:
                     les["answers"] = answers[les["id"]]
+                check_names(les, SRC / "lessons" / les["id"])
                 # The Compare step closes by pointing at the lesson's own
                 # stretch file. No stretch.py, no card.
                 if les["dir"]:
@@ -397,6 +434,9 @@ def main() -> int:
     ]
 
     OUT.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+
+    reading = json.loads((ROOT / "lessons" / "reading-list.json").read_text(encoding="utf-8"))["items"]
+    write_documents(ROOT, curriculum, reading)
 
     print(f"built {OUT.relative_to(ROOT)}")
     print(f"  {total} lessons, {len(sections)} with content")

@@ -1,14 +1,6 @@
 <div class="prose">
 
-<h3>1 and 2 — the dot product, by hand and vectorised</h3>
-
-<p>Exercise 1 is the definition as an algorithm: walk both lists together, multiply each pair, accumulate. The stepper on the Read step is exactly what your loop does, one iteration per click. The length check matters because the operation is <em>undefined</em> for mismatched lengths — there is no sensible answer, so failing loudly beats guessing.</p>
-
-<p>Exercise 2 is the same result with the loop pushed into compiled C. Worth knowing: <code>np.dot</code> and <code>np.matmul</code> (also spelled <code>@</code>) agree for 1-D inputs but diverge for higher dimensions — <code>np.dot</code> sums over the last axis of one and the second-to-last of the other, while <code>matmul</code> broadcasts stacks of matrices. For two vectors, either is right.</p>
-
-<h3>3 and 4 — magnitude is just Pythagoras</h3>
-
-<p>Nothing new is happening here. The length of <code>[3, 4]</code> is the hypotenuse of a right triangle with legs 3 and 4.</p>
+<!-- A figure goes into the row of the function it is tagged with. The reasoning is in solutions.json. -->
 
 <figure class="diagram" data-solution="3">
 <svg viewBox="0 0 620 258" role="img" aria-label="The vector 3,4 drawn as the hypotenuse of a right triangle with legs of length 3 and 4, giving a length of 5 by Pythagoras, and a note that the same formula extends unchanged to any number of dimensions.">
@@ -38,12 +30,6 @@
 </svg>
 <figcaption>The rule is the same for a vector of any length. With 4096 components there are more terms under the root, and nothing else changes.</figcaption>
 </figure>
-
-<p>Exercise 4 is the same sum, vectorised. <code>np.linalg.norm</code> exists and does it in one call — but write it out at least once, because seeing <code>square</code>, <code>sum</code> and <code>sqrt</code> compose is how the vectorised style starts to feel natural.</p>
-
-<h3>5 — normalise: keep the direction, throw away the length</h3>
-
-<p>Dividing a vector by its own magnitude leaves it pointing exactly where it was, with length precisely 1. Every such vector lands on the unit circle.</p>
 
 <figure class="diagram" data-solution="5">
 <svg viewBox="0 0 620 290" role="img" aria-label="The vector 3,4 of length 5 shrunk along the same ray onto the unit circle, becoming 0.6,0.8 with length 1 and the same direction.">
@@ -77,16 +63,6 @@
 </svg>
 <figcaption>Both arrows point the same way, and the shorter one has length 1. The zero vector has no direction to keep, so an error is the honest answer.</figcaption>
 </figure>
-
-<h3>6 — cosine similarity, and why the division works</h3>
-
-<p>One identity sits underneath the whole exercise:</p>
-
-<div class="figure">
-<pre>a · b  =  |a| × |b| × cos θ</pre>
-</div>
-
-<p>The dot product was never purely about agreement — it is agreement <strong>scaled by both lengths</strong>. That is precisely the flaw demonstrated earlier: pressing <span class="mono">× 2</span> doubles the number without turning the arrows at all. Divide both sides by <code>|a| × |b|</code> and the lengths cancel, leaving the angle alone. You are not inventing a metric; you are rearranging an identity to isolate what you actually wanted.</p>
 
 <figure class="diagram" data-solution="6">
 <svg viewBox="0 0 620 326" role="img" aria-label="Two routes to the same number: dividing a dot product by both magnitudes, or normalising both vectors first and then taking their dot product.">
@@ -139,13 +115,9 @@
 <figcaption>Normalising sets both lengths to 1, so for unit vectors the dot product already is the cosine, with nothing left to divide out. Exercises 5 and 6 are the same operation in different clothes. Production vector databases exploit exactly this: they store embeddings pre-normalised so that search becomes a bare dot product with no division at query time.</figcaption>
 </figure>
 
-<p>The name is not decoration either. cos(0°) = 1, cos(90°) = 0, cos(180°) = −1 — the function already had the range and the meaning we wanted. Nobody designed that; it fell out.</p>
+<h2>6 — where the name comes from</h2>
 
-<h3>7 — search, and the version you have not written yet</h3>
-
-<p>Exercise 7 is short because exercise 6 did the work. The one piece of Python worth pinning down is <code>max(scores, key=scores.get)</code>: iterating a dict yields its <strong>keys</strong>, and <code>key=</code> changes what gets <em>compared</em>, not what gets <em>returned</em>. So the comparison runs over scores while the return value is a name. Reaching for <code>max(d.values())</code> instead gives you <code>0.998</code> with no way back to which item earned it.</p>
-
-<p>That solution is the definition. It is not the implementation a real system uses.</p>
+<p>cos(0°) is 1, cos(90°) is 0 and cos(180°) is −1. Those are the three scores you want for the same direction, for nothing in common, and for opposite directions, so the angle's own cosine is the score.</p>
 
 <figure class="diagram" data-solution="7">
 <svg viewBox="0 0 620 266" role="img" aria-label="Stacking every library vector into a matrix turns a loop of separate dot products into one matrix-vector multiplication that scores every item at once.">

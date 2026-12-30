@@ -2,6 +2,7 @@
  *
  *   node videos/render.mjs what-a-matrix-does                  every shape the scene has
  *   node videos/render.mjs what-a-matrix-does --only flat,ml   redraw those chapters, keep the rest
+ *   node videos/render.mjs what-a-matrix-does --words          only write the title, description and subtitles again
  *   node videos/render.mjs what-a-matrix-does --resume         carry on after an interruption: draw only what is missing
  *   node videos/render.mjs what-a-matrix-does --sound          new sound on the pictures from last time
  *   node videos/render.mjs what-a-matrix-does --stills 2,9,21  a few seconds as pictures, to check first
@@ -26,7 +27,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const [name, ...flags] = process.argv.slice(2);
 const folder = join(HERE, name || "");
 if (!name || !existsSync(join(folder, "scene.js"))) {
-  throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--only key,key | --resume | --sound | --stills 1,2,3]");
+  throw new Error("usage: node videos/render.mjs <folder in videos/> [--wide | --tall] [--only key,key | --resume | --sound | --words | --stills 1,2,3]");
 }
 const value = (flag) => (flags.includes(flag) ? flags[flags.indexOf(flag) + 1].split(",") : null);
 
@@ -250,10 +251,11 @@ function describe() {
   const about = join(folder, "video.json");
   if (!existsSync(about)) return;
   const video = JSON.parse(readFileSync(about, "utf8"));
-  if (video.seconds !== scene.duration) {
-    video.seconds = scene.duration;
-    writeFileSync(about, `${JSON.stringify(video, null, 2)}\n`);
-  }
+  /* A film of the answers has a part for each exercise, and the page plays that part beside it. */
+  const parts = (scene.chapters ?? []).filter((c) => c.exercise)
+    .map((c) => ({ exercise: c.exercise, from: Math.floor(c.from), to: Math.floor(c.to) }));
+  const found = { ...video, seconds: scene.duration, ...(parts.length ? { parts } : {}) };
+  if (JSON.stringify(found) !== JSON.stringify(video)) writeFileSync(about, `${JSON.stringify(found, null, 2)}\n`);
   /* A film has the number of its lesson, on YouTube as on the site. A Short adds its own place in
      that lesson, so no two have the same number: the third Short of lesson 1.1 is 1.1.3. */
   const lesson = video.trailer_for ? `${filmOf(video.trailer_for).lesson}.${video.number}` : video.lesson;
@@ -269,6 +271,7 @@ function describe() {
 
 try {
   if (flags.includes("--stills")) await renderStills(value("--stills"));
+  else if (flags.includes("--words")) describe();
   else {
     await renderPictures();
     await addSound();

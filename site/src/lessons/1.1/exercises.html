@@ -1,10 +1,10 @@
 <div class="prose">
 
-<h2>How to approach them</h2>
+<p data-lead>The first four functions are two pairs. Each pair does the same maths twice: once by hand, so you know how it works, and once with NumPy, so you can use it at full speed. The last three build on them.</p>
 
-<p>The first four functions are two pairs. Each pair does the same maths twice: once by hand, so you know how it works, and once with NumPy, so you can use it at full speed. The last three build on them.</p>
+<h2>What an empty function looks like</h2>
 
-<p>Every function arrives empty, like this one:</p>
+<p>Every function arrives like this one:</p>
 
 <div class="codeblock">
 <div class="cap">exercises.py — the only file you edit</div>
@@ -22,18 +22,15 @@
 
 <p>The text between the triple quotes is called a docstring, and it is the full description of what the function must do. The last line holds the place for your code.</p>
 
-<h2>What the tests check</h2>
-
-<ul>
-  <li><strong>Lists of different lengths are refused.</strong> <code>dot_loop([1, 2], [1, 2, 3])</code> must raise a <code>ValueError</code>, because there is nothing to multiply the 3 by.</li>
-  <li><strong>Perpendicular vectors give zero.</strong> <code>dot_loop([1, -1], [1, 1])</code> is <code>0</code>.</li>
-  <li><strong>A normalised vector has length 1.</strong> This is measured on a vector of four numbers as well as on <code>[3, 4]</code>.</li>
-  <li><strong>The zero vector cannot be normalised.</strong> It has no direction to keep, so <code>normalise</code> must raise a <code>ValueError</code>.</li>
-  <li><strong>Cosine similarity ignores length.</strong> The same direction gives <code>1</code>, perpendicular gives <code>0</code> and opposite gives <code>-1</code>, however long the two vectors are.</li>
-  <li><strong>The search finds the closest topic.</strong> Given a vector close to the one for Python, <code>most_similar</code> must answer <code>python</code>.</li>
+<!-- Each line goes beside the function it names, on the page. -->
+<ul hidden>
+  <li data-for="dot_loop"><strong>Lists of different lengths are refused.</strong> <code>dot_loop([1, 2], [1, 2, 3])</code> must raise a <code>ValueError</code>, because there is nothing to multiply the 3 by.</li>
+  <li data-for="dot_loop"><strong>Perpendicular vectors give zero.</strong> <code>dot_loop([1, -1], [1, 1])</code> is <code>0</code>.</li>
+  <li data-for="normalise"><strong>A normalised vector has length 1.</strong> This is measured on a vector of four numbers as well as on <code>[3, 4]</code>.</li>
+  <li data-for="normalise"><strong>The zero vector cannot be normalised.</strong> It has no direction to keep, so <code>normalise</code> must raise a <code>ValueError</code>.</li>
+  <li data-for="cosine_similarity"><strong>Cosine similarity ignores length.</strong> The same direction gives <code>1</code>, perpendicular gives <code>0</code> and opposite gives <code>-1</code>, however long the two vectors are.</li>
+  <li data-for="most_similar"><strong>The search finds the closest topic.</strong> Given a vector close to the one for Python, <code>most_similar</code> must answer <code>python</code>.</li>
 </ul>
-
-<div data-help></div>
 
 <h2>When they all pass</h2>
 
