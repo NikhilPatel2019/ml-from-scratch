@@ -9,10 +9,30 @@
       "Bash(ruff check:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(python tools/check.py:*)",
+      "Bash(python tools/status.py)",
+      "Bash(python -m pytest tools/tests:*)"
     ],
     "deny": [
       "Edit(/site/index.html)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_exercises.py"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

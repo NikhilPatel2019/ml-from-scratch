@@ -123,17 +123,12 @@ LIBRARY = np.array([
 QUERY = np.array([0.80, 0.10, 0.70])
 
 
-def _reference(query, matrix):
-    """Deliberately slow and obvious: the definition, one row at a time."""
-    out = []
-    for row in matrix:
-        out.append(float(np.dot(query, row) /
-                        (np.linalg.norm(query) * np.linalg.norm(row))))
-    return np.array(out)
+# The cosine similarity of QUERY with each row of LIBRARY, in order.
+EXPECTED = np.array([0.997854719286, 0.948394574621, 0.443207752375, 0.475722659518])
 
 
 def main() -> int:
-    expected = _reference(QUERY, LIBRARY)
+    expected = EXPECTED
     checks, failures = 0, []
 
     def check(label, fn):
