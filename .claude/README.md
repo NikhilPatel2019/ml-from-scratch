@@ -46,8 +46,8 @@ can do what a path rule cannot:
 | The edit | What happens |
 |---|---|
 | A stub gets a body, or part of one | refused |
-| Code the learner wrote is changed or deleted | refused |
-| A new helper, class or lambda appears beside the exercises | refused |
+| A file the learner has written in is changed, apart from its docstrings | refused |
+| Anything new appears beside the exercises of a published lesson | refused |
 | The tests of a published lesson are changed | you are asked |
 | A docstring is corrected | allowed |
 | A new lesson arrives with every exercise a stub | allowed |

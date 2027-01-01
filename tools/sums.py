@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:e[+-]?\d+)?"
 TOKEN = re.compile(rf"\s*(?:(?P<num>{NUMBER})|(?P<op>\*\*|[-+*/()\[\],√²³^·]))")
+RAISED = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
 FUNCTIONS = {"cos", "sin", "tan", "log", "ln", "exp", "arccos", "sqrt", "len", "max", "min", "mod"}
 
 
@@ -192,13 +193,14 @@ def plain(text: str) -> str:
     # A bullet is not a minus, and "1." is not a number.
     text = re.sub(r"^((?:[ \t]*>)*[ \t]*)(?:[-*+]|\d+\.)[ \t]+", r"\1", text, flags=re.M)
     text = re.sub(r"</(?:td|th|li|p|h\d|summary|figcaption)>", " ; ", text)
-    text = re.sub(r"<sup>\s*2\s*</sup>", "²", text)
+    text = re.sub(r"<sup>\s*(.*?)\s*</sup>", r"^(\1)", text)
     text = re.sub(r"</?[a-zA-Z][^>]*>", "", text)
     text = html.unescape(text)
     for _ in range(3):      # a root inside a fraction inside a root
         text = re.sub(r"\\d?frac\{([^{}]*)\}\{([^{}]*)\}", r"((\1)/(\2))", text)
         text = re.sub(r"\\sqrt\{([^{}]*)\}", r"√(\1)", text)
         text = re.sub(r"√\{([^{}]*)\}", r"√(\1)", text)
+    text = re.sub(r"[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+", lambda m: m[0] if m[0] in "²³" else f"^({m[0].translate(RAISED)})", text)
     for a, b in ((r"\times", "*"), (r"\cdot", "·"), (r"\div", "/"), (r"\approx", "≈"), (r"\,", ""), (r"\;", " "),
                  (r"\left", ""), (r"\right", ""), ("×", "*"), ("÷", "/"), ("−", "-"), ("–", "-"), ("\u00a0", " "),
                  ("^2", "²"), ("^3", "³"), ("**=", "=")):
@@ -225,8 +227,12 @@ def longest(text: str, from_end: bool) -> tuple[str, str] | None:
     return None
 
 
-def stands_alone_left(before: str) -> bool:
+def stands_alone_left(before: str, piece: str) -> bool:
     """Is the sum the whole of the left-hand side, and not the tail of something with letters in it?"""
+    if piece[0] in "([" and re.search(r"\w$", before):
+        return False        # the bracket belongs to a function: norm([3, 4])
+    if re.search(r"(?:^|\s)\($", before):
+        before = before[:-1]        # the whole sum is in brackets: (3 × 4 = 12)
     before = before.rstrip()
     if not before:
         return True
@@ -277,7 +283,7 @@ def find_sums(text: str) -> list[Sum]:
             if sign not in "=≈":
                 continue
             left, right = longest(pieces[k - 1], True), longest(pieces[k + 1], False)
-            if not left or not right or not stands_alone_left(left[1]) or not stands_alone_right(right[1]):
+            if not left or not right or not stands_alone_left(left[1], left[0]) or not stands_alone_right(right[1]):
                 continue
             if not re.search(r"[*/·+√²³^]|\d\s*-|\]\s*-", left[0] + " " + right[0]):
                 continue        # "cos 0 = 1" and "a = 5" are not sums

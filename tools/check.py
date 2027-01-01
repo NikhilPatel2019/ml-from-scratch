@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import ast
 import html
+import io
 import json
 import os
 import re
@@ -24,13 +25,14 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tokenize
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "src")]
 
-from stubs import code_of, functions, is_exercise, is_stub  # noqa: E402
+from stubs import code_of, functions, given_twice, is_exercise, is_stub  # noqa: E402
 from sums import find_sums  # noqa: E402
 
 
@@ -84,8 +86,10 @@ def unsolved(les: dict, _code: dict) -> list[str]:
     for name in ("exercises.py", "stretch.py"):
         path = ROOT / les["dir"] / name
         if path.exists():
-            out += [f"{name}: {fn} is not a stub" for fn, node in functions(path.read_text(encoding="utf-8")).items()
+            source = path.read_text(encoding="utf-8")
+            out += [f"{name}: {fn} is not a stub" for fn, node in functions(source).items()
                     if is_exercise(fn) and not is_stub(node)]
+            out += [f"{name}: {fn} has a second meaning in the file" for fn in given_twice(source)]
     return out
 
 
@@ -198,7 +202,8 @@ def shape_of_code(node: ast.AST) -> str:
 
 
 def expressions(source: str) -> list[ast.expr]:
-    """Every expression in some Python, taken whole or a line at a time."""
+    """Every expression in some Python, taken whole or a line at a time, with or without prompts."""
+    source = re.sub(r"^[ \t]*(?:>[ \t]?)+|^[ \t]*\.\.\. ", "", source, flags=re.M)
     trees = []
     try:
         trees.append(ast.parse(textwrap.dedent(source)))
@@ -209,6 +214,15 @@ def expressions(source: str) -> list[ast.expr]:
             except (SyntaxError, ValueError):
                 continue
     return [n for t in trees for n in ast.walk(t) if isinstance(n, ast.expr)]
+
+
+def fenced(text: str) -> list[str]:
+    """The code blocks of some Markdown, also inside a quotation."""
+    return [m[2] for m in re.finditer(r"^[> \t]*(```|~~~)[^\n]*\n(.*?)^[> \t]*\1", text, re.S | re.M)]
+
+
+def quoted(text: str) -> list[str]:
+    return re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text)
 
 
 def leaks(les: dict, code: dict) -> list[str]:
@@ -230,7 +244,7 @@ def leaks(les: dict, code: dict) -> list[str]:
         text = path.read_text(encoding="utf-8")
         where = path.relative_to(ROOT).as_posix()
         if path.suffix == ".md":
-            blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S) + re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text)
+            blocks = fenced(text) + quoted(text)
         else:
             blocks = [html.unescape(re.sub(r"<[^>]+>", "", b)) for b in
                       re.findall(r"<(?:pre|code)\b[^>]*>(.*?)</(?:pre|code)>", text, re.S)]
@@ -239,11 +253,17 @@ def leaks(les: dict, code: dict) -> list[str]:
         path = ROOT / les["dir"] / name
         if path.exists():
             source = path.read_text(encoding="utf-8")
+            about = [("the top of the file", ast.get_docstring(ast.parse(source)) or "")]
             for fn_name, fn in functions(source).items():
-                places.append((f"{name}, docstring of {fn_name}", ast.get_docstring(fn) or ""))
+                about.append((f"docstring of {fn_name}", ast.get_docstring(fn) or ""))
+                about += [(f"the message of {fn_name}", n.value) for s in code_of(fn) if isinstance(s, ast.Raise)
+                          for n in ast.walk(s) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
                 if not is_exercise(fn_name):
                     places.append((f"{name}, {fn_name}", ast.unparse(fn)))
-            places.append((name, "\n".join(line.lstrip("# ") for line in source.splitlines() if line.startswith("#"))))
+            comments = [t.string.lstrip("# ") for t in tokenize.generate_tokens(io.StringIO(source).readline)
+                        if t.type == tokenize.COMMENT]
+            about.append(("a comment", "\n".join(comments)))
+            places += [(f"{name}, {where}", text) for where, said in about for text in (said, *quoted(said))]
     out = []
     for where, text in places:
         for e in expressions(text):
@@ -287,7 +307,9 @@ for block in {blocks!r}:
             continue
         shown = printed[0] if printed else repr(got)
         said = re.split(r"\\s{{2,}}(?=[a-zA-Z0-9(])", note)[0]
-        if re.match(r"(array\\(|[-\\[(\\d'\\"]|True|False)", said) and not squash(note).startswith(squash(shown)):
+        # What follows the value is an explanation, unless it goes on with the same number.
+        agrees = squash(said) == squash(shown) or re.match(re.escape(squash(shown)) + r"(?!\\d|\\.\\d|e[+-]?\\d)", squash(note))
+        if re.match(r"(array\\(|[-\\[(\\d'\\"]|True|False)", said) and not agrees:
             out.append(f"{{ast.unparse(s)}} gives {{shown}}, and the lesson says {{note}}")
 print(json.dumps(out))
 """
@@ -302,7 +324,7 @@ def words(les: dict, _code: dict) -> list[str]:
                       lambda m: "\n" * m[0].count("\n"), path.read_text(encoding="utf-8"), flags=re.S)
         text = html.unescape(re.sub(r"<[^>]*>", lambda m: "\n" * m[0].count("\n"), text))
         for n, line in enumerate(text.split("\n"), 1):
-            for m in re.finditer(r"\bsimply\b|(?<=\w)!(?=\s|$)", line, re.I):
+            for m in re.finditer(r"\bsimply\b|(?<=[a-z]{2})!(?=[\s\x22'”’)\]]|$)", line, re.I):
                 out.append(f"{path.relative_to(ROOT).as_posix()}:{n}: {m[0]!r} in: {line.strip()[:90]}")
     return out
 
