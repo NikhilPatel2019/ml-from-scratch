@@ -37,9 +37,8 @@ You will want numpy and `time.perf_counter`; add those imports yourself.
 #   - Check the two versions agree before you believe the timing. A very fast
 #     wrong answer is easy to write.
 #
-# When we tried it, rank_all was about ten times faster than calling the numpy
-# cosine_similarity from 1.1 once per item, and about fifty times faster than a
-# loop in plain Python. Write the number you actually get in notes.md, with your
+# When we tried it, rank_all was about 7 times faster than most_similar, and
+# about 20 times faster than the same search in plain Python. Write the number you actually get in notes.md, with your
 # machine — it is more convincing than ours.
 
 
@@ -80,11 +79,11 @@ def compare_speed() -> None:
 # never exists.
 #
 # Implement it if you want. Compare it against your exercise 6 for both speed
-# and memory, and check the two agree to within about 1e-9 — they will not agree
-# exactly, and working out why is the interesting part. (Hint: subtracting two
-# nearly equal large numbers is where floating point is at its worst, and this
-# form does exactly that on the diagonal. Look at what you get for the distance
-# from a row to itself.)
+# and memory, and check that the distances between different rows agree to within
+# about 1e-9. The distance from a row to itself will not: it should be 0, and
+# you may get something like 1e-7, or nan. Working out why is the interesting
+# part. (Hint: subtracting two nearly equal large numbers is where floating
+# point is at its worst, and this form does exactly that on the diagonal.)
 
 
 def memory_cost() -> None:

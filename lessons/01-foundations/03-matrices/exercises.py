@@ -18,7 +18,8 @@ Rules:
 Throughout, X is a matrix of shape (n, d): n rows, each one a d-component
 vector. One row is one thing — a document, a house, a customer.
 
-Every function here is checked for its output SHAPE as well as its values.
+Every function that returns an array is checked for its SHAPE as well as its
+values.
 Getting the numbers right with the wrong shape is the characteristic bug of
 this lesson, and it is usually silent.
 """
@@ -40,9 +41,10 @@ def shape_of(rows: list[list[float]]) -> tuple[int, int]:
     Raise ValueError if the rows are not all the same length. That shape is
     not a matrix. Current numpy refuses it as well, but only at the moment you
     convert, and not at all if something passed dtype=object — then it quietly
-    builds an array of Python lists, which fails much later with a message
-    about lists rather than about shapes. Plain lists never check themselves,
-    so the check belongs where the data comes in.
+    builds an array of Python lists. Some things then fail much later, with a
+    message that never mentions the uneven rows, and some give nonsense and no
+    message. Plain lists never check themselves, so the check belongs where the
+    data comes in.
     """
     raise NotImplementedError("exercise 1")
 
@@ -112,7 +114,8 @@ def unit_rows(X: np.ndarray) -> np.ndarray:
     exception instead of a wrong answer you would have shipped.
 
     Raise ValueError if any row has zero length — a row with no direction
-    cannot be pointed anywhere.
+    cannot be pointed anywhere. The README's section on `axis` shows how to ask
+    a yes-or-no question about a whole array.
     """
     raise NotImplementedError("exercise 4")
 
@@ -207,8 +210,8 @@ def _demo() -> None:
 
         python lessons/01-foundations/03-matrices/exercises.py
 
-    It shows the same six documents four ways, so you can see the shapes
-    change as the data moves through.
+    It puts the same six documents through each function, so you can see the
+    shapes change as the data moves through.
     """
     unit = np.eye(2)
     todo = []

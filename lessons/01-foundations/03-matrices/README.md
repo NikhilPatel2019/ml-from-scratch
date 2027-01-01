@@ -25,13 +25,26 @@ all of them at once, without a loop. Five tools let you, and each has its own
 section below: `axis`, broadcasting, `keepdims`, transpose with matrix
 multiplication, and a new axis.
 
-By the end you will write the search from 1.1 and 1.2 the way a real system
-writes it: **one operation for the whole library**, not one per item.
+By the end you will write the search from 1.1 the way a real system writes
+it: **one operation for the whole library**, not one per item.
 
 ## Shape is the thing you check
 
-Every numpy array has a `.shape` — a tuple saying how big it is along each
-axis. For a table it is `(rows, columns)`, and this curriculum will write it
+To follow along, make the table a numpy array. These pages leave `np.array` out
+after this, because a table is easier to read without it:
+
+```python
+import numpy as np
+
+X = np.array([[8, 7, 0], [7, 9, 0], [0, 0, 8], [1, 0, 9]])
+```
+
+Every numpy array has a `.shape`: a tuple with one number for each direction you
+can move in. Such a direction is called an **axis**, and axes are counted from 0.
+In a table, axis 0 goes down the rows and axis 1 goes across the columns. Numpy
+also calls an axis a *dimension*, which is not the dimension of a vector from 1.1.
+
+For a table the shape is `(rows, columns)`, and this curriculum will write it
 `(n, d)`: **n** things, each with **d** numbers.
 
 ```
@@ -58,7 +71,8 @@ shape (3, 1)    three rows of one
 
 All three hold three numbers, and they are not interchangeable. Divide a
 three by three table by the first or the second, and each *column* gets its own
-number. Divide it by the third, and each *row* does. Telling them apart is most of the lesson.
+number. Divide it by the third, and each *row* does. The section on broadcasting
+shows why. Telling them apart is most of the lesson.
 
 ## `axis`: which direction do you collapse?
 
@@ -99,6 +113,19 @@ answer every time.
 An operation like this, which turns many numbers into fewer by collapsing an
 axis, is called a **reduction**. `np.mean`, `np.max` and `np.min` are reductions
 too. They take the same argument and follow the same rule.
+
+Two more reductions answer a yes-or-no question about a whole array. Comparing an
+array gives one answer for each number, and `if` needs a single one, so numpy
+stops: `The truth value of an array with more than one element is ambiguous`.
+`any` and `all` turn the many answers into one:
+
+```python
+rain = np.array([3, 0, 12])    # millimetres, over three days
+
+rain > 10            # array([False, False,  True])
+(rain > 10).any()    # True     at least one day was over 10
+(rain > 10).all()    # False    not every day was
+```
 
 ## Broadcasting: the rule, and why it helps
 
@@ -161,8 +188,8 @@ had to go **down** the rows. Numpy lined them up against the three columns, beca
 
 This is the sharpest edge in the lesson, so here it is in full.
 
-You want every row of `X` scaled to length 1. You have `row_lengths` from
-exercise 2, which gives you one number per row:
+You want every row of `X` scaled to length 1, and you have the length of each row.
+Exercise 2 is where you work those out for any table. Here they are by hand:
 
 ```
 X       = [[3, 4],        shape (2, 2)
@@ -329,9 +356,8 @@ As in 1.2, a difference is an arrow that starts at the vector you take away. So
 this one runs from row 1 to row 0, and its length is `√(9 + 16) = 5`.
 
 That gets you the differences. **Exercise 6 wants distances**, which means
-turning each of those 9 little vectors into a single length. You did exactly
-that to rows in exercise 2 with `axis=1`; here the components live on the last
-axis, and `axis=-1` means "the last one", however many axes there are.
+turning each of those 9 little vectors into a single length. Exercise 2
+does that to the rows of a table. Here the components live on the last axis, and `axis=-1` means "the last one", however many axes there are.
 
 This is the thing `stretch.py` in 1.2 asked you to reach for.
 
@@ -340,13 +366,16 @@ about before you point it at a million rows. With `d = 128` and 8 bytes a number
 it is `2000 × 2000 × 128 × 8` bytes, about 4.1 gigabytes, on the way to an answer
 of 32 megabytes. `stretch.py` asks you to work this out for other sizes.
 
-When a table is too big for that, take it in blocks: compare a thousand rows with
-the rest, keep the few closest for each, throw the block away and go on.
+When a table is too big for that, take it in blocks: compare a few rows with the
+rest, keep the closest ones for each, throw the block away and go on. The blocks
+have to be small. A single row against a million rows is already
+`1,000,000 × 128 × 8` bytes, about 1 gigabyte. This saves memory and not work:
+every pair is still compared.
 
 ## Your work
 
-Seven functions in `exercises.py`. Every one is checked for its output **shape**
-as well as its values, because a right answer in the wrong shape is this
+Seven functions in `exercises.py`. Every one that returns an array is checked for
+its **shape** as well as its values, because a right answer in the wrong shape is this
 lesson's characteristic bug.
 
 | # | Function | What is new |

@@ -17,7 +17,17 @@
 
 <h2>Shape is the thing you check</h2>
 
-<p>Every numpy array has a <code>.shape</code>: a tuple saying how big it is along each axis. For a table that is <code>(rows, columns)</code>, written here as <code>(n, d)</code> — <strong>n</strong> things, each with <strong>d</strong> numbers.</p>
+<p>To follow along, make the table a numpy array. This page leaves <code>np.array</code> out after this, because a table is easier to read without it:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">import numpy as np
+
+X = np.array([[8, 7, 0], [7, 9, 0], [0, 0, 8], [1, 0, 9]])</code></pre>
+</div>
+
+<p>Every numpy array has a <code>.shape</code>: a tuple with one number for each direction you can move in. Such a direction is called an <strong>axis</strong>, and axes are counted from 0. In a table, axis 0 goes down the rows and axis 1 goes across the columns. Numpy also calls an axis a <em>dimension</em>, which is not the same as the dimension of a vector.</p>
+
+<p>For a table the shape is <code>(rows, columns)</code>, written here as <code>(n, d)</code> — <strong>n</strong> things, each with <strong>d</strong> numbers.</p>
 
 <figure class="diagram">
 <svg viewBox="0 0 620 250" role="img" aria-label="A four by three table. Selecting index zero gives the first row, shape three. Selecting every row and column zero gives the first column, shape four. Selecting row zero column two gives a single number with an empty shape.">
@@ -105,7 +115,17 @@ shape (3, 1)    three rows of one</code></pre>
 
 <p>An operation like this, which turns many numbers into fewer by collapsing an axis, is called a <strong>reduction</strong>. <code>np.mean</code>, <code>np.max</code> and <code>np.min</code> are reductions too, and they follow the same rule.</p>
 
-<p>Try it below. Leave the <code>keepdims</code> button for now: <a href="#1.3/2">Part 2</a> says what it is for.</p>
+<p>Two more reductions answer a yes-or-no question about a whole array. Comparing an array gives one answer for each number, and <code>if</code> needs a single one, so numpy stops: <code>The truth value of an array with more than one element is ambiguous</code>. <code>any</code> and <code>all</code> turn the many answers into one:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">rain = np.array([3, 0, 12])    # millimetres, over three days
+
+rain &gt; 10            # array([False, False,  True])
+(rain &gt; 10).any()    # True     at least one day was over 10
+(rain &gt; 10).all()    # False    not every day was</code></pre>
+</div>
+
+<p>Try <code>sum</code> below. Leave the <code>keepdims</code> button for now: <a href="#1.3/2">Part 2</a> says what it is for.</p>
 
 <div data-widget="axislab"></div>
 
@@ -138,7 +158,7 @@ X - mean = [[-1.5, -1.5, -1.5],
 <p>Now a case that fails. You want to divide each row of the same table by its own total, and the totals are <code>1+2+3 = 6</code> and <code>4+5+6 = 15</code>. That is <code>totals = [6, 15]</code>, shape <code>(2,)</code>.</p>
 
 <figure class="diagram">
-<svg viewBox="0 0 620 250" role="img" aria-label="Two worked cases. A two by three table against a shape three row broadcasts, because three matches three and two stretches against one. A two by three table against a shape two array fails, because three against two are unequal and neither is one.">
+<svg viewBox="0 0 620 250" role="img" aria-label="Two worked cases. A two by three table against a shape three row broadcasts, because three matches three and the one stretches to two. A two by three table against a shape two array fails, because three against two are unequal and neither is one.">
   <rect x="30" y="40" width="270" height="170" rx="4" class="box"></rect>
   <text x="52" y="68" class="head">this works</text>
   <text x="52" y="98" class="lbl">X</text>
@@ -271,7 +291,7 @@ shape (3, 2)                 shape (2, 3)</code></pre>
 <p><code>@</code> gives you the <em>dot product</em> of every pair of rows. Sometimes you need something else from every pair, such as the <em>difference</em>, so that you can take the distance. <code>X[:, None, :]</code> inserts an empty axis. Read it as "every row, a new empty axis, every column".</p>
 
 <figure class="diagram">
-<svg viewBox="0 0 620 220" role="img" aria-label="A three by two array given a new axis in the middle becomes three by one by two, and given a new axis at the front becomes one by three by two. Lining those up from the right, two matches two, one stretches to three, and three stretches against one, giving three by three by two: nine pairs of two components each.">
+<svg viewBox="0 0 620 220" role="img" aria-label="A three by two array given a new axis in the middle becomes three by one by two, and given a new axis at the front becomes one by three by two. Lining those up from the right, two matches two, and each one stretches to three, giving three by three by two: nine pairs of two components each.">
   <rect x="30" y="36" width="250" height="120" rx="4" class="box"></rect>
   <text x="52" y="64" class="head">the same numbers, re-shaped</text>
   <text x="52" y="94" class="lbl">X</text>
@@ -304,8 +324,8 @@ shape (3, 2)                 shape (2, 3)</code></pre>
 
 <p>A difference is an arrow that starts at the vector you take away. So this one runs from row 1 to row 0, and its length is <code>&#8730;(9 + 16) = 5</code>.</p>
 
-<p>Exercise 6 wants <em>distances</em>, which means turning each of those nine little vectors into one length. It is the same move as in exercise 2, except that the components now live on the last axis. <code>axis=-1</code> means "the last one", however many axes there are.</p>
+<p>Exercise 6 wants <em>distances</em>, which means turning each of those nine little vectors into one length. Exercise 2 does that to the rows of a table. Here the components live on the last axis. <code>axis=-1</code> means "the last one", however many axes there are.</p>
 
-<p>At <em>n</em> = 2000 this builds a <code>2000 &#215; 2000 &#215; d</code> array, which is worth knowing before you point it at a million rows. With <em>d</em> = 128 and 8 bytes a number it is <code>2000 &#215; 2000 &#215; 128 &#215; 8</code> bytes, about 4.1 gigabytes, on the way to an answer of 32 megabytes. When a table is too big for that, take it in blocks: compare a thousand rows with the rest, keep the few closest for each, throw the block away and go on.</p>
+<p>At <em>n</em> = 2000 this builds a <code>2000 &#215; 2000 &#215; d</code> array, which is worth knowing before you point it at a million rows. With <em>d</em> = 128 and 8 bytes a number it is <code>2000 &#215; 2000 &#215; 128 &#215; 8</code> bytes, about 4.1 gigabytes, on the way to an answer of 32 megabytes. When a table is too big for that, take it in blocks: compare a few rows with the rest, keep the closest ones for each, throw the block away and go on. The blocks have to be small: a single row against a million rows is already <code>1,000,000 &#215; 128 &#215; 8</code> bytes, about 1 gigabyte. This saves memory and not work, because every pair is still compared.</p>
 
 </div>
