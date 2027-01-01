@@ -17,7 +17,7 @@
 
 <h2>Shape is the thing you check</h2>
 
-<p>To follow along, make the table a numpy array. This page leaves <code>np.array</code> out after this, because a table is easier to read without it:</p>
+<p>To follow along, make the table a numpy array. After this, tables are printed without <code>np.array</code>, because they are easier to read that way:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">import numpy as np
@@ -25,7 +25,7 @@
 X = np.array([[8, 7, 0], [7, 9, 0], [0, 0, 8], [1, 0, 9]])</code></pre>
 </div>
 
-<p>Every numpy array has a <code>.shape</code>: a tuple with one number for each direction you can move in. Such a direction is called an <strong>axis</strong>, and axes are counted from 0. In a table, axis 0 goes down the rows and axis 1 goes across the columns. Numpy also calls an axis a <em>dimension</em>, which is not the same as the dimension of a vector.</p>
+<p>Every numpy array has a <code>.shape</code>: a tuple with one number for each direction you can move in. A <strong>tuple</strong> is like a list that cannot be changed, and it is written with round brackets: <code>(4, 3)</code>. Such a direction is called an <strong>axis</strong>, and axes are counted from 0. In a table, axis 0 goes down the rows and axis 1 goes across the columns. Numpy also calls an axis a <em>dimension</em>, which is not the same as the dimension of a vector.</p>
 
 <p>For a table the shape is <code>(rows, columns)</code>, written here as <code>(n, d)</code> — <strong>n</strong> things, each with <strong>d</strong> numbers.</p>
 
@@ -120,9 +120,9 @@ shape (3, 1)    three rows of one</code></pre>
 <div class="codeblock">
 <pre><code class="language-python">rain = np.array([3, 0, 12])    # millimetres, over three days
 
-rain &gt; 10            # array([False, False,  True])
-(rain &gt; 10).any()    # True     at least one day was over 10
-(rain &gt; 10).all()    # False    not every day was</code></pre>
+print(rain &gt; 10)            # [False False  True]
+print((rain &gt; 10).any())    # True     at least one day was over 10
+print((rain &gt; 10).all())    # False    not every day was</code></pre>
 </div>
 
 <p>Try <code>sum</code> below. Leave the <code>keepdims</code> button for now: <a href="#1.3/2">Part 2</a> says what it is for.</p>
@@ -248,7 +248,7 @@ X.sum(axis=1, keepdims=True)    [[6],
 
 <h2>Transpose, and every dot product at once</h2>
 
-<p><code>X.T</code> swaps rows and columns. <code>(4, 3)</code> becomes <code>(3, 4)</code>, and what was at <code>[i, j]</code> is now at <code>[j, i]</code>. Nothing is computed; the same numbers are read the other way round.</p>
+<p><code>X.T</code> swaps rows and columns. In maths it is written with a small raised T, X<sup>T</sup>. <code>(4, 3)</code> becomes <code>(3, 4)</code>, and what was at <code>[i, j]</code> is now at <code>[j, i]</code>. Nothing is computed; the same numbers are read the other way round.</p>
 
 <div class="codeblock">
 <pre><code>A = [[1, 2],          A.T = [[1, 3, 5],
@@ -288,7 +288,7 @@ shape (3, 2)                 shape (2, 3)</code></pre>
 
 <h2>A new axis out of nothing</h2>
 
-<p><code>@</code> gives you the <em>dot product</em> of every pair of rows. Sometimes you need something else from every pair, such as the <em>difference</em>, so that you can take the distance. <code>X[:, None, :]</code> inserts an empty axis. Read it as "every row, a new empty axis, every column".</p>
+<p>The section above ends with the <em>dot product</em> of every pair of rows. Sometimes you need something else from every pair, such as the <em>difference</em>, so that you can take the distance. <code>X[:, None, :]</code> inserts an empty axis. Read it as "every row, a new empty axis, every column".</p>
 
 <figure class="diagram">
 <svg viewBox="0 0 620 220" role="img" aria-label="A three by two array given a new axis in the middle becomes three by one by two, and given a new axis at the front becomes one by three by two. Lining those up from the right, two matches two, and each one stretches to three, giving three by three by two: nine pairs of two components each.">
@@ -327,5 +327,17 @@ shape (3, 2)                 shape (2, 3)</code></pre>
 <p>Exercise 6 wants <em>distances</em>, which means turning each of those nine little vectors into one length. Exercise 2 does that to the rows of a table. Here the components live on the last axis. <code>axis=-1</code> means "the last one", however many axes there are.</p>
 
 <p>At <em>n</em> = 2000 this builds a <code>2000 &#215; 2000 &#215; d</code> array, which is worth knowing before you point it at a million rows. With <em>d</em> = 128 and 8 bytes a number it is <code>2000 &#215; 2000 &#215; 128 &#215; 8</code> bytes, about 4.1 gigabytes, on the way to an answer of 32 megabytes. When a table is too big for that, take it in blocks: compare a few rows with the rest, keep the closest ones for each, throw the block away and go on. The blocks have to be small: a single row against a million rows is already <code>1,000,000 &#215; 128 &#215; 8</code> bytes, about 1 gigabyte. This saves memory and not work, because every pair is still compared.</p>
+
+<h2>One piece of Python for exercise 7</h2>
+
+<p>A <strong>comprehension</strong> builds a new list from an old one, in one line:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">prices = [3, 5, 8]
+doubled = [p * 2 for p in prices]
+print(doubled)    # [6, 10, 16]</code></pre>
+</div>
+
+<p>Read it from the middle: for each <code>p</code> in <code>prices</code>, put <code>p * 2</code> in the new list. It is a loop, so exercises 2 to 6 do not allow it. Exercise 7 does, for its last step, where the numbers are done and you are making a list of names.</p>
 
 </div>

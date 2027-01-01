@@ -210,8 +210,8 @@ def _demo() -> None:
 
         python lessons/01-foundations/03-matrices/exercises.py
 
-    It puts the same six documents through each function, so you can see the
-    shapes change as the data moves through.
+    It puts the same six documents through exercises 2 to 7, so you can see
+    the shapes change as the data moves through.
     """
     unit = np.eye(2)
     todo = []

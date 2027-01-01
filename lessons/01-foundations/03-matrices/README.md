@@ -30,8 +30,8 @@ it: **one operation for the whole library**, not one per item.
 
 ## Shape is the thing you check
 
-To follow along, make the table a numpy array. These pages leave `np.array` out
-after this, because a table is easier to read without it:
+To follow along, make the table a numpy array. After this, tables are
+printed without `np.array`, because they are easier to read that way:
 
 ```python
 import numpy as np
@@ -40,7 +40,8 @@ X = np.array([[8, 7, 0], [7, 9, 0], [0, 0, 8], [1, 0, 9]])
 ```
 
 Every numpy array has a `.shape`: a tuple with one number for each direction you
-can move in. Such a direction is called an **axis**, and axes are counted from 0.
+can move in. A **tuple** is like a list that cannot be changed, and it is written
+with round brackets: `(4, 3)`. Such a direction is called an **axis**, and axes are counted from 0.
 In a table, axis 0 goes down the rows and axis 1 goes across the columns. Numpy
 also calls an axis a *dimension*, which is not the dimension of a vector from 1.1.
 
@@ -122,9 +123,9 @@ stops: `The truth value of an array with more than one element is ambiguous`.
 ```python
 rain = np.array([3, 0, 12])    # millimetres, over three days
 
-rain > 10            # array([False, False,  True])
-(rain > 10).any()    # True     at least one day was over 10
-(rain > 10).all()    # False    not every day was
+print(rain > 10)            # [False False  True]
+print((rain > 10).any())    # True     at least one day was over 10
+print((rain > 10).all())    # False    not every day was
 ```
 
 ## Broadcasting: the rule, and why it helps
@@ -257,7 +258,7 @@ columns, where numpy does raise. A real dataset may not do you that favour.
 
 ## Transpose, and every dot product at once
 
-`X.T` swaps rows and columns. `(4, 3)` becomes `(3, 4)`, and the entry that was
+`X.T` swaps rows and columns. In maths it is written with a small raised T, Xᵀ. `(4, 3)` becomes `(3, 4)`, and the entry that was
 at `[i, j]` is now at `[j, i]`.
 
 Here it is on a table, worked:
@@ -317,8 +318,8 @@ square, and it must equal its own transpose — because row `i` dotted with row
 
 ## A new axis out of nothing
 
-The last tool. `@` gives you the *dot product* of every pair of rows. Sometimes
-you need something else from every pair, such as the *difference*, so that you can
+The last tool. The section above ends with the *dot product* of every pair of
+rows. Sometimes you need something else from every pair, such as the *difference*, so that you can
 take the distance.
 
 `X[:, None, :]` inserts a new axis of size 1 in the middle. Read it as "every
@@ -371,6 +372,20 @@ rest, keep the closest ones for each, throw the block away and go on. The blocks
 have to be small. A single row against a million rows is already
 `1,000,000 × 128 × 8` bytes, about 1 gigabyte. This saves memory and not work:
 every pair is still compared.
+
+## One piece of Python for exercise 7
+
+A **comprehension** builds a new list from an old one, in one line:
+
+```python
+prices = [3, 5, 8]
+doubled = [p * 2 for p in prices]
+print(doubled)    # [6, 10, 16]
+```
+
+Read it from the middle: for each `p` in `prices`, put `p * 2` in the new list. It
+is a loop, so exercises 2 to 6 do not allow it. Exercise 7 does, for its last step,
+where the numbers are done and you are making a list of names.
 
 ## Your work
 
