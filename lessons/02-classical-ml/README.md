@@ -20,7 +20,7 @@ Most industry ML is still this. It is also where loss, overfitting, evaluation a
 | `2.6` | Overfitting | Why a model can look brilliant on the data it has seen and fail on the rest, and how to notice in time. | planned |
 | `2.7` | Regularisation | L1 and L2: paying for large weights, and why that helps on data the model has not seen. | planned |
 | `2.8` | Evaluation | Accuracy misleads. Precision, recall, ROC and calibration, for the whole group and for each part of it, and how sure you can be of a difference. | planned |
-| `2.9` | Features, pipelines and leakage | Messy data into numbers with scikit-learn, and the most common serious bug in applied machine learning. | planned |
+| `2.9` | Features, pipelines and leakage | Messy data into numbers with scikit-learn, and a common bug that makes a model look better than it is. | planned |
 | `2.10` | Decision trees and forests | A model made of questions, why one tree is unreliable, and why many are not. | planned |
 | `2.11` | Boosting | Trees that each correct the ones before: the usual winner on tables of data. | planned |
 | `2.12` | Clustering | Finding groups when nobody has labelled anything, and being honest about whether they are there. | planned |

@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,6 +29,12 @@ def test_an_idea_used_too_early_is_found():
     assert out_of_order(data) == ["1.12 needs 'normal distribution', and no lesson before it teaches that"]
 
 
+def test_the_readme_counts_the_lessons():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    counts = [int(n) for n in re.findall(r"^\| \d\. \[.*?\| (\d+) \|", text, re.M)]
+    assert counts == [len(p["lessons"]) for p in CURRICULUM["phases"]]
+
+
 def test_every_lesson_says_what_it_is_for():
     for les in (les for p in CURRICULUM["phases"] for les in p["lessons"]):
         assert 2 <= len(les["goals"]) <= 4, les["id"]
@@ -47,8 +54,9 @@ def test_the_number_of_an_unwritten_lesson_is_found(tmp_path):
     for folder in (les["dir"], "site/src/lessons/1.1"):
         (tmp_path / folder).mkdir(parents=True)
     page = tmp_path / les["dir"] / "README.md"
-    page.write_text("It grows in 2.3 seconds. See 1.1.", encoding="utf-8")
-    page.write_text("A later lesson does it.", encoding="utf-8")
-    assert unwritten_numbers(data, tmp_path) == []
-    page.write_text("Lesson 2.3 does it.", encoding="utf-8")
-    assert len(unwritten_numbers(data, tmp_path)) == 1
+    for text in ("It grows in 2.3 seconds. See 1.1.", "It falls by 2.3, from 2.3 to 1.5.", "A later lesson does it."):
+        page.write_text(text, encoding="utf-8")
+        assert unwritten_numbers(data, tmp_path) == [], text
+    for text in ("Lesson 2.3 does it.", "Lessons 1.1 and 2.3 do it.", "See 2.3.", '<a href="#2.3/1">here</a>'):
+        page.write_text(text, encoding="utf-8")
+        assert len(unwritten_numbers(data, tmp_path)) == 1, text
