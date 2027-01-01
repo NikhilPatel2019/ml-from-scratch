@@ -472,7 +472,7 @@ def main() -> int:
         "<script>\n" + read("app.js") + "\n</script>",
     ]
 
-    OUT.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+    OUT.write_text("\n\n".join(parts) + "\n", encoding="utf-8", newline="\n")
 
     reading = json.loads((ROOT / "lessons" / "reading-list.json").read_text(encoding="utf-8"))["items"]
     write_documents(ROOT, curriculum, reading)
