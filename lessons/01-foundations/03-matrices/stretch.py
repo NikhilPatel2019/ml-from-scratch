@@ -37,8 +37,10 @@ You will want numpy and `time.perf_counter`; add those imports yourself.
 #   - Check the two versions agree before you believe the timing. A very fast
 #     wrong answer is easy to write.
 #
-# Expect somewhere between 50x and 200x. Write the number you actually get in
-# notes.md, with your machine — it is more convincing than mine.
+# When we tried it, rank_all was about ten times faster than calling the numpy
+# cosine_similarity from 1.1 once per item, and about fifty times faster than a
+# loop in plain Python. Write the number you actually get in notes.md, with your
+# machine — it is more convincing than ours.
 
 
 def compare_speed() -> None:

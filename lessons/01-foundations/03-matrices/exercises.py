@@ -5,13 +5,15 @@ Read README.md first. Then implement every function below and run:
 
     progress 1.3
 
-Rules the tests enforce:
-  - Exercise 1 must use PLAIN PYTHON with no numpy. It is the last time in
-    this phase you write a shape check by hand, and doing it once is why
-    `.shape` stops being magic.
-  - Exercises 2 to 7 must use NUMPY with NO python `for` loop and NO
+Rules:
+  - Exercise 1 must use PLAIN PYTHON with no numpy. Writing a shape check by
+    hand once is why `.shape` stops being magic.
+  - Exercises 2 to 6 must use NUMPY with NO python `for` loop and NO
     comprehension. A comprehension over rows is a loop wearing a hat, and
     avoiding it is the entire subject of this lesson.
+  - Exercise 7 is the same, except that its last step may be a comprehension.
+    The tests cannot tell that one from a loop over the rows, so this rule is
+    yours to keep.
 
 Throughout, X is a matrix of shape (n, d): n rows, each one a d-component
 vector. One row is one thing — a document, a house, a customer.
@@ -83,8 +85,8 @@ def centre(X: np.ndarray) -> np.ndarray:
     paper what numpy does when those two shapes meet before you write it —
     the README's broadcasting section is exactly this case.
 
-    Centring is the first step of PCA, of most regression, and of every
-    "standardise your features" instruction you have ever skimmed past.
+    Centring is the first step of putting columns on the same scale, and of
+    PCA, a method that finds the directions in which data varies most.
     """
     raise NotImplementedError("exercise 3")
 
@@ -106,8 +108,8 @@ def unit_rows(X: np.ndarray) -> np.ndarray:
     with `.shape` rather than assuming.
 
     On a square matrix this bug produces plausible numbers and no error at
-    all. The tests use a non-square X on purpose, so you get an exception
-    instead of a wrong answer you would have shipped.
+    all. The tests start with a 4 by 3 table on purpose, so you get an
+    exception instead of a wrong answer you would have shipped.
 
     Raise ValueError if any row has zero length — a row with no direction
     cannot be pointed anywhere.
@@ -130,8 +132,8 @@ def gram(X: np.ndarray) -> np.ndarray:
     Two facts do the work here. First, `@` between two matrices pairs each row
     of the left with each COLUMN of the right. Second, `.T` turns rows into
     columns. Put those together and one operation gives you all n×n dot
-    products — the same arithmetic your loop would have done, and roughly a
-    hundred times faster.
+    products — the same arithmetic your loop would have done. For a table of a
+    few hundred rows it was over a hundred times faster when we timed it.
 
     Sanity checks you can do in your head: the result must be square, it must
     equal its own transpose, and entry [i, i] is row i dotted with itself,
@@ -182,13 +184,20 @@ def rank_all(query: np.ndarray, X: np.ndarray, names: list[str]) -> list[str]:
     array of positions into a list of names, which is a comprehension and is
     expected.
 
+    Length must not change the order: not the length of a row, and not the
+    length of the query. No row and no query in the tests is all zeros. Such a
+    vector has no direction, so what to do about one is your choice.
+
     Build it in stages and check the shape after each: the similarities are
-    one array of n numbers, and getting them is exercises 4 and 5 combined.
+    one array of n numbers. Exercise 4 is half of it, and the other half is in
+    the README, where `@` meets a table and one vector.
     Then `np.argsort` gives you the positions that would sort an array; read
     its docs for which direction it sorts in, and what to do about that.
 
-    This is what a vector database runs, and stretch.py times it against your
-    1.1 version so you can see what the difference actually costs.
+    This is exact search: every row gets a score. A vector database can do the
+    same, and for a very large library it usually skips most of the rows and
+    accepts that it may miss a few. In stretch.py you time this against your
+    1.1 version.
     """
     raise NotImplementedError("exercise 7")
 
