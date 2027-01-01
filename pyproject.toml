@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ml-from-scratch"
 version = "0.1.0"
-description = "A ground-up machine learning curriculum for engineers with no maths background"
+description = "A ground-up machine learning curriculum for anyone with basic maths and no machine learning experience"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

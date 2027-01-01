@@ -189,7 +189,7 @@ not" is one of the most reused moves in the field:
 
 - **Least squares regression** finds the projection of your data onto the space
   your model can reach. The rejection is the residual — your error.
-- **PCA** (lesson 2.12) finds the directions that leave the smallest rejection.
+- **PCA**, in phase 2, finds the directions that leave the smallest rejection.
   That is all "principal component" means.
 - **Gram-Schmidt**, which you will meet if you go near QR decomposition, is
   literally "project, subtract the projection, repeat".
