@@ -21,9 +21,13 @@ Please open an issue before you write a new lesson or change the order of the le
 ```bash
 pip install -e ".[dev]"
 python site/build.py        # after any change under site/src/ or to curriculum.json
+python tools/check.py       # sums, examples, printed results and worked answers
+python -m pytest tools/tests
 ruff check .
 progress                    # the dashboard still runs
 ```
+
+`tools/check.py` works out every sum it can read in a lesson, runs the examples in the docstrings, and puts each worked answer through the lesson's own tests. It cannot tell whether an explanation is clear. That still needs a person.
 
 `pytest` fails on a fresh copy, because the exercises are not written yet. The automatic checks look at everything around them instead: that the code compiles, that every lesson has its files, and that the built files match their source.
 
