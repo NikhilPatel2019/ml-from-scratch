@@ -19,14 +19,15 @@
           "status": "planned",
           "goals": [
             "Predict a number from a line, given its slope and its height at zero",
-            "Work out how wrong a line is, as an average of squared errors",
+            "Work out how wrong a line is, its loss, as an average of squared errors",
             "Improve the line by trying a slope on each side and keeping the better one"
           ],
           "teaches": [
             "model",
             "prediction",
             "squared error",
-            "parameter"
+            "parameter",
+            "loss"
           ],
           "needs": [],
           "used_for": "every lesson after it: a model, a loss, and a way to lower it"
@@ -147,7 +148,7 @@
           "teaches": [
             "linear system",
             "inverse",
-            "independence",
+            "linear independence",
             "rank",
             "determinant"
           ],
@@ -279,7 +280,8 @@
           ],
           "needs": [
             "gradient",
-            "step downhill"
+            "step downhill",
+            "loss"
           ],
           "used_for": "training every model in the course"
         },
@@ -291,14 +293,16 @@
           "goals": [
             "Work out the chance of an event by counting, and check it by simulating",
             "Work out the expectation and the variance of a small distribution",
-            "Say what an average of many draws tells you, and what it does not"
+            "Say what an average of many draws tells you, and what it does not",
+            "Tell two events that do not affect each other from two that cannot both happen"
           ],
           "teaches": [
             "probability",
             "random variable",
             "distribution",
             "expectation",
-            "variance"
+            "variance",
+            "independent events"
           ],
           "needs": [
             "sum sign"
@@ -366,7 +370,8 @@
           "needs": [
             "probability",
             "logarithm",
-            "gradient descent"
+            "gradient descent",
+            "independent events"
           ],
           "used_for": "where the losses in phases 2 and 3 come from"
         }
@@ -394,14 +399,14 @@
           "teaches": [
             "training set",
             "test set",
-            "baseline",
-            "loss"
+            "baseline"
           ],
           "needs": [
             "model",
             "squared error",
             "gradient descent",
-            "sampling"
+            "sampling",
+            "loss"
           ],
           "used_for": "judging every model after it"
         },
@@ -573,7 +578,7 @@
         {
           "id": "2.9",
           "title": "Features, pipelines and leakage",
-          "summary": "Messy data into numbers with scikit-learn, and the most common serious bug in applied machine learning.",
+          "summary": "Messy data into numbers with scikit-learn, and a common bug that makes a model look better than it is.",
           "status": "planned",
           "goals": [
             "Encode categories and fill gaps without using the test set",

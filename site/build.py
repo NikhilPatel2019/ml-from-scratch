@@ -355,8 +355,8 @@ def unwritten_numbers(curriculum: dict, root: Path = ROOT) -> list[str]:
     """Pages that give the number of a lesson that is not written, and so can still move."""
     lessons = [les for p in curriculum["phases"] for les in p["lessons"]]
     planned = {les["id"] for les in lessons if les["status"] != "available"}
-    said = re.compile(r"(?i)\b(?:lessons?|in|until|by|from|and|which is|progress)\s+([1-9]\.\d{1,2})\b"
-                      r"(?!\s*(?:×|°|%|[,.]?\s*\d))")
+    # "in 2.3 seconds" is a number, so only words that can be about nothing else count.
+    said = re.compile(r"(?i)(?:\b(?:lessons?|progress|see)\s+|href=\"#)([1-9]\.\d{1,2}(?:(?:\s*,\s*|\s+(?:and|or|to)\s+)[1-9]\.\d{1,2})*)")
     out = []
     for les in lessons:
         if les["status"] != "available":
@@ -364,8 +364,9 @@ def unwritten_numbers(curriculum: dict, root: Path = ROOT) -> list[str]:
         for path in sorted([*(root / les["dir"]).glob("*.*"), *(root / "site/src/lessons" / les["id"]).glob("*.*")]):
             if path.suffix in (".md", ".html", ".json", ".py"):
                 for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                    out += [f"{path.relative_to(root).as_posix()}:{n}: names lesson {m[1]}, which is not written. "
-                            "Name its topic" for m in said.finditer(line) if m[1] in planned]
+                    named = {x for m in said.finditer(line) for x in re.findall(r"\d\.\d+", m[1])}
+                    out += [f"{path.relative_to(root).as_posix()}:{n}: names lesson {x}, which is not written. "
+                            "Name its topic" for x in sorted(named & planned)]
     return out
 
 

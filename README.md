@@ -45,7 +45,7 @@ Every test says `TODO`, because you have not written anything yet. Open `lessons
 
 | Phase | Lessons | By the end, you have |
 |---|---:|---|
-| 1. [Foundations](lessons/01-foundations) | 15 | Found the lowest point of a function you have never seen, from scratch |
+| 1. [Foundations](lessons/01-foundations) | 16 | Found the lowest point of a function you have never seen, from scratch |
 | 2. [Classical Machine Learning](lessons/02-classical-ml) | 15 | Taken a messy CSV to a model you can defend |
 | 3. [Deep Learning](lessons/03-deep-learning) | 14 | Trained a network on an autograd engine you wrote |
 | 4. [Transformers and LLMs](lessons/04-transformers) | 16 | Written a working GPT, line by line |
