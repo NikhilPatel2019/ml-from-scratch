@@ -54,7 +54,7 @@ that 3Blue1Brown was describing something else — this is the something else.
   transformation does that a picture of the basis cannot show you. 1.5 and 3.x.
   Chapters 5 to 14 of the 3B1B series are excellent and they are not this week.
 - **Backpropagation.** You now have the forward pass. Going backwards needs
-  calculus, which starts in 1.6, and the chain rule, which is 1.8.
+  calculus, which comes later in this phase, and so does the chain rule.
 
 ---
 
