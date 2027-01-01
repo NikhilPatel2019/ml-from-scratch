@@ -47,12 +47,16 @@ can do what a path rule cannot:
 |---|---|
 | A stub gets a body, or part of one | refused |
 | Code the learner wrote is changed or deleted | refused |
+| A new helper, class or lambda appears beside the exercises | refused |
+| The tests of a published lesson are changed | you are asked |
 | A docstring is corrected | allowed |
 | A new lesson arrives with every exercise a stub | allowed |
 | A new lesson arrives with an answer in it | refused |
 
-It does not see shell commands, so the one-liner above would still get through. It also needs
-`python` on the path, and without that it does nothing. `CLAUDE.md` is still the rule. The hook is
+It does not see shell commands, so the one-liner above would still get through. Nor can it see an
+answer written in a comment, in a docstring or in some other file. It needs `python` on the path: if
+it cannot run, every edit is refused (`onFailure`, from Claude Code 2.1.295), so start from a shell
+where the project's environment is active. `CLAUDE.md` is still the rule. The hook is
 there for the ordinary slip, and it says why it refused, so the assistant gives a hint instead.
 
 `tools/check.py` is the second line: it fails if an answer is published in an exercise file on
