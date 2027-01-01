@@ -19,8 +19,9 @@ beside this file. No lesson text is written in this session.
 4. List each claim the lesson will make about a library, a cost or a speed, or about what "is used
    in practice". Run the code or open the source, and write down the result, the version and the
    date.
-5. For each goal, say which exercise shows that it was reached. A goal with no exercise, or an
-   exercise with no goal, is a question for the owner.
+5. For each goal, say what shows that it was reached: an exercise, a practice question on the page,
+   or a closing question, for a goal about meaning that code cannot test. A goal that nothing shows,
+   or an exercise with no goal, is a question for the owner.
 6. Anything in the sheet that will be out of date within a year goes under "Dated", with today's
    date. It may be in the page and never in an exercise or a film.
 

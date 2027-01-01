@@ -14,8 +14,10 @@ little programming in any language, and lesson 1.1 shows the Python.
 - At the end you have written a working GPT, from the dot product up, and you can say what each part
   is for.
 - Everything is built once by hand before a library does it.
-- Nothing is used before it is taught. The build checks this.
-- Every number in a lesson comes with the sum it came from, and the sums are checked by machine.
+- Nothing is used before it is taught. The build checks the order of the ideas that each lesson lists,
+  and readers look for the rest.
+- Every number in a lesson comes with the sum it came from. A script works out the sums it can read, and
+  a reader works out the others.
 - The tests decide whether an exercise works. The site never shows a pass that did not happen.
 
 ## What a lesson is
@@ -26,7 +28,7 @@ little programming in any language, and lesson 1.1 shows the Python.
 | **The exercises** | About seven functions, each showing one of the lesson's goals. By hand, then with the library, then used for something. |
 | **Compare** | The worked answers, behind the gate. |
 | **The film** | The same goals as one story, in its own words and with its own examples. Complete without the page. |
-| **The fact sheet** | `docs/lessons/<id>.md`: goals, common mistakes, sources, checked claims. The page and the film are each written from it. |
+| **The fact sheet** | `docs/lessons/<id>.md`: goals, common mistakes, sources, checked claims. The page and the film are each written from it. Lessons 1.1 to 1.4 are older than this, and have none yet. |
 
 ## When a lesson is finished
 
@@ -44,11 +46,11 @@ little programming in any language, and lesson 1.1 shows the Python.
 |---|---|---|
 | A worked example with numbers comes before the exercise | 55 studies of maths, a medium gain | Good |
 | The example comes before the definition, and both stay in view | Having examples matters. Their order made little difference in the one direct test we found | The order is our choice |
-| One question to guess at the start, on the main idea | Helps what it asks about, and nothing else | Good, and small |
+| One question to guess at the start, on the main idea | A clear gain on what it asks about, and none on the rest. Mostly laboratory studies | Good, for that one idea |
 | Each lesson names a wrong belief and says why it is not so | 44 comparisons, a medium gain, mostly in science | Good |
 | A failed test says what was expected, what came, and which idea that points to | In 40 studies, an explanation worked far better than right or wrong alone | Good |
 | A few review questions a day, mixed between lessons, after about 3 days, 2 weeks and 6 weeks | Spacing is among the best supported ideas in learning, but the gain in maths is small. The exact gaps are our choice | Good on the idea |
-| No AI writes an answer | With free access to answers, practice scores rose, and scores fell by 17% once the AI was gone | Good |
+| No AI writes an answer | In one large school experiment, students with free access to answers did better in practice, and then 17% worse without the AI than students who never had it. Ten studies of programming found no reliable effect either way | Fair, and it is the safer choice |
 | A film is made of chapters of 4 to 8 minutes, each ending in a question and a pause | Questions between the parts of a lecture helped in two experiments. Viewing data favours under 6 minutes, and says nothing about learning | Fair |
 | No streaks and no badges | No trial of them was found. Planning prompts, the nearest thing tested at scale, did not raise completion | Our choice |
 
@@ -69,7 +71,7 @@ are meant to be two explanations. So they share facts and not words.
 ### Lessons 1.1 to 1.4 keep their numbers
 
 They are published, with films and links that use those numbers. The lesson that now opens the course
-is 1.0. Lessons that are not written can move, and for that reason no page gives their number.
+is 1.0. Lessons that are not written can move, and for that reason no lesson gives their number.
 
 ### The order of the course
 
@@ -121,6 +123,11 @@ owner's computer, with the same readers.
 
 ## Sources
 
+The ten courses are CS229, An Introduction to Statistical Learning, the Machine Learning
+Specialization, Hands-On Machine Learning, Understanding Deep Learning, Dive into Deep Learning,
+CS231n, Zero to Hero, fast.ai and Google's crash course. We chose them, so the counts show what is
+usual and not what is best.
+
 Read for the order of the course, by their own contents pages, on 2 January 2027. Cite them by title
 and address: *Dive into Deep Learning* has changed its chapter numbers since most people last cited
 it.
@@ -128,7 +135,7 @@ it.
 | For | Sources |
 |---|---|
 | Maths | [Introduction to Applied Linear Algebra](https://web.stanford.edu/~boyd/vmls/), [Mathematics for Machine Learning](https://mml-book.github.io/), [MIT 18.06SC](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/), [3Blue1Brown](https://www.3blue1brown.com/), [Dive into Deep Learning](https://d2l.ai/), [Seeing Theory](https://seeing-theory.brown.edu/) |
-| Machine learning | [CS229](https://cs229.stanford.edu/), [An Introduction to Statistical Learning](https://www.statlearning.com/), [Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction), [Understanding Deep Learning](https://udlbook.github.io/udlbook/), [CS231n](https://cs231n.stanford.edu/), [Zero to Hero](https://karpathy.ai/zero-to-hero.html), [fast.ai](https://course.fast.ai/), [Google's crash course](https://developers.google.com/machine-learning/crash-course) |
+| Machine learning | [CS229](https://cs229.stanford.edu/), [An Introduction to Statistical Learning](https://www.statlearning.com/), [Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction), [Hands-On Machine Learning](https://github.com/ageron/handson-mlp), [Understanding Deep Learning](https://udlbook.github.io/udlbook/), [CS231n](https://cs231n.stanford.edu/), [Zero to Hero](https://karpathy.ai/zero-to-hero.html), [fast.ai](https://course.fast.ai/), [Google's crash course](https://developers.google.com/machine-learning/crash-course) |
 | Language models | [CS336](https://cs336.stanford.edu/), [CME295](https://cme295.stanford.edu/syllabus/), [microgpt](https://karpathy.github.io/2026/02/12/microgpt/), [Build a Large Language Model](https://github.com/rasbt/LLMs-from-scratch) |
 | Learning | [Worked examples](https://ifp.nyu.edu/?p=1659284), [feedback](https://api.openalex.org/works/doi:10.3102/0034654314564881), [wrong beliefs in text](https://doi.org/10.1007/s10648-021-09656-z), [questions before teaching](https://doi.org/10.3758/s13423-023-02353-8), [spacing in maths](https://eric.ed.gov/?id=EJ1478558), [AI and later scores](https://doi.org/10.1073/pnas.2422633122), [questions inside lectures](https://doi.org/10.1073/pnas.1221764110), [video length](https://up.csail.mit.edu/other-pubs/las2014-pguo-engagement.pdf), [prompts at scale](https://doi.org/10.1073/pnas.1921417117). Most were read as abstracts |
 | Agents | [Hooks](https://code.claude.com/docs/en/hooks.md) and [skills](https://code.claude.com/docs/en/skills.md), [a maker and a judge kept apart](https://www.anthropic.com/engineering/harness-design-long-running-apps), [judges favour their own model](https://arxiv.org/html/2604.06996), [why many agents fail](https://arxiv.org/html/2503.13657), [attacks through pull requests](https://arxiv.org/html/2606.09935) |

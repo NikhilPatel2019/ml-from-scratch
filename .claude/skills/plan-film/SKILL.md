@@ -6,6 +6,7 @@ disable-model-invocation: true
 ---
 
 Plan the film for lesson $ARGUMENTS. Read `videos/README.md` in full, then `docs/lessons/<id>.md`.
+Stop if that sheet does not exist: `/research-lesson` comes first.
 
 Do not start from the page. The film has its own story, its own people and its own numbers. It
 shares the goals and the facts, and nothing of the wording.

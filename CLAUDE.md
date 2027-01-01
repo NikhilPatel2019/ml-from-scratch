@@ -105,8 +105,9 @@ ruff check .                 # lint
 
 `site/index.html`, `ROADMAP.md` and the lesson table in each phase's `README.md` are
 generated and committed. CI fails if one does not match a fresh build, so **run
-`python site/build.py` after any change under `site/src/`, to `curriculum.json` or to
-`reading-list.json`**, and commit the result in the same commit.
+`python site/build.py` after any change under `site/src/`, to `curriculum.json`,
+`reading-list.json` or a `video.json`, or to a lesson's `exercises.py`, `test_exercises.py`
+or `stretch.py`**, and commit the result in the same commit.
 
 ## Conventions
 
@@ -127,7 +128,7 @@ generated and committed. CI fails if one does not match a fresh build, so **run
   reader has basic school maths, no machine learning, and is not stupid; write for
   that.
 - **A page never gives the number of a lesson that is not written.** Name its topic.
-  The build refuses the number, because it can still change.
+  The number can still change, so the build stops at "lesson 2.3" and at a link to it.
 
 ## How work is done here
 

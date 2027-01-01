@@ -92,6 +92,11 @@ answer: predict it, draw it, or say what the number means.
 | f′(x) and f′(3) are the same object | f′(x)=2x is a rule; f′(3)=6 is a number | PARK |
 | Derivative of a product is the product of derivatives | x²·x³ at 1: true answer 5, wrong method 2·3=6 | Judgement |
 | A constant added on survives | x²+7 at 3 has slope 6, not 13 | Judgement |
+
+## 1.8 Exponentials and logarithms
+
+| Wrong belief | What shows it | Source |
+|---|---|---|
 | Power rule works on eˣ | At 0 the wrong rule x·eˣ⁻¹ gives 0; the true slope is 1 | Judgement |
 
 ## 1.9 The chain rule
@@ -119,13 +124,14 @@ The example is (3x+1)² at x = 1, where the slope is 24.
 
 ## 1.11 Gradient descent
 
+Unless a row says otherwise, the loss is w², its slope is 2w, and the start is w = 5.
+
 | Wrong belief | What shows it | Source |
 |---|---|---|
 | Confusion over which way is positive | At w=5 slope is +10, so w must go down. At −5 slope is −10, so w goes up | SEVERIN |
 | Overshooting means the direction was wrong | Rate 1.0: 5, −5, 5, −5. Rate 1.1: 5, −6, 7.2, −8.64. Direction is right each time, step too long | SEVERIN (can say what, not why) |
 | A smaller rate is always safer and better | Rate 0.1: 5, 4, 3.2, 2.56. Rate 0.5: 0 in one step | SEVERIN (tested skill) |
 | The parameter and the loss are the same | Loss (w−3)²+2: best w is 3, best loss is 2, not 0 | SEVERIN (tested skill) |
-| Stochastic means a random direction | It is the real slope on a random sample of data | SEVERIN |
 | One rate suits all directions | x²+10y² from (10,1): at 0.11, y goes −1.2, 1.44, −1.73 while x shrinks 7.8, 6.08, 4.75 | Judgement |
 
 ## 1.12 Probability
@@ -135,12 +141,12 @@ The example is (3x+1)² at x = 1, where the slope is 24.
 | Two outcomes means 50/50 | Four-colour spinner: green is 1/4, not 1/2 | SANEI |
 | Independent means cannot both happen | One die, "1" and "2": cannot both happen, so knowing one tells you about the other | CPR (30.1%) |
 | Past results change the next one | After five tails, heads is still 0.5 | SANEI |
-| A density cannot exceed 1 | A bell curve with spread 0.1 peaks at 3.99 | Judgement |
 
 ## 1.13 The normal distribution and samples
 
 | Wrong belief | What shows it | Source |
 |---|---|---|
+| A density cannot exceed 1 | A bell curve with spread 0.1 peaks at 3.99 | Judgement |
 | A small sample looks like the population | 70% or more heads: 17% of the time in 10 flips, 0.004% in 100 | SOTOS |
 | Averages spread like single values, and more so with bigger samples | One die: variance 2.92. Average of two: 1.46 | SOTOS (Chance et al.) |
 | More data shrinks the spread of the data | Die spread stays 1.71. Spread of the average is 0.34 at n=25 and 0.17 at n=100 | SOTOS (related) |
@@ -152,7 +158,7 @@ The example is (3x+1)² at x = 1, where the slope is 24.
 
 | Wrong belief | What shows it | Source |
 |---|---|---|
-| A 90% test means 90% chance of illness | 1,000 people, 10 ill, 9 found; 990 well, 89.1 false alarms. 9/98.1 = 9.2% | WEBER; CPR (base rate 16.3%) |
+| A test that finds 90% of the ill is right 90% of the time when it says "ill" | 1,000 people, 10 of them ill. It finds 9 of the 10, and wrongly flags 10% of the 990 who are well, which is 99. So 9 of 108 flagged people are ill: 8.3% | WEBER; CPR (base rate 16.3%) |
 | A later event cannot inform an earlier one | 2 white and 2 black balls, drawn without replacement. If the second is white, the first was white with chance 1/3 | CPR (80% had difficulty) |
 | Conditioning does not change the total | P(2 given even) = 1/3, not 1/6 | CPR (26.3%) |
 | P(A given B) = P(B given A) | 100 spam, 80 say "free"; 900 normal, 90 say "free". P(free given spam)=0.80, P(spam given free)=80/170=0.47 | CPR (33%) |
@@ -171,6 +177,7 @@ The example is (3x+1)² at x = 1, where the slope is 24.
 |---|---|---|---|
 | 2.2 | The loss fell, so shapes are fine | (n,) against (n,1) | NUMPY |
 | 2.3 | Scale training data only, or refit on test | Error 62.80 against 0.90 in the library's own example, not rerun here | SKLEARN |
+| 2.3 | Stochastic means a random direction | It is the real slope on a random sample of data | SEVERIN |
 | 2.5 | Softmax depends on absolute size | (1,2,3) and (101,102,103) both give (0.09, 0.24, 0.67); (2,4,6) gives (0.02, 0.12, 0.87) | Judgement |
 | 2.6 | Zero training loss is overfitting | Need the validation loss too | OVERFIT |
 | 2.6 | Lower the rate to cure overfitting | Change data, model size or penalty | OVERFIT |

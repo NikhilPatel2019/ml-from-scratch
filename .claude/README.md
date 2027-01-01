@@ -13,7 +13,7 @@ it the same way for everyone who clones it.
 | `agents/` | The two readers that `/check-lesson` starts: one reads as a beginner, one tries to prove the lesson wrong. |
 | `commands/hint.md` | `/hint` — the smallest next step on an exercise, never the answer. |
 | `commands/review.md` | `/review` — review what you already wrote, without rewriting it. |
-| `commands/why.md` | `/why` — explain an idea from first principles, for someone with no maths background. |
+| `commands/why.md` | `/why` — explain an idea from first principles, for someone with basic school maths. |
 
 ## Why there is no deny rule on the exercise files
 

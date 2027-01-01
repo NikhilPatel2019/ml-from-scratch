@@ -20,7 +20,7 @@ Please open an issue before you write a new lesson or change the order of the le
 
 ```bash
 pip install -e ".[dev]"
-python site/build.py        # after any change under site/src/ or to curriculum.json
+python site/build.py        # after any change to a source in the table below
 python tools/check.py       # sums, examples, printed results and worked answers
 python -m pytest tools/tests
 ruff check .
@@ -37,7 +37,7 @@ Never edit these by hand. Change the source, run `python site/build.py`, and com
 
 | Built file | Its source |
 |---|---|
-| `site/index.html` | `site/src/`, `lessons/curriculum.json`, and each lesson's `exercises.py` and tests |
+| `site/index.html` | `site/src/`, `lessons/curriculum.json`, `videos/*/video.json`, and each lesson's `exercises.py`, `stretch.py` and tests |
 | `ROADMAP.md` | `lessons/curriculum.json` and `lessons/reading-list.json` |
 | The table in `lessons/<phase>/README.md` | `lessons/curriculum.json` |
 

@@ -71,8 +71,8 @@ Every item here has already gone wrong once in this repository.
   square input, test a non-square input first. Check `isinstance(x, bool)`
   before `x is True`, so an `np.True_` gets a message instead of a bare
   assertion failure.
-- **Work every formula with small numbers.** The learner has no maths
-  background. A formula in `README.md` or `lesson.html` arrives with a worked
+- **Work every formula with small numbers.** The learner has basic
+  school maths and no more. A formula in `README.md` or `lesson.html` arrives with a worked
   example in concrete values, and a docstring is a specification, not a riddle.
 - **Derive, never assemble.** Prose may build a formula up step by step, but no
   line in `README.md`, `lesson.html` or a docstring may map one-to-one onto a
