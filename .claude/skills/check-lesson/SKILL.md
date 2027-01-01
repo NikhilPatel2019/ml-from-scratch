@@ -11,10 +11,11 @@ Check lesson $ARGUMENTS.
 2. Start two subagents at the same time, `first-time-reader` and `fact-checker`. Give each the
    lesson's id and the paths of its files, and nothing else: not who wrote it, not what you think of
    it, not what the other one found.
-3. Look at each finding yourself before believing it. Open the line. Work out the number. A finding
-   you cannot confirm is listed as not confirmed, and is not a reason to change anything.
-4. Report in three lists: **wrong** (must change), **unclear** (a reader got stuck, with the
-   place), **opinion** (the owner decides). No scores. An empty list is a fine result.
+3. Run `git status`: a reader changes nothing, and one of them could have. Then look at each finding
+   yourself before believing it. Open the line. Work out the number. A finding you cannot confirm is
+   listed as not confirmed, and is not a reason to change anything.
+4. Report in three lists: **wrong** (must change), **unclear** (a reader got stuck, with the place),
+   **opinion** (the owner decides). No scores. An empty list is a fine result.
 5. Fix what is wrong only if the owner asks. For each thing in the first list, ask whether a machine
    could have found it. If so, add it to `tools/check.py` with a test that plants the mistake. If
    not, add one line to the list in `docs/writing-a-lesson.md`.

@@ -62,7 +62,7 @@ answer.
 
 ```
 lessons/
-  curriculum.json          the single source of truth: 5 phases, 66 lessons, in checked order
+  curriculum.json          the single source of truth: every lesson, in checked order
   reading-list.json        curated resources, with a reason for each
   01-foundations/01-vectors/
     README.md              the lesson, long form
@@ -78,6 +78,8 @@ site/
   index.html               GENERATED — never edit by hand
   src/                     styles.css, app.js, widgets.js, lessons/<id>/*.html
 docs/
+  course.md                who the course is for, what it promises, and why it is so
+  mistakes.md              what beginners get wrong, lesson by lesson
   writing-a-lesson.md      how to add a lesson, and what to check before it ships
   lessons/<id>.md          a lesson's fact sheet: goals, common mistakes, sources
 tools/                     check.py (the lessons), status.py (where things stand)

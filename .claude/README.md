@@ -9,6 +9,8 @@ it the same way for everyone who clones it.
 | `../CLAUDE.md` | Loaded automatically. Carries the one rule — never write an exercise solution — and the repository's layout, commands and conventions. |
 | `settings.json` | Allows the safe commands you run constantly without a prompt each time, and denies edits to `site/index.html`, which is generated. |
 | `hooks/guard_exercises.py` | Runs before every edit to an `exercises.py` or `stretch.py`, and refuses one that fills in a stub or changes code the learner wrote. |
+| `skills/` | One for each kind of work: `/course-status`, `/learn`, `/research-lesson`, `/write-lesson`, `/check-lesson`, `/plan-film`. The last four run only when you type them. |
+| `agents/` | The two readers that `/check-lesson` starts: one reads as a beginner, one tries to prove the lesson wrong. |
 | `commands/hint.md` | `/hint` — the smallest next step on an exercise, never the answer. |
 | `commands/review.md` | `/review` — review what you already wrote, without rewriting it. |
 | `commands/why.md` | `/why` — explain an idea from first principles, for someone with no maths background. |

@@ -4,7 +4,8 @@ Private. Git ignores this folder.
 
 ## To review
 
-Gaps in days: 1, 3, 7, 21, 60. A right answer moves to the next gap. A wrong one goes back to 1.
+Gaps in days: 3, 14, 42. A right answer moves to the next gap, and after 42 the question is finished. A
+wrong one goes back to 3.
 
 | Due | Gap | Lesson | Question | What a good answer says |
 |---|---|---|---|---|

@@ -89,6 +89,8 @@ Every item here has already gone wrong once in this repository.
 - **`_demo()` checks before it runs.** It calls each function it needs, catches
   only `NotImplementedError`, and prints what is left to write plus
   `progress <id>`, instead of a traceback from three frames down.
+- **Write failure messages that teach.** A test says what it expected, what it got, and which idea that
+  points to. It never says what to write.
 - **Keep every promise in the text.** "The two tools" has to name two, and "the rule, and then the
   reason" has to give the reason. Lesson 1.3 shipped with both, and two readers stopped at both.
 - **Look for the first use of each word and sign,** in the page and in the docstrings. In 1.3, `@`,
