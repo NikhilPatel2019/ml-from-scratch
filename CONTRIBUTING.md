@@ -62,7 +62,7 @@ Each lesson is a folder in `site/src/lessons/<id>/`:
 | `closeout.html` | The end of step 3: questions to answer in your own words |
 | `watch.json`, `resources.html` | What to watch and read |
 
-The list of functions, their descriptions and their rules come from `exercises.py` and its tests, so there is nothing to copy. [The lesson checklist](CLAUDE.md#adding-a-lesson) has the details, and the mistakes to look for before a lesson is published.
+The list of functions, their descriptions and their rules come from `exercises.py` and its tests, so there is nothing to copy. [The lesson checklist](docs/writing-a-lesson.md) has the details, and the mistakes to look for before a lesson is published.
 
 To add something the reader can move, put `<div data-widget="name"></div>` in the lesson and add a builder to `BUILDERS` in `site/src/widgets.js`. It should show something that words cannot.
 
