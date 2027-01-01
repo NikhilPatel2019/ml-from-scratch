@@ -89,6 +89,12 @@ Every item here has already gone wrong once in this repository.
 - **`_demo()` checks before it runs.** It calls each function it needs, catches
   only `NotImplementedError`, and prints what is left to write plus
   `progress <id>`, instead of a traceback from three frames down.
+- **Keep every promise in the text.** "The two tools" has to name two, and "the rule, and then the
+  reason" has to give the reason. Lesson 1.3 shipped with both, and two readers stopped at both.
+- **Look for the first use of each word and sign,** in the page and in the docstrings. In 1.3, `@`,
+  "matmul", "reduction" and "rank" were all used before anyone had said what they mean.
+- **Read the rules at the top of `exercises.py` against the tests.** They said that exercise 7 may not
+  loop, and its own docstring asked for a comprehension.
 
 ## After the learner finishes
 
