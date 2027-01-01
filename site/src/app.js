@@ -711,7 +711,7 @@
     say.appendChild(el("p", "hero-lede",
       "Learn how machine learning works by writing every part of it yourself."));
     say.appendChild(facts("hero-facts", [
-      ["Who it is for", "People who can write a little code. No maths background needed."],
+      ["Who it is for", "Anyone with basic school maths who can write a little code. No machine learning experience needed."],
       ["What you do", "Read about one idea, then write the code for it."],
       ["How you know it works", "Every function comes with tests that check your code."]
     ]));

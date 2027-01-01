@@ -12,19 +12,21 @@ Most industry ML is still this. It is also where loss, overfitting, evaluation a
 
 | | Lesson | What it covers | |
 |---:|---|---|---|
-| `2.1` | What 'learning' actually is | The universal recipe underneath every model in this repository: data, model, loss, optimiser. | planned |
-| `2.2` | Linear regression from scratch | Both routes: the closed-form solution, and gradient descent. Then why anyone bothers with the second. | planned |
-| `2.3` | Making training work | Feature scaling, learning rates, and how to debug a model that will not converge. | planned |
-| `2.4` | Logistic regression | The sigmoid, decision boundaries, and cross-entropy loss — classification from first principles. | planned |
-| `2.5` | Overfitting and the bias-variance tradeoff | Train/validation/test, cross-validation, and why your model looked brilliant right up until it shipped. | planned |
-| `2.6` | Regularisation | L1 and L2, and a real intuition for why penalising large weights makes a model generalise. | planned |
-| `2.7` | Evaluation | Accuracy is a trap. Precision, recall, F1, ROC-AUC and confusion matrices, and when each one lies. | planned |
-| `2.8` | scikit-learn | Now that you have built it by hand, learn the tool everyone actually uses. | planned |
-| `2.9` | Trees, forests, and gradient boosting | Decision trees to random forests to XGBoost and LightGBM — still the champions on tabular data. | planned |
-| `2.10` | Feature engineering | Encoding, missing data, and data leakage — the number one bug in real-world machine learning. | planned |
-| `2.11` | Clustering | k-means, hierarchical clustering and DBSCAN: finding structure with no labels at all. | planned |
-| `2.12` | PCA and dimensionality reduction | Where the linear algebra from Phase 1 pays off spectacularly, and eigenvectors finally earn their keep. | planned |
-| `2.13` | Capstone: end to end | A real, messy dataset from raw file to evaluated model, with every decision written down and justified. | planned |
+| `2.1` | What learning is | Data, model, loss, optimiser: the recipe under every model here. And the two habits that keep it honest, a test set and a baseline. | planned |
+| `2.2` | Linear regression from scratch | Both routes: the exact solution, and gradient descent. Why squared error is the natural loss when the noise is normal. | planned |
+| `2.3` | Making training work | Scaling the features, choosing a learning rate, learning from small batches, and finding out why a model will not train. | planned |
+| `2.4` | Logistic regression | From a number to a yes or no: the sigmoid, the line between the two classes, and cross-entropy. | planned |
+| `2.5` | Softmax and many classes | Choosing one of many: softmax, cross-entropy, and the temperature that makes a model bold or careful. | planned |
+| `2.6` | Overfitting | Why a model can look brilliant on the data it has seen and fail on the rest, and how to notice in time. | planned |
+| `2.7` | Regularisation | L1 and L2: paying for large weights, and why that helps on data the model has not seen. | planned |
+| `2.8` | Evaluation | Accuracy misleads. Precision, recall, ROC and calibration, for the whole group and for each part of it, and how sure you can be of a difference. | planned |
+| `2.9` | Features, pipelines and leakage | Messy data into numbers with scikit-learn, and the most common serious bug in applied machine learning. | planned |
+| `2.10` | Decision trees and forests | A model made of questions, why one tree is unreliable, and why many are not. | planned |
+| `2.11` | Boosting | Trees that each correct the ones before: the usual winner on tables of data. | planned |
+| `2.12` | Clustering | Finding groups when nobody has labelled anything, and being honest about whether they are there. | planned |
+| `2.13` | Eigenvectors | The directions a matrix stretches without turning, found by applying it again and again. | planned |
+| `2.14` | PCA | Describe the same data with fewer numbers, and measure what was lost. | planned |
+| `2.15` | Capstone: end to end | A real, messy dataset from raw file to evaluated model, with every decision written down and defended. | planned |
 
 ---
 

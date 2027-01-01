@@ -1,6 +1,6 @@
 # ML From Scratch
 
-A free machine learning curriculum for people who can program and have no maths background. It starts with what a vector is and ends with a GPT you wrote yourself.
+A free machine learning curriculum for anyone with basic maths and no machine learning experience. It starts with what a vector is and ends with a GPT you wrote yourself.
 
 [![CI](https://github.com/NikhilPatel2019/ml-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/NikhilPatel2019/ml-from-scratch/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
@@ -20,7 +20,7 @@ You build everything once by hand, and then learn the library that does it for y
 
 The tests check how you solved an exercise as well as the answer. Some do not allow NumPy, so that you build the idea yourself. Others do not allow loops, so that you learn to work with whole arrays.
 
-You need to be able to program in some language. You do not need any maths.
+You need basic school maths: negative numbers, fractions, simple algebra, and points on a grid. Everything past that is taught here. For the exercises you also need to have programmed a little, in any language. Lesson 1.1 shows the Python.
 
 ## Quick start
 
@@ -45,11 +45,11 @@ Every test says `TODO`, because you have not written anything yet. Open `lessons
 
 | Phase | Lessons | By the end, you have |
 |---|---:|---|
-| 1. [Foundations](lessons/01-foundations) | 13 | Found the lowest point of a function you have never seen, from scratch |
-| 2. [Classical Machine Learning](lessons/02-classical-ml) | 13 | Taken a messy CSV to a model you can defend |
+| 1. [Foundations](lessons/01-foundations) | 15 | Found the lowest point of a function you have never seen, from scratch |
+| 2. [Classical Machine Learning](lessons/02-classical-ml) | 15 | Taken a messy CSV to a model you can defend |
 | 3. [Deep Learning](lessons/03-deep-learning) | 14 | Trained a network on an autograd engine you wrote |
-| 4. [Transformers and LLMs](lessons/04-transformers) | 14 | Written a working GPT, line by line |
-| 5. [Production and Specialisation](lessons/05-production) | 4 | Deployed and monitored a model |
+| 4. [Transformers and LLMs](lessons/04-transformers) | 16 | Written a working GPT, line by line |
+| 5. [Production and Specialisation](lessons/05-production) | 6 | Deployed and monitored a model |
 
 The lessons are written in order, and each phase's page shows which are ready.
 
