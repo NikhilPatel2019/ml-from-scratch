@@ -58,6 +58,9 @@ def change(repo, path, old, new):
     ("examples", "1.2", G + "exercises.py", "distance_loop([0, 0], [3, 4])  ->  5.0", "distance_loop([0, 0], [3, 4])  ->  7.0"),
     ("outputs", "1.1", V + "README.md", "# array([11, 22, 33])", "# array([11, 22, 34])"),
     ("outputs", "1.1", V + "README.md", "# 0.30000000000000004", "# 0.3"),
+    ("outputs", "1.1", V + "README.md", "# 0.30000000000000004", "# 0.300000000000000047"),
+    ("unsolved", "1.1", V + "exercises.py", "def benchmark", "dot_loop = sum\n\n\ndef benchmark"),
+    ("words", "1.1", V + "README.md", "Use four for each level.", '"Well done!" Use four for each level.'),
     ("words", "1.1", V + "README.md", "Use four for each level.", "Simply use four for each level."),
 ])
 def test_it_is_found(repo, name, lesson, path, old, new):
@@ -77,8 +80,19 @@ def test_an_answer_in_the_lesson(repo):
     data = json.loads(path.read_text(encoding="utf-8"))
     first = next(s for s in data.get("solutions", data) if s["name"] == "centre")
     line = first["code"].strip().splitlines()[-1].split("return ")[-1]
-    change(repo, M + "README.md", "## Check yourself", f"```python\n{line.replace('X', 'table')}\n```\n\n## Check yourself")
-    assert any("centre" in p for p in run("leaks", "1.3"))
+    line = line.replace("X", "table")
+    readme, stubs = M + "README.md", M + "exercises.py"
+    for path, old, new in (
+        (readme, "## Check yourself", f"```python\n{line}\n```\n\n## Check yourself"),
+        (readme, "## Check yourself", f"> ~~~python\n> >>> {line}\n> ~~~\n\n## Check yourself"),
+        (stubs, 'raise NotImplementedError("exercise 2', f'# {line}\n    raise NotImplementedError("exercise 2'),
+        (stubs, 'raise NotImplementedError("exercise 2', f'raise NotImplementedError("{line} exercise 2'.replace(" exercise 2", "")),
+        (stubs, '"""', f'"""Write `{line}` for it. '),
+    ):
+        before = (repo / path).read_text(encoding="utf-8")
+        change(repo, path, old, new)
+        assert any("centre" in p for p in run("leaks", "1.3")), new
+        (repo / path).write_text(before, encoding="utf-8")
 
 
 @pytest.mark.parametrize("text, found", [
@@ -89,8 +103,24 @@ def test_an_answer_in_the_lesson(repo):
     ("a = 5", 0),                           # says what a is
     ("cos 0 = 1", 0),
     (r"\frac{6}{4} = 1.5", 1),
+    ("norm([3, 4]) × 2 = 10", 0),           # the bracket belongs to the function
+    ("log2(8) + 1 = 4", 0),
+    ("3 × 10<sup>4</sup> = 30000", 1),
+    ("30000 = 3 × 10⁴", 1),
+    ("3 × 10⁻² = 0.03", 1),
+    ("so (3 × 4 = 12) here", 1),
+    ("2 × (3 + 4 = 7)", 0),
 ])
 def test_which_lines_are_sums(text, found):
     got = find_sums(text)
     assert len(got) == found
     assert all(s.ok for s in got)
+
+
+def test_a_wrong_sum_in_brackets_is_found():
+    assert [s.ok for s in find_sums("so (3 × 4 = 13) here")] == [False]
+
+
+def test_a_factorial_is_not_an_exclamation_mark(repo):
+    change(repo, V + "README.md", "Use four for each level.", "There are 5! ways, and n! in general.")
+    assert run("words", "1.1") == []

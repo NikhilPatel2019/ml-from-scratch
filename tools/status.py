@@ -30,7 +30,8 @@ def learner_folder() -> Path | None:
     for block in git("worktree", "list", "--porcelain").split("\n\n"):
         fields = dict(line.partition(" ")[::2] for line in block.splitlines())
         if fields.get("branch") == f"refs/heads/{LEARNER}":
-            return Path(fields["worktree"])
+            folder = Path(fields["worktree"])
+            return folder if folder.exists() else None
     return None
 
 
