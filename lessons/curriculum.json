@@ -141,7 +141,7 @@
           "status": "planned",
           "goals": [
             "Solve two equations with two unknowns, and say what the answer means as arrows",
-            "Recognise a matrix that cannot be undone, by its rank and by the area it leaves",
+            "Tell one answer, no answer and endless answers apart, from a picture and from the rank",
             "Explain why code solves a system instead of inverting a matrix"
           ],
           "teaches": [
@@ -245,11 +245,13 @@
           "summary": "Slopes when there are many inputs, and the one direction that goes downhill fastest.",
           "status": "planned",
           "goals": [
+            "Read a function of two inputs from a table, and from a flat map of its heights",
             "Work out the slope in one input while the others stay still",
             "Collect the slopes into a gradient, and say what its direction and length mean",
             "Check a gradient numerically"
           ],
           "teaches": [
+            "contour map",
             "partial derivative",
             "gradient"
           ],
@@ -330,17 +332,34 @@
         },
         {
           "id": "1.14",
-          "title": "Bayes and likelihood",
-          "summary": "How evidence changes a belief, and how to choose the model that makes the data least surprising.",
+          "title": "Conditional probability and Bayes",
+          "summary": "How evidence changes a belief, worked out by counting people before any formula.",
           "status": "planned",
           "goals": [
             "Work out a conditional probability from a table of counts",
-            "Update a belief with Bayes' rule, and avoid forgetting the base rate",
-            "Find the coin that makes some tosses most likely, by hand and by gradient descent"
+            "Say why the chance of A given B is not the chance of B given A",
+            "Update a belief with Bayes' rule, without forgetting how rare the thing was to begin with"
           ],
           "teaches": [
             "conditional probability",
-            "Bayes' rule",
+            "Bayes' rule"
+          ],
+          "needs": [
+            "probability"
+          ],
+          "used_for": "judging a test or a classifier, and predicting the next word from the last one"
+        },
+        {
+          "id": "1.15",
+          "title": "Likelihood",
+          "summary": "How to choose the model that makes the data least surprising, and why its logarithm is what gets computed.",
+          "status": "planned",
+          "goals": [
+            "Work out how likely some tosses are under a given coin, and say why that is not the chance of the coin",
+            "Find the coin that makes them most likely, by hand and by gradient descent",
+            "Explain why code adds logarithms instead of multiplying probabilities"
+          ],
+          "teaches": [
             "likelihood",
             "negative log likelihood"
           ],
@@ -369,7 +388,7 @@
           "status": "planned",
           "goals": [
             "Name the four parts of a model that learns",
-            "Hold back a test set before looking at the data",
+            "Hold back a test set before looking at the data, and use it once",
             "Beat a baseline that always predicts the average, or say that you did not"
           ],
           "teaches": [
@@ -559,7 +578,7 @@
           "goals": [
             "Encode categories and fill gaps without using the test set",
             "Put the steps in a pipeline, so that cross-validation repeats all of them",
-            "Find the leak in a model that is too good"
+            "Make pure noise look predictable by choosing features before the split, then find the leak and remove it"
           ],
           "teaches": [
             "data leakage",
@@ -822,7 +841,8 @@
           "goals": [
             "Rewrite your network in PyTorch, and get the same numbers",
             "Explain what each line of the training loop does",
-            "Move a run to a GPU, and measure the difference"
+            "Move a run to a GPU, and measure the difference",
+            "Show what goes wrong, with no error, when softmax is applied before a loss that applies it too"
           ],
           "teaches": [
             "PyTorch"
@@ -1026,7 +1046,8 @@
           "goals": [
             "Work out attention for three words by hand",
             "Stop a word from seeing the words after it",
-            "Say why the scores are divided by a square root"
+            "Say why the scores are divided by a square root",
+            "Say what an attention weight tells you, and what it does not"
           ],
           "teaches": [
             "attention",

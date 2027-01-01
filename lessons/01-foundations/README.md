@@ -26,7 +26,8 @@ All of machine learning stands on four ideas: vectors, matrix multiplication, th
 | `1.11` | Gradient descent | Write it, watch it find the lowest point, then break it on purpose and work out why it broke. | planned |
 | `1.12` | Probability | Random variables, distributions, expectation and variance: the language for what you are not sure of. | planned |
 | `1.13` | The normal distribution and samples | The bell curve, why averages follow it, how far a sample can mislead you, and what correlation does not say. | planned |
-| `1.14` | Bayes and likelihood | How evidence changes a belief, and how to choose the model that makes the data least surprising. | planned |
+| `1.14` | Conditional probability and Bayes | How evidence changes a belief, worked out by counting people before any formula. | planned |
+| `1.15` | Likelihood | How to choose the model that makes the data least surprising, and why its logarithm is what gets computed. | planned |
 
 ---
 

@@ -2,7 +2,7 @@
 
 <!-- Written by site/build.py. Edit lessons/curriculum.json and lessons/reading-list.json instead. -->
 
-66 lessons in 5 phases. 4 are ready, and the rest are written in order. Each lesson assumes the ones before it and nothing else.
+67 lessons in 5 phases. 4 are ready, and the rest are written in order. Each lesson assumes the ones before it and nothing else.
 
 ## Phase 1: [Foundations](lessons/01-foundations)
 
@@ -22,7 +22,8 @@ All of machine learning stands on four ideas: vectors, matrix multiplication, th
 - **1.11 Gradient descent.** Write it, watch it find the lowest point, then break it on purpose and work out why it broke.
 - **1.12 Probability.** Random variables, distributions, expectation and variance: the language for what you are not sure of.
 - **1.13 The normal distribution and samples.** The bell curve, why averages follow it, how far a sample can mislead you, and what correlation does not say.
-- **1.14 Bayes and likelihood.** How evidence changes a belief, and how to choose the model that makes the data least surprising.
+- **1.14 Conditional probability and Bayes.** How evidence changes a belief, worked out by counting people before any formula.
+- **1.15 Likelihood.** How to choose the model that makes the data least surprising, and why its logarithm is what gets computed.
 
 **By the end:** Minimise a function you have never seen before, from scratch, and explain every line.
 
