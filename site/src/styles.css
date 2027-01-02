@@ -712,6 +712,21 @@ math { font-size: 1.08em; }
 .scores td, .scores th { padding: 7px 9px; }
 .scores .best { color: var(--accent-ink); font-weight: 600; background: var(--accent-wash); }
 
+/* six points and a line */
+.linelab .pt { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.linelab .pin { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+.linelab .err-bar { stroke: var(--danger); stroke-width: 2.5; }
+.linelab .err-square { fill: var(--danger); fill-opacity: .12; stroke: var(--danger); stroke-opacity: .45; }
+.linelab .scores { width: 100%; }
+.linelab .scores td, .linelab .scores th { padding: 5px 9px; }
+.lossmap .cell { cursor: pointer; }
+.lossmap .cell rect { fill: var(--accent); stroke: var(--rule); stroke-width: 1; }
+.lossmap .cell text { fill: var(--ink); font-family: var(--f-mono); font-size: 12px; pointer-events: none; }
+.lossmap .cell:hover rect { stroke: var(--ink-3); }
+.lossmap .here { fill: none; stroke: var(--active); stroke-width: 3; pointer-events: none; }
+.lossmap .was rect { stroke: var(--active); stroke-width: 1.5; }
+.pill[aria-disabled="true"] { opacity: .5; cursor: default; }
+
 /* Pythagoras, in tiles */
 .tiles-wrap { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 22px; align-items: center; }
 .tiles-wrap .pill { justify-self: start; align-self: flex-start; }

@@ -334,10 +334,50 @@ def check_names(les: dict, folder: Path) -> None:
         sys.exit(f"{les['id']}: no exercise called {sorted(used - known)}")
 
 
+def out_of_order(curriculum: dict) -> list[str]:
+    """Lessons that need an idea no earlier lesson has taught.
+
+    Every lesson lists what it teaches and what it needs. The learner brings arithmetic, simple
+    algebra, points on a grid and some programming, and everything else has to come from here.
+    """
+    problems, taught = [], {}
+    for les in (les for p in curriculum["phases"] for les in p["lessons"]):
+        problems += [f"{les['id']} needs {idea!r}, and no lesson before it teaches that"
+                     for idea in les["needs"] if idea not in taught]
+        for idea in les["teaches"]:
+            if idea in taught:
+                problems.append(f"{idea!r} is taught in {taught[idea]} and again in {les['id']}")
+            taught[idea] = les["id"]
+    return problems
+
+
+def unwritten_numbers(curriculum: dict, root: Path = ROOT) -> list[str]:
+    """Pages that give the number of a lesson that is not written, and so can still move."""
+    lessons = [les for p in curriculum["phases"] for les in p["lessons"]]
+    planned = {les["id"] for les in lessons if les["status"] != "available"}
+    # "in 2.3 seconds" is a number, so only words that can be about nothing else count.
+    said = re.compile(r"(?i)(?:\b(?:lessons?|progress|see)\s+|href=\"#)([1-9]\.\d{1,2}(?:(?:\s*,\s*|\s+(?:and|or|to)\s+)[1-9]\.\d{1,2})*)")
+    out = []
+    for les in lessons:
+        if les["status"] != "available":
+            continue
+        for path in sorted([*(root / les["dir"]).glob("*.*"), *(root / "site/src/lessons" / les["id"]).glob("*.*")]):
+            if path.suffix in (".md", ".html", ".json", ".py"):
+                for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                    named = {x for m in said.finditer(line) for x in re.findall(r"\d\.\d+", m[1])}
+                    out += [f"{path.relative_to(root).as_posix()}:{n}: names lesson {x}, which is not written. "
+                            "Name its topic" for x in sorted(named & planned)]
+    return out
+
+
 def main() -> int:
     curriculum = json.loads(
         (ROOT / "lessons" / "curriculum.json").read_text(encoding="utf-8")
     )
+
+    problems = out_of_order(curriculum) + unwritten_numbers(curriculum)
+    if problems:
+        sys.exit("\n".join(problems))
 
     # Read the disk first: whether a lesson is written is a fact about what
     # exists under site/src/lessons/, not a flag anyone should maintain by hand.
@@ -433,7 +473,7 @@ def main() -> int:
         "<script>\n" + read("app.js") + "\n</script>",
     ]
 
-    OUT.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+    OUT.write_text("\n\n".join(parts) + "\n", encoding="utf-8", newline="\n")
 
     reading = json.loads((ROOT / "lessons" / "reading-list.json").read_text(encoding="utf-8"))["items"]
     write_documents(ROOT, curriculum, reading)

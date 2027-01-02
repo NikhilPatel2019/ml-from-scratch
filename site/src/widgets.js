@@ -1533,6 +1533,385 @@ var Widgets = (function () {
   }
 
   /* ==========================================================
+     lesson 1.0: six points, and a line that should follow them
+     ========================================================== */
+  var PLANT = [[0, 4], [2, 6], [3, 10], [5, 12], [6, 13], [8, 21]];
+  var MID = 4, AVERAGE = 11;                     /* the average week, and the average height */
+  function lineErrors(m, c) { return PLANT.map(function (p) { return m * p[0] + c - p[1]; }); }
+  function lineLoss(m, c) {
+    return lineErrors(m, c).reduce(function (sum, e) { return sum + e * e; }, 0) / PLANT.length;
+  }
+  function short(n, places) { return signed(Number(n.toFixed(places || 2)) || 0); }
+  function plus(n) { return (n < 0 ? " − " : " + ") + short(Math.abs(n)); }
+  function lineName(m, c) {
+    if (!m) return "y = " + short(c);
+    return "y = " + (m === 1 ? "" : m === -1 ? "−" : short(m)) + "x" + (Number(c.toFixed(2)) ? plus(c) : "");
+  }
+
+  /* The grid with the six points on it. Across is the week, and up is the height in centimetres. */
+  function plantPlot(label, handles) {
+    var W = 356, H = 322, OX = 34, OY = 282, UX = 35, UY = 10.6, LEFT = 0, RIGHT = 8.5, TOP = 24;
+    var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: handles ? "group" : "img", "aria-label": label });
+    function px(x) { return OX + x * UX; }
+    function py(y) { return OY - y * UY; }
+    function write(x, y, text, anchor) {
+      var t = svg("text", { x: x, y: y, class: "g-name", "text-anchor": anchor || "middle" });
+      t.textContent = text;
+      root.appendChild(t);
+    }
+    for (var x = 0; x <= 8; x++) {
+      root.appendChild(svg("line", { x1: px(x), y1: py(TOP), x2: px(x), y2: OY, class: x ? "g-line" : "g-axis" }));
+      if (x % 2 === 0) write(px(x), OY + 17, String(x));
+    }
+    for (var y = 0; y <= TOP; y += 4) {
+      root.appendChild(svg("line", { x1: OX, y1: py(y), x2: px(RIGHT), y2: py(y), class: y ? "g-line" : "g-axis" }));
+      if (y) write(OX - 7, py(y) + 4, String(y), "end");
+    }
+    write(px(RIGHT), OY + 34, "week", "end");
+    write(4, 12, "height in cm", "start");
+    var under = svg("g", {}), lines = svg("g", {}), dots = svg("g", {});
+    [under, lines, dots].forEach(function (g) { root.appendChild(g); });
+    PLANT.forEach(function (p) { dots.appendChild(svg("circle", { cx: px(p[0]), cy: py(p[1]), r: 5, class: "pt" })); });
+    return {
+      root: root, under: under, px: px, py: py, W: W, top: TOP,
+      toX: function (at) { return (at - OX) / UX; }, toY: function (at) { return (OY - at) / UY; },
+      line: function (cls) { var n = svg("line", { class: cls }); lines.appendChild(n); return n; },
+      /* Only the part of the line that is inside the picture. */
+      put: function (node, m, c) {
+        var from = LEFT, to = RIGHT;
+        if (m) {
+          var ends = [-c / m, (TOP - c) / m].sort(function (p, q) { return p - q; });
+          from = Math.max(from, ends[0]); to = Math.min(to, ends[1]);
+        } else if (c < 0 || c > TOP) { to = from; }
+        node.style.display = to > from ? "" : "none";
+        if (to <= from) return;
+        node.setAttribute("x1", px(from)); node.setAttribute("y1", py(m * from + c));
+        node.setAttribute("x2", px(to)); node.setAttribute("y2", py(m * to + c));
+      }
+    };
+  }
+  function twoColumns(f, plot, side) {
+    var lab = el("div", "veclab linelab");
+    lab.appendChild(plot); lab.appendChild(side);
+    f.body.appendChild(lab);
+  }
+  function sayIn(side) {
+    var say = el("p", "map-say");
+    say.setAttribute("aria-live", "polite");
+    side.appendChild(say);
+    return say;
+  }
+  function cellsIn(body, count) {
+    var tr = el("tr"), cells = [];
+    for (var i = 0; i < count; i++) { cells.push(el("td", i ? "num" : null)); tr.appendChild(cells[i]); }
+    body.appendChild(tr);
+    return cells;
+  }
+  function tableIn(side, heads) {
+    var table = el("table", "scores"), head = el("tr"), thead = el("thead"), body = el("tbody");
+    heads.forEach(function (h) { head.appendChild(el("th", null, h)); });
+    thead.appendChild(head); table.appendChild(thead); table.appendChild(body);
+    side.appendChild(table);
+    return body;
+  }
+
+  /* ---- which of two lines would you choose? ---- */
+  var guessed = 0;
+  function lineGuess(mount) {
+    var f = frame("Which line would you choose?", "there is no need to work anything out");
+    var plot = plantPlot("Six points, and two lines. Line A goes exactly through three of the points. Line B touches none of them.");
+    [["a", "A", 1, 7], ["b", "B", 2, 3]].forEach(function (o) {
+      plot.put(plot.line("ln-" + o[0]), o[2], o[3]);
+      var t = svg("text", { x: plot.px(8.5) + 5, y: plot.py(o[2] * 8.5 + o[3]) + 5, class: "fl-" + o[0] + " vtag" });
+      t.textContent = o[1];
+      plot.root.appendChild(t);
+    });
+    var side = el("div", "readouts");
+    side.appendChild(el("p", "map-say", "Line A goes exactly through three of the six points. Line B touches none of them. Which one describes this plant better?"));
+    var row = el("div", "ctrls is-top"), say = el("p", "map-say");
+    say.setAttribute("aria-live", "polite");
+    var pills = ["Line A", "Line B"].map(function (name, n) { return pillIn(row, name, function () { guessed = n + 1; draw(); }); });
+    side.appendChild(row); side.appendChild(say);
+    twoColumns(f, plot.root, side);
+    function draw() {
+      pills.forEach(function (p, n) { p.classList.toggle("on", guessed === n + 1); p.setAttribute("aria-pressed", guessed === n + 1 ? "true" : "false"); });
+      say.textContent = guessed ? "You chose line " + "AB".charAt(guessed - 1) + ". Remember why. Part 2 gives each line a number, and then you can check." : "";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- a line you can move and turn, with or without its errors ---- */
+  function lineLab(mount, scored) {
+    var m = 0.5, mid = 8, wished = m;             /* the slope asked for, when there is room for it */
+    var f = frame(scored ? "How wrong is your line?" : "Put the line where you think it belongs", "drag the middle to move it, and the end to turn it");
+    var plot = plantPlot(scored ? "Six points, a line you can move, and the square of every error."
+      : "Six points and a line you can move. A dashed line shows what it says for week 4.", true);
+    var line = plot.line("ln-a"), marks = [], guide = null;
+    if (scored) {
+      PLANT.forEach(function () {
+        var sq = svg("rect", { class: "err-square" }), bar = svg("line", { class: "err-bar" });
+        plot.under.appendChild(sq); plot.under.appendChild(bar);
+        marks.push([sq, bar]);
+      });
+    } else {
+      guide = svg("polyline", { class: "g-arc" });
+      plot.under.appendChild(guide);
+    }
+    var mover = gripOn(plot.root, "a", "The middle of the line. Use the up and down keys to move the line.");
+    var turner = gripOn(plot.root, "b", "The end of the line. Use the up and down keys to turn the line.");
+
+    var side = el("div", "readouts"), roLine = readoutIn(side, "your line"), cells, total, roLoss, roPlain;
+    if (scored) {
+      var body = tableIn(side, ["week", "error", "squared"]);
+      cells = PLANT.map(function () { return cellsIn(body, 3); });
+      total = cellsIn(body, 3);
+      total[0].textContent = "total";
+      roLoss = readoutIn(side, "loss: total ÷ 6", true);
+      var row = el("div", "ctrls");
+      [["Line A", 1, 11], ["Line B", 2, 11], ["Flat at 11", 0, 11]].forEach(function (o) {
+        pillIn(row, o[0], function () { m = wished = o[1]; mid = o[2]; draw(); });
+      });
+      f.body.appendChild(row);
+      foot(f.root, [b("Try this: "), "before you press Line B, get the loss below 3 by hand. Then press “Flat at 11”, and compare the total of its errors with its loss."]);
+    } else {
+      var roM = readoutIn(side, "slope, m"), roB = readoutIn(side, "height at zero, b");
+      roPlain = readoutIn(side, "what it says for week 4", true);
+      foot(f.root, [b("Try this: "), "turn the line, and watch the height at zero. It changes too, because the line turns around its middle and not around week 0."]);
+    }
+    [roLine, scored ? roLoss : roPlain].forEach(function (ro) { ro.setAttribute("aria-live", "polite"); });
+    if (scored) twoColumnsFirst(f, plot.root, side); else twoColumns(f, plot.root, side);
+
+    function draw() {
+      var c = mid - MID * m;
+      plot.put(line, m, c);
+      placeGrip(mover, plot.px(MID), plot.py(mid));
+      placeGrip(turner, plot.px(7), plot.py(7 * m + c));
+      roLine.textContent = lineName(m, c);
+      if (!scored) {
+        guide.setAttribute("points", [[plot.px(MID), plot.py(0)], [plot.px(MID), plot.py(mid)], [plot.px(0), plot.py(mid)]].map(function (q) { return q.join(","); }).join(" "));
+        roM.textContent = short(m); roB.textContent = short(c);
+        roPlain.textContent = short(m) + " × 4" + plus(c) + " = " + short(mid);
+        return;
+      }
+      var errors = lineErrors(m, c);
+      errors.forEach(function (e, i) {
+        var p = PLANT[i], x = plot.px(p[0]), ends = [plot.py(p[1]), plot.py(p[1] + e)].sort(function (q, r) { return q - r; });
+        var size = ends[1] - ends[0], left = x + size > plot.W - 4;
+        var sq = marks[i][0], bar = marks[i][1];
+        sq.setAttribute("x", left ? x - size : x); sq.setAttribute("y", ends[0]);
+        sq.setAttribute("width", size); sq.setAttribute("height", size);
+        bar.setAttribute("x1", x); bar.setAttribute("x2", x); bar.setAttribute("y1", ends[0]); bar.setAttribute("y2", ends[1]);
+        cells[i][0].textContent = String(p[0]); cells[i][1].textContent = short(e); cells[i][2].textContent = short(e * e, 4);
+      });
+      total[1].textContent = short(errors.reduce(function (s, e) { return s + e; }, 0));
+      total[2].textContent = short(errors.reduce(function (s, e) { return s + e * e; }, 0), 4);
+      roLoss.textContent = short(lineLoss(m, c));
+    }
+    function within(n, lo, hi, to) { return Math.max(lo, Math.min(hi, Math.round(n * to) / to)); }
+    /* The end that turns the line has to stay in the picture. */
+    function fits(n) { return within(n, Math.ceil(-mid / 3 * 4) / 4, Math.floor((plot.top - mid) / 3 * 4) / 4, 4); }
+    function turnTo(n) { m = wished = fits(n); draw(); }
+    function moveTo(n) { mid = within(n, 0, 22, 2); m = fits(wished); draw(); }
+    dragOn(plot.root, mover, plot.W, function (x, y) { moveTo(plot.toY(y)); }, function (dx, dy) { moveTo(mid + (dy || dx) / 2); });
+    dragOn(plot.root, turner, plot.W, function (x, y) { turnTo((plot.toY(y) - mid) / 3); }, function (dx, dy) { turnTo(m + (dy || dx) / 4); });
+    draw();
+    mount.appendChild(f.root);
+  }
+  /* The same two columns, above the buttons that are already in the body. */
+  function twoColumnsFirst(f, plot, side) {
+    twoColumns(f, plot, side);
+    f.body.insertBefore(f.body.lastChild, f.body.firstChild);
+  }
+
+  /* ---- the height stays, and the slope is searched ---- */
+  function lineSearch(mount) {
+    var c = 3, step = 1, m = 0, tried = {};
+    var f = frame("Search for the slope", "the height at zero stays where it is");
+    var plot = plantPlot("Six points, and a line that turns around its height at week 0."), line = plot.line("ln-a");
+    var pin = svg("circle", { r: 5, class: "pin" });
+    plot.root.appendChild(pin);
+
+    /* The second picture: one dot for every slope that was tried, as high as its loss. */
+    var CW = 340, CH = 170, CX = 40, CY = 134, CAP = 110;
+    var chart = svg("svg", { viewBox: "0 0 " + CW + " " + CH, role: "img", "aria-label": "The loss of every slope tried so far." });
+    function cx(s) { return CX + (s + 1) * 47; }
+    function cy(loss) { return CY - loss * 1.12; }
+    [0, 50, 100].forEach(function (v) {
+      chart.appendChild(svg("line", { x1: CX, y1: cy(v), x2: CW - 10, y2: cy(v), class: v ? "g-line" : "g-axis" }));
+      var t = svg("text", { x: CX - 7, y: cy(v) + 4, class: "g-name", "text-anchor": "end" });
+      t.textContent = String(v);
+      chart.appendChild(t);
+    });
+    for (var s = -1; s <= 5; s++) {
+      var t = svg("text", { x: cx(s), y: CY + 17, class: "g-name", "text-anchor": "middle" });
+      t.textContent = signed(s);
+      chart.appendChild(t);
+    }
+    [[CX - 34, 10, "loss", "start"], [CW - 10, CH - 3, "slope", "end"]].forEach(function (o) {
+      var n = svg("text", { x: o[0], y: o[1], class: "g-name", "text-anchor": o[3] });
+      n.textContent = o[2];
+      chart.appendChild(n);
+    });
+    var curve = svg("polyline", { class: "g-arc" }), dots = svg("g", {});
+    chart.appendChild(curve); chart.appendChild(dots);
+
+    var side = el("div", "readouts"), body = tableIn(side, ["", "slope", "loss"]);
+    var rows = ["a step lower", "now", "a step higher"].map(function (name) { var r = cellsIn(body, 3); r[0].textContent = name; return r; });
+    var say = sayIn(side);
+    side.appendChild(chart);
+    twoColumns(f, plot.root, side);
+
+    var ctrls = el("div", "ctrls");
+    var go = pillIn(ctrls, "Make the move", function () { var n = next(); if (n !== m) { m = n; draw(true); } });      /* when it has stopped, nothing happens */
+    pillIn(ctrls, "Start again", function () { begin(); });
+    f.body.appendChild(ctrls);
+    function choice(label, values, now, act) {
+      var row = el("div", "ctrls"), pills;
+      row.appendChild(el("span", "ctrl-label", label));
+      pills = values.map(function (v) { return pillIn(row, String(v), function () { act(v); mark(v); begin(); }); });
+      function mark(v) { pills.forEach(function (p, i) { p.classList.toggle("on", values[i] === v); p.setAttribute("aria-pressed", values[i] === v ? "true" : "false"); }); }
+      mark(now);
+      f.body.appendChild(row);
+    }
+    choice("size of a step", [1, 0.5, 0.25], step, function (v) { step = v; });
+    choice("height at zero", [3, 11], c, function (v) { c = v; });
+    foot(f.root, [b("Try this: "), "before each move, read the three losses and say where it will go. When it has stopped, set the height at zero to 11 and search again."]);
+
+    function three() { return [m - step, m, m + step]; }
+    function next() {
+      var best = m;
+      three().forEach(function (o) { if (lineLoss(o, c) < lineLoss(best, c) - 1e-9) best = o; });
+      return best;
+    }
+    function begin() { m = 0; tried = {}; draw(false); }
+    function draw(moved) {
+      plot.put(line, m, c);
+      pin.setAttribute("cx", plot.px(0)); pin.setAttribute("cy", plot.py(c));
+      var to = next(), stopped = to === m;
+      three().forEach(function (o, i) {
+        tried[o] = lineLoss(o, c);
+        rows[i][1].textContent = short(o); rows[i][2].textContent = short(tried[o]);
+        rows[i].forEach(function (cell) { cell.classList.toggle("best", o === to); });
+      });
+      dots.textContent = "";
+      Object.keys(tried).forEach(function (k) {
+        if (+k < -1 || +k > 5 || tried[k] > CAP) return;
+        dots.appendChild(svg("circle", { cx: cx(+k), cy: cy(tried[k]), r: +k === m ? 6 : 4, class: +k === m ? "fl-a" : "pt" }));
+      });
+      var path = [];
+      for (var q = -1; q <= 5.001; q += 0.05) if (lineLoss(q, c) <= CAP) path.push(cx(q).toFixed(1) + "," + cy(lineLoss(q, c)).toFixed(1));
+      curve.setAttribute("points", stopped ? path.join(" ") : "");
+      go.setAttribute("aria-disabled", stopped);
+      say.textContent = (moved ? "The line is now " : "The line is ") + lineName(m, c) + ". " + (stopped
+        ? "Neither side has a lower loss, so the search stops. The dashed curve is the loss of every slope, also the ones it never tried."
+        : "The lowest of the three losses is " + short(tried[to]) + ", a step " + (to > m ? "higher." : "lower."));
+    }
+    draw(false);
+    mount.appendChild(f.root);
+  }
+
+  /* ---- both numbers: a map with the loss of every line ---- */
+  function lineMap(mount) {
+    var middle = false, COLS = 5, ROWS = 13, CW = 56, CH = 21, OX = 42, OY = 40, at, path, turn, atStart;
+    var f = frame("A map of the loss", "every square is one line");
+    var W = OX + COLS * CW + 4, H = OY + ROWS * CH + 6;
+    var map = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "group", class: "lossmap", tabindex: "0" });
+    var across = svg("text", { x: OX, y: 12, class: "g-name" }), cells = [];
+    map.appendChild(across);
+    for (var col = 0; col < COLS; col++) {
+      var t = svg("text", { x: OX + (col + 0.5) * CW, y: 31, class: "g-name", "text-anchor": "middle" });
+      t.textContent = String(col);
+      map.appendChild(t);
+    }
+    var names = [];
+    for (var row = 0; row < ROWS; row++) {
+      var n = svg("text", { x: OX - 8, y: OY + (row + 0.5) * CH + 4, class: "g-name", "text-anchor": "end" });
+      map.appendChild(n); names.push(n);
+      for (col = 0; col < COLS; col++) {
+        var g = svg("g", { class: "cell" });
+        var box = svg("rect", { x: OX + col * CW + 1, y: OY + row * CH + 1, width: CW - 2, height: CH - 2, rx: 3 });
+        var text = svg("text", { x: OX + (col + 0.5) * CW, y: OY + (row + 0.5) * CH + 4, "text-anchor": "middle" });
+        g.appendChild(box); g.appendChild(text); map.appendChild(g);
+        cells.push({ node: g, box: box, text: text, col: col, row: row });
+      }
+    }
+    var spot = svg("rect", { class: "here", width: CW - 2, height: CH - 2, rx: 3 });
+    map.appendChild(spot);
+
+    var side = el("div", "readouts"), roLine = readoutIn(side, "the line"), roLoss = readoutIn(side, "its loss", true), say = sayIn(side);
+    var plot = plantPlot("The line of the square you are on."), line = plot.line("ln-a");
+    side.appendChild(plot.root);
+    twoColumns(f, map, side);
+    var ctrls = el("div", "ctrls");
+    var go = pillIn(ctrls, "Take a step", function () { move(); draw(); });
+    pillIn(ctrls, "Back to the flat line", function () { begin(); });
+    f.body.appendChild(ctrls);
+    var row2 = el("div", "ctrls"), pills;
+    row2.appendChild(el("span", "ctrl-label", "measure the line’s height at"));
+    pills = [["week 0", false], ["week 4, the middle", true]].map(function (o) {
+      return pillIn(row2, o[0], function () { middle = o[1]; begin(); });
+    });
+    f.body.appendChild(row2);
+    foot(f.root, [b("Try this: "), "take steps until it stops, and look for a lower number on the map. Then measure the height at week 4, and do it again. You can also press any square to start there, or walk over the map with the arrow keys."]);
+
+    function top() { return middle ? 17 : 11; }
+    function height(row) { return top() - row; }
+    function zero(m, h) { return middle ? h - MID * m : h; }          /* the height at week 0 */
+    function lossAt(p) { return lineLoss(p.m, zero(p.m, p.h)); }
+    /* They take turns: one step of the slope if it helps, then one step of the height if it helps. */
+    function tries(key, from) { return [-1, 1].map(function (d) { var p = { m: from.m, h: from.h }; p[key] += d; return p; }); }
+    function helps(key, from) {
+      from = from || at;
+      return tries(key, from).filter(function (p) { return lossAt(p) < lossAt(from) - 1e-9; }).sort(function (p, q) { return lossAt(p) - lossAt(q); })[0];
+    }
+    function told(p) { return lineName(p.m, zero(p.m, p.h)) + " with a loss of " + short(lossAt(p)); }
+    function move() {
+      var order = turn ? ["h", "m"] : ["m", "h"], to = helps(order[0]), key = order[0];
+      if (!to) { to = helps(order[1]); key = order[1]; }
+      if (!to) return;
+      turn = key === "m";
+      at = to; path.push(to);
+    }
+    function begin(p) { at = p || { m: 0, h: 11 }; path = [at]; turn = false; draw(); }
+    function centre(p) { return [OX + (p.m + 0.5) * CW, OY + (top() - p.h + 0.5) * CH]; }
+    function draw() {
+      across.textContent = "slope across, height at week " + (middle ? MID : 0) + " down the side";
+      var lows = cells.map(function (c) { return { m: c.col, h: height(c.row) }; }).filter(function (p) { return !helps("m", p) && !helps("h", p); });
+      map.setAttribute("aria-label", "A table with the loss of every line. Across is the slope, from 0 to 4, and down the side is the height at week " + (middle ? MID : 0) +
+        ". A single step cannot make these any lower: " + lows.map(told).join(", ") + ". Use the arrow keys to start from another square.");
+      pills.forEach(function (p, i) { p.classList.toggle("on", middle === !!i); p.setAttribute("aria-pressed", middle === !!i ? "true" : "false"); });
+      names.forEach(function (n, r) { n.textContent = signed(height(r)); });
+      cells.forEach(function (c) {
+        var loss = lossAt({ m: c.col, h: height(c.row) });
+        c.text.textContent = short(loss);
+        c.node.classList.toggle("was", path.some(function (p) { return p.m === c.col && p.h === height(c.row); }));
+        c.box.style.fillOpacity = Math.max(0, 0.42 * (1 - Math.log(loss / 2) / Math.log(60))).toFixed(3);
+      });
+      var here = centre(at);
+      spot.setAttribute("x", here[0] - CW / 2 + 1); spot.setAttribute("y", here[1] - CH / 2 + 1);
+      var c = zero(at.m, at.h), loss = lossAt(at), stuck = !helps("m") && !helps("h");
+      plot.put(line, at.m, c);
+      roLine.textContent = lineName(at.m, c); roLoss.textContent = short(loss);
+      go.setAttribute("aria-disabled", stuck);
+      var around = tries("m", at).concat(tries("h", at)).map(function (p) { return short(lossAt(p)); });
+      say.textContent = !stuck ? (path.length > 1 ? "Losses so far: " + path.map(function (p) { return short(lossAt(p)); }).join(", ") + "."
+        : "You start from " + told(at) + ".")
+        : "It stops. A step in slope gives " + around[0] + " or " + around[1] + ", and a step in height gives " + around[2] + " or " + around[3] + ". " +
+          (loss > 2 ? "All four are worse, and still this is not the best line." : "This is the best line there is.");
+    }
+    cells.forEach(function (c) { c.node.addEventListener("click", function () { begin({ m: c.col, h: height(c.row) }); }); });
+    map.addEventListener("keydown", function (evt) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[evt.key];
+      if (!d) return;
+      evt.preventDefault();
+      begin({ m: Math.max(0, Math.min(COLS - 1, at.m + d[0])), h: Math.max(top() - ROWS + 1, Math.min(top(), at.h + d[1])) });
+    });
+    begin();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
      practice: questions answered on the page
 
        <ol class="practice">
@@ -1609,6 +1988,11 @@ var Widgets = (function () {
 
   /* ========================================================== */
   var BUILDERS = {
+    lineguess: lineGuess,
+    lineplace: function (mount) { lineLab(mount, false); },
+    lineloss: function (mount) { lineLab(mount, true); },
+    linesearch: lineSearch,
+    linemap: lineMap,
     rank: rankLab,
     mix: mixLab,
     vectorlab: vectorLab,

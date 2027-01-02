@@ -1,0 +1,33 @@
+<div class="prose">
+
+<p data-lead>Seven short functions, and most of them use one that came before. The first four say how wrong a line is. The next two search for a better slope, and the last one asks whether the result is worth having. The height of the line is given to you every time, so there is only one number to search for.</p>
+
+<!-- Each line goes beside the function it names, on the page. -->
+<ul hidden>
+  <li data-for="predict"><strong>The order matters.</strong> The slope comes first, and then the height. Change their places, and you still get a number. It is the wrong one.</li>
+  <li data-for="predict"><strong><i>x</i> can be below zero.</strong> To the left of 0 a rising line is lower than its height at zero.</li>
+  <li data-for="predict_all"><strong>The list you were given stays as it was.</strong> The predictions go into a new list. That holds for every exercise here.</li>
+  <li data-for="errors"><strong>The sign is part of the answer.</strong> Too high and too low are different errors.</li>
+  <li data-for="errors"><strong>Two points can have the same <i>x</i>.</strong> Two plants of the same age do not have the same height.</li>
+  <li data-for="errors"><strong>Lists of different lengths are refused.</strong> They must raise a <code>ValueError</code>, and no point may go missing without a word.</li>
+  <li data-for="loss"><strong>A wrong answer tells you which mistake it is.</strong> The tests know the total, the average of the errors, the average size, and a few more.</li>
+  <li data-for="loss"><strong>No points is an error.</strong> An empty list must raise a <code>ValueError</code>.</li>
+  <li data-for="better_slope"><strong>A slope comes back, and not a loss.</strong></li>
+  <li data-for="better_slope"><strong>A tie means: stay.</strong> This is tested with two slopes that have exactly the same loss.</li>
+  <li data-for="fit_slope"><strong>It works from both sides,</strong> with any step, and from very far away.</li>
+  <li data-for="fit_slope"><strong>It has to end.</strong> If it goes round for ever, the test stops it and says so.</li>
+  <li data-for="better_than_average"><strong>The answer is <code>True</code> or <code>False</code>,</strong> and nothing else.</li>
+</ul>
+
+<h2>When they all pass</h2>
+
+<p>Run the file itself, and your own code fits a line to real measurements of the air:</p>
+
+<div class="codeblock">
+<div class="cap">terminal</div>
+<pre><code>python lessons/01-foundations/00-fit-a-line/exercises.py</code></pre>
+</div>
+
+<p>It prints what was measured beside what your line says, for six years. Then it asks your line about 1960.</p>
+
+</div>

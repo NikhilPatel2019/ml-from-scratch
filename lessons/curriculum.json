@@ -1,6 +1,6 @@
 {
   "title": "ML From Scratch",
-  "tagline": "A ground-up machine learning curriculum for engineers with no maths background.",
+  "tagline": "A ground-up machine learning curriculum for anyone with basic maths and no machine learning experience.",
   "version": "0.1.0",
   "phases": [
     {
@@ -13,86 +13,371 @@
       "milestone": "Minimise a function you have never seen before, from scratch, and explain every line.",
       "lessons": [
         {
+          "id": "1.0",
+          "title": "Fit a line by hand",
+          "summary": "Machine learning in one sitting: six points, a line you move until it fits, and a number that says how wrong it is.",
+          "status": "available",
+          "dir": "lessons/01-foundations/00-fit-a-line",
+          "goals": [
+            "Predict a number from a line, given its slope and its height at zero",
+            "Work out how wrong a line is, its loss, as an average of squared errors",
+            "Improve the slope, with the height held still, by trying one on each side and keeping the better",
+            "Say what it means when that search stops, and what it does not mean"
+          ],
+          "teaches": [
+            "model",
+            "slope of a line",
+            "prediction",
+            "squared error",
+            "parameter",
+            "loss",
+            "baseline"
+          ],
+          "needs": [],
+          "used_for": "every lesson after it: a model, a loss, and a way to lower it"
+        },
+        {
           "id": "1.1",
-          "dir": "lessons/01-foundations/01-vectors",
           "title": "Vectors and the dot product",
-          "summary": "Python and NumPy essentials, what a vector really is, and the single operation that everything else is built from.",
-          "status": "available"
+          "summary": "What a vector is, the dot product that everything else is built from, length, and cosine similarity. With the Python and NumPy you need.",
+          "status": "available",
+          "dir": "lessons/01-foundations/01-vectors",
+          "goals": [
+            "Work out a dot product, a length and a cosine similarity by hand",
+            "Say what the sign of a dot product tells you about two arrows",
+            "Choose between the dot product and cosine similarity, and say why",
+            "Write each of them as a loop and in NumPy"
+          ],
+          "teaches": [
+            "vector",
+            "linear combination",
+            "dot product",
+            "length of a vector",
+            "normalising",
+            "cosine similarity",
+            "sum sign",
+            "array"
+          ],
+          "needs": [],
+          "used_for": "search by meaning, and the neuron"
         },
         {
           "id": "1.2",
           "title": "Vector geometry",
-          "summary": "Length, distance, angle, cosine similarity, projection. Why 'similarity' turns out to be a geometry problem.",
+          "summary": "Distance, angle and projection. Why two vectors can be close by one measure and far apart by another.",
           "status": "available",
-          "dir": "lessons/01-foundations/02-geometry"
+          "dir": "lessons/01-foundations/02-geometry",
+          "goals": [
+            "Work out the distance and the angle between two vectors",
+            "Split a vector into the part along another and the part across it",
+            "Choose between distance and angle for a given job",
+            "Compare decimals with a tolerance"
+          ],
+          "teaches": [
+            "distance",
+            "angle",
+            "projection"
+          ],
+          "needs": [
+            "dot product",
+            "length of a vector",
+            "normalising"
+          ],
+          "used_for": "nearest neighbours, least squares and PCA"
         },
         {
           "id": "1.3",
           "title": "Matrices as data",
           "summary": "Shape, indexing, slicing, broadcasting, transpose. Thinking in two dimensions without loops.",
           "status": "available",
-          "dir": "lessons/01-foundations/03-matrices"
+          "dir": "lessons/01-foundations/03-matrices",
+          "goals": [
+            "Say the shape of a result before running the code",
+            "Choose the axis to collapse, and keep it when the next step needs it",
+            "Explain when broadcasting stretches an array, and when it refuses",
+            "Compare every row with every other row without a loop"
+          ],
+          "teaches": [
+            "matrix",
+            "shape",
+            "axis",
+            "broadcasting",
+            "transpose",
+            "centring"
+          ],
+          "needs": [
+            "vector",
+            "dot product",
+            "array",
+            "distance"
+          ],
+          "used_for": "a batch of examples, which is a matrix"
         },
         {
           "id": "1.4",
           "title": "Matrices as transformations",
           "summary": "Matrix multiplication as a function that moves space. This is the one that makes neural networks click.",
           "status": "available",
-          "dir": "lessons/01-foundations/04-transformations"
+          "dir": "lessons/01-foundations/04-transformations",
+          "goals": [
+            "Read a matrix times a vector as a mix of the matrix's columns",
+            "Find a matrix from where it sends the basis vectors",
+            "Compose two transformations in the right order",
+            "Run a stack of linear layers, and say why it is only one"
+          ],
+          "teaches": [
+            "linear map",
+            "basis vector",
+            "matrix product",
+            "layer"
+          ],
+          "needs": [
+            "matrix",
+            "shape",
+            "transpose",
+            "linear combination"
+          ],
+          "used_for": "every layer of every network"
         },
         {
           "id": "1.5",
           "title": "Systems, inverses, and rank",
-          "summary": "Solving Ax = b, the cases where you cannot, and what 'singular' actually means.",
-          "status": "planned"
+          "summary": "Running a matrix backwards: when you can, when you cannot, and how to tell before you try.",
+          "status": "planned",
+          "goals": [
+            "Solve two equations with two unknowns, and say what the answer means as arrows",
+            "Tell one answer, no answer and endless answers apart, from a picture and from the rank",
+            "Explain why code solves a system instead of inverting a matrix"
+          ],
+          "teaches": [
+            "linear system",
+            "inverse",
+            "linear independence",
+            "rank",
+            "determinant"
+          ],
+          "needs": [
+            "linear map",
+            "matrix product",
+            "basis vector"
+          ],
+          "used_for": "least squares, and low-rank fine-tuning"
         },
         {
           "id": "1.6",
           "title": "Functions and slopes",
-          "summary": "The derivative discovered numerically, in code, before a single symbol of calculus notation.",
-          "status": "planned"
+          "summary": "The derivative discovered numerically, in code, before any symbol of calculus. Then the first steps downhill.",
+          "status": "planned",
+          "goals": [
+            "Measure a slope from two nearby points",
+            "Explain why the points should be near, and what goes wrong when they are too near",
+            "Walk down a curve with one input, one step at a time"
+          ],
+          "teaches": [
+            "function",
+            "slope of a curve",
+            "derivative",
+            "step downhill"
+          ],
+          "needs": [
+            "squared error"
+          ],
+          "used_for": "knowing which way to change a parameter"
         },
         {
           "id": "1.7",
           "title": "Derivative rules",
-          "summary": "Power, product and quotient rules — and the handful of derivatives you will actually reuse forever.",
-          "status": "planned"
+          "summary": "Sums, multiples, powers and products: the few rules you will use for the rest of the course, each checked against a measured slope.",
+          "status": "planned",
+          "goals": [
+            "Differentiate sums, multiples, powers and products",
+            "Check a derivative against a measured slope",
+            "Find where a curve is flat, and say what that means"
+          ],
+          "teaches": [
+            "derivative rules",
+            "gradient check"
+          ],
+          "needs": [
+            "derivative"
+          ],
+          "used_for": "the slope of a loss, which is a sum over the examples"
         },
         {
           "id": "1.8",
-          "title": "The chain rule",
-          "summary": "The most important single fact in deep learning. Backpropagation is the chain rule and nothing more.",
-          "status": "planned"
+          "title": "Exponentials and logarithms",
+          "summary": "Growth that depends on how much there already is, and the question that undoes it. Why machine learning adds logs and does not multiply probabilities.",
+          "status": "planned",
+          "goals": [
+            "Explain what e is, by growing something in smaller and smaller steps",
+            "Turn a product into a sum with a logarithm",
+            "Differentiate e to the x, and the logarithm",
+            "Show a product of many small numbers becoming zero, and repair it with logs"
+          ],
+          "teaches": [
+            "exponential",
+            "logarithm"
+          ],
+          "needs": [
+            "derivative rules",
+            "function"
+          ],
+          "used_for": "the sigmoid, softmax and every loss made from probabilities"
         },
         {
           "id": "1.9",
-          "title": "Partial derivatives and the gradient",
-          "summary": "Calculus in many dimensions, and what it means to point downhill in 4096-dimensional space.",
-          "status": "planned"
+          "title": "The chain rule",
+          "summary": "How a change passes through one function after another. Backpropagation is this rule, used many times.",
+          "status": "planned",
+          "goals": [
+            "Differentiate a function inside another function",
+            "Draw a calculation as a chain of steps, and multiply the slopes along it",
+            "Differentiate the sigmoid"
+          ],
+          "teaches": [
+            "chain rule",
+            "sigmoid"
+          ],
+          "needs": [
+            "derivative rules",
+            "exponential"
+          ],
+          "used_for": "backpropagation"
         },
         {
           "id": "1.10",
-          "title": "Gradient descent",
-          "summary": "Implement it, watch it converge, then deliberately break it and learn why it diverged.",
-          "status": "planned"
+          "title": "Partial derivatives and the gradient",
+          "summary": "Slopes when there are many inputs, and the one direction that goes downhill fastest.",
+          "status": "planned",
+          "goals": [
+            "Read a function of two inputs from a table, and from a flat map of its heights",
+            "Work out the slope in one input while the others stay still",
+            "Collect the slopes into a gradient, and say what its direction and length mean",
+            "Check a gradient numerically"
+          ],
+          "teaches": [
+            "contour map",
+            "partial derivative",
+            "gradient"
+          ],
+          "needs": [
+            "derivative rules",
+            "chain rule",
+            "vector",
+            "dot product"
+          ],
+          "used_for": "changing every weight of a model at once"
         },
         {
           "id": "1.11",
-          "title": "Probability I",
-          "summary": "Random variables, distributions, expectation and variance — the language uncertainty is written in.",
-          "status": "planned"
+          "title": "Gradient descent",
+          "summary": "Write it, watch it find the lowest point, then break it on purpose and work out why it broke.",
+          "status": "planned",
+          "goals": [
+            "Write gradient descent for a function with many inputs",
+            "Say, for a simple bowl, which learning rates converge and which ones blow up",
+            "Recognise a learning rate that is too small or too big from a loss curve"
+          ],
+          "teaches": [
+            "gradient descent",
+            "learning rate"
+          ],
+          "needs": [
+            "gradient",
+            "step downhill",
+            "loss"
+          ],
+          "used_for": "training every model in the course"
         },
         {
           "id": "1.12",
-          "title": "Probability II",
-          "summary": "Bayes' theorem, likelihood, and the derivation of where loss functions actually come from.",
-          "status": "planned"
+          "title": "Probability",
+          "summary": "Random variables, distributions, expectation and variance: the language for what you are not sure of.",
+          "status": "planned",
+          "goals": [
+            "Work out the chance of an event by counting, and check it by simulating",
+            "Work out the expectation and the variance of a small distribution",
+            "Say what an average of many draws tells you, and what it does not",
+            "Tell two events that do not affect each other from two that cannot both happen"
+          ],
+          "teaches": [
+            "probability",
+            "random variable",
+            "distribution",
+            "expectation",
+            "variance",
+            "independent events"
+          ],
+          "needs": [
+            "sum sign"
+          ],
+          "used_for": "a language model, whose output is a distribution over words"
         },
         {
           "id": "1.13",
-          "title": "The statistics you need",
-          "summary": "The normal distribution, sampling, correlation, and the traps that catch practitioners.",
-          "status": "planned"
+          "title": "The normal distribution and samples",
+          "summary": "The bell curve, why averages follow it, how far a sample can mislead you, and what correlation does not say.",
+          "status": "planned",
+          "goals": [
+            "Use the mean and the standard deviation to say what is usual and what is rare",
+            "Measure how much a sample average moves from sample to sample",
+            "Work out a correlation, and give an example where it misleads"
+          ],
+          "teaches": [
+            "normal distribution",
+            "standard deviation",
+            "sampling",
+            "correlation"
+          ],
+          "needs": [
+            "distribution",
+            "variance",
+            "exponential",
+            "cosine similarity",
+            "centring"
+          ],
+          "used_for": "noise in data, and starting weights"
+        },
+        {
+          "id": "1.14",
+          "title": "Conditional probability and Bayes",
+          "summary": "How evidence changes a belief, worked out by counting people before any formula.",
+          "status": "planned",
+          "goals": [
+            "Work out a conditional probability from a table of counts",
+            "Say why the chance of A given B is not the chance of B given A",
+            "Update a belief with Bayes' rule, without forgetting how rare the thing was to begin with"
+          ],
+          "teaches": [
+            "conditional probability",
+            "Bayes' rule"
+          ],
+          "needs": [
+            "probability"
+          ],
+          "used_for": "judging a test or a classifier, and predicting the next word from the last one"
+        },
+        {
+          "id": "1.15",
+          "title": "Likelihood",
+          "summary": "How to choose the model that makes the data least surprising, and why its logarithm is what gets computed.",
+          "status": "planned",
+          "goals": [
+            "Work out how likely some tosses are under a given coin, and say why that is not the chance of the coin",
+            "Find the coin that makes them most likely, by hand and by gradient descent",
+            "Explain why code adds logarithms instead of multiplying probabilities"
+          ],
+          "teaches": [
+            "likelihood",
+            "negative log likelihood"
+          ],
+          "needs": [
+            "probability",
+            "logarithm",
+            "gradient descent",
+            "independent events"
+          ],
+          "used_for": "where the losses in phases 2 and 3 come from"
         }
       ]
     },
@@ -107,81 +392,340 @@
       "lessons": [
         {
           "id": "2.1",
-          "title": "What 'learning' actually is",
-          "summary": "The universal recipe underneath every model in this repository: data, model, loss, optimiser.",
-          "status": "planned"
+          "title": "What learning is",
+          "summary": "Data, model, loss, optimiser: the recipe under every model here. And the two habits that keep it honest, a test set and a baseline.",
+          "status": "planned",
+          "goals": [
+            "Name the four parts of a model that learns",
+            "Hold back a test set before looking at the data, and use it once",
+            "Beat a baseline that always predicts the average, or say that you did not"
+          ],
+          "teaches": [
+            "training set",
+            "test set"
+          ],
+          "needs": [
+            "model",
+            "baseline",
+            "squared error",
+            "gradient descent",
+            "sampling",
+            "loss"
+          ],
+          "used_for": "judging every model after it"
         },
         {
           "id": "2.2",
           "title": "Linear regression from scratch",
-          "summary": "Both routes: the closed-form solution, and gradient descent. Then why anyone bothers with the second.",
-          "status": "planned"
+          "summary": "Both routes: the exact solution, and gradient descent. Why squared error is the natural loss when the noise is normal.",
+          "status": "planned",
+          "goals": [
+            "Fit a line with many inputs by gradient descent",
+            "Get the same answer exactly, and explain it as a projection",
+            "Say what squared error assumes about the noise"
+          ],
+          "teaches": [
+            "linear regression",
+            "least squares",
+            "gradient of a matrix product"
+          ],
+          "needs": [
+            "matrix product",
+            "projection",
+            "linear system",
+            "gradient descent",
+            "normal distribution",
+            "likelihood",
+            "loss"
+          ],
+          "used_for": "the last layer of any network that predicts a number"
         },
         {
           "id": "2.3",
           "title": "Making training work",
-          "summary": "Feature scaling, learning rates, and how to debug a model that will not converge.",
-          "status": "planned"
+          "summary": "Scaling the features, choosing a learning rate, learning from small batches, and finding out why a model will not train.",
+          "status": "planned",
+          "goals": [
+            "Scale features using the training set only",
+            "Train in batches, and count epochs",
+            "Find the fault in a run that does not converge, from its loss curve"
+          ],
+          "teaches": [
+            "feature scaling",
+            "minibatch",
+            "epoch"
+          ],
+          "needs": [
+            "linear regression",
+            "standard deviation",
+            "learning rate"
+          ],
+          "used_for": "training networks, which never see all the data at once"
         },
         {
           "id": "2.4",
           "title": "Logistic regression",
-          "summary": "The sigmoid, decision boundaries, and cross-entropy loss — classification from first principles.",
-          "status": "planned"
+          "summary": "From a number to a yes or no: the sigmoid, the line between the two classes, and cross-entropy.",
+          "status": "planned",
+          "goals": [
+            "Turn a score into a probability, and back",
+            "Derive cross-entropy from the likelihood of a coin",
+            "Draw the line where the model changes its mind"
+          ],
+          "teaches": [
+            "binary classification",
+            "binary cross-entropy",
+            "decision boundary"
+          ],
+          "needs": [
+            "sigmoid",
+            "negative log likelihood",
+            "linear regression"
+          ],
+          "used_for": "one neuron that answers yes or no"
         },
         {
           "id": "2.5",
-          "title": "Overfitting and the bias-variance tradeoff",
-          "summary": "Train/validation/test, cross-validation, and why your model looked brilliant right up until it shipped.",
-          "status": "planned"
+          "title": "Softmax and many classes",
+          "summary": "Choosing one of many: softmax, cross-entropy, and the temperature that makes a model bold or careful.",
+          "status": "planned",
+          "goals": [
+            "Turn scores into probabilities that add up to 1, without overflowing",
+            "Work out cross-entropy for many classes, and its gradient",
+            "Say what the temperature changes"
+          ],
+          "teaches": [
+            "softmax",
+            "cross-entropy",
+            "one-hot",
+            "temperature"
+          ],
+          "needs": [
+            "binary cross-entropy",
+            "exponential",
+            "logarithm",
+            "gradient of a matrix product"
+          ],
+          "used_for": "attention, and the next word of a language model"
         },
         {
           "id": "2.6",
-          "title": "Regularisation",
-          "summary": "L1 and L2, and a real intuition for why penalising large weights makes a model generalise.",
-          "status": "planned"
+          "title": "Overfitting",
+          "summary": "Why a model can look brilliant on the data it has seen and fail on the rest, and how to notice in time.",
+          "status": "planned",
+          "goals": [
+            "Recognise overfitting and underfitting from two curves",
+            "Choose a setting by cross-validation, and keep the test set for the end",
+            "Say where the U-shaped curve stops being true"
+          ],
+          "teaches": [
+            "overfitting",
+            "validation set",
+            "cross-validation",
+            "bias and variance"
+          ],
+          "needs": [
+            "training set",
+            "test set",
+            "linear regression",
+            "variance"
+          ],
+          "used_for": "choosing between any two models"
         },
         {
           "id": "2.7",
-          "title": "Evaluation",
-          "summary": "Accuracy is a trap. Precision, recall, F1, ROC-AUC and confusion matrices, and when each one lies.",
-          "status": "planned"
+          "title": "Regularisation",
+          "summary": "L1 and L2: paying for large weights, and why that helps on data the model has not seen.",
+          "status": "planned",
+          "goals": [
+            "Add a penalty to a loss and to its gradient",
+            "Explain why L1 makes weights exactly zero and L2 does not",
+            "Choose the strength with a validation set"
+          ],
+          "teaches": [
+            "L2 penalty",
+            "L1 penalty"
+          ],
+          "needs": [
+            "overfitting",
+            "validation set",
+            "length of a vector",
+            "gradient"
+          ],
+          "used_for": "weight decay in every large model"
         },
         {
           "id": "2.8",
-          "title": "scikit-learn",
-          "summary": "Now that you have built it by hand, learn the tool everyone actually uses.",
-          "status": "planned"
+          "title": "Evaluation",
+          "summary": "Accuracy misleads. Precision, recall, ROC and calibration, for the whole group and for each part of it, and how sure you can be of a difference.",
+          "status": "planned",
+          "goals": [
+            "Work out precision and recall from a table of mistakes",
+            "Choose a measure from what each kind of mistake costs",
+            "Say whether one model is better than another, using a bootstrap",
+            "Check the measure for each group of people"
+          ],
+          "teaches": [
+            "precision and recall",
+            "ROC curve",
+            "calibration",
+            "bootstrap"
+          ],
+          "needs": [
+            "binary classification",
+            "test set",
+            "conditional probability",
+            "sampling"
+          ],
+          "used_for": "the lesson on evaluating language models"
         },
         {
           "id": "2.9",
-          "title": "Trees, forests, and gradient boosting",
-          "summary": "Decision trees to random forests to XGBoost and LightGBM — still the champions on tabular data.",
-          "status": "planned"
+          "title": "Features, pipelines and leakage",
+          "summary": "Messy data into numbers with scikit-learn, and a common bug that makes a model look better than it is.",
+          "status": "planned",
+          "goals": [
+            "Encode categories and fill gaps without using the test set",
+            "Put the steps in a pipeline, so that cross-validation repeats all of them",
+            "Make pure noise look predictable by choosing features before the split, then find the leak and remove it"
+          ],
+          "teaches": [
+            "data leakage",
+            "pipeline",
+            "scikit-learn"
+          ],
+          "needs": [
+            "cross-validation",
+            "feature scaling",
+            "one-hot"
+          ],
+          "used_for": "any model on real data"
         },
         {
           "id": "2.10",
-          "title": "Feature engineering",
-          "summary": "Encoding, missing data, and data leakage — the number one bug in real-world machine learning.",
-          "status": "planned"
+          "title": "Decision trees and forests",
+          "summary": "A model made of questions, why one tree is unreliable, and why many are not.",
+          "status": "planned",
+          "goals": [
+            "Choose the best question at one branch",
+            "Grow a tree, and stop it",
+            "Average many different trees, and measure what that gains"
+          ],
+          "teaches": [
+            "decision tree",
+            "random forest"
+          ],
+          "needs": [
+            "probability",
+            "overfitting",
+            "variance"
+          ],
+          "used_for": "tables of data, where trees are still hard to beat"
         },
         {
           "id": "2.11",
-          "title": "Clustering",
-          "summary": "k-means, hierarchical clustering and DBSCAN: finding structure with no labels at all.",
-          "status": "planned"
+          "title": "Boosting",
+          "summary": "Trees that each correct the ones before: the usual winner on tables of data.",
+          "status": "planned",
+          "goals": [
+            "Fit a small tree to what is left over, and add it",
+            "Explain why boosting can overfit and a forest hardly does",
+            "Use a boosting library and tune the settings that matter"
+          ],
+          "teaches": [
+            "gradient boosting"
+          ],
+          "needs": [
+            "decision tree",
+            "gradient descent",
+            "validation set"
+          ],
+          "used_for": "business data in tables"
         },
         {
           "id": "2.12",
-          "title": "PCA and dimensionality reduction",
-          "summary": "Where the linear algebra from Phase 1 pays off spectacularly, and eigenvectors finally earn their keep.",
-          "status": "planned"
+          "title": "Clustering",
+          "summary": "Finding groups when nobody has labelled anything, and being honest about whether they are there.",
+          "status": "planned",
+          "goals": [
+            "Write k-means, and explain why it always stops",
+            "Choose the number of groups, and say how sure you are",
+            "Name a shape of data that k-means gets wrong"
+          ],
+          "teaches": [
+            "k-means"
+          ],
+          "needs": [
+            "distance",
+            "broadcasting",
+            "feature scaling"
+          ],
+          "used_for": "grouping documents and customers"
         },
         {
           "id": "2.13",
+          "title": "Eigenvectors",
+          "summary": "The directions a matrix stretches without turning, found by applying it again and again.",
+          "status": "planned",
+          "goals": [
+            "Recognise an eigenvector from a picture and from a multiplication",
+            "Find the strongest one by applying the matrix again and again",
+            "Say why a symmetric matrix has directions at right angles"
+          ],
+          "teaches": [
+            "eigenvector",
+            "symmetric matrix"
+          ],
+          "needs": [
+            "linear map",
+            "normalising",
+            "transpose"
+          ],
+          "used_for": "PCA"
+        },
+        {
+          "id": "2.14",
+          "title": "PCA",
+          "summary": "Describe the same data with fewer numbers, and measure what was lost.",
+          "status": "planned",
+          "goals": [
+            "Find the direction in which the data spreads most",
+            "Keep a few directions, and measure what is lost",
+            "Say when the widest direction is not the useful one"
+          ],
+          "teaches": [
+            "PCA",
+            "explained variance",
+            "singular value decomposition"
+          ],
+          "needs": [
+            "eigenvector",
+            "projection",
+            "centring",
+            "variance",
+            "rank"
+          ],
+          "used_for": "looking at embeddings, and compressing data"
+        },
+        {
+          "id": "2.15",
           "title": "Capstone: end to end",
-          "summary": "A real, messy dataset from raw file to evaluated model, with every decision written down and justified.",
-          "status": "planned"
+          "summary": "A real, messy dataset from raw file to evaluated model, with every decision written down and defended.",
+          "status": "planned",
+          "goals": [
+            "Take a raw file to a model that beats a baseline",
+            "Defend each choice in writing",
+            "Say who the model fails"
+          ],
+          "teaches": [],
+          "needs": [
+            "pipeline",
+            "data leakage",
+            "precision and recall",
+            "baseline",
+            "gradient boosting"
+          ],
+          "used_for": "your first piece of work to show"
         }
       ]
     },
@@ -196,87 +740,301 @@
       "lessons": [
         {
           "id": "3.1",
-          "title": "The perceptron, and why linear models fail",
-          "summary": "XOR: the four data points that stalled an entire field for a decade.",
-          "status": "planned"
+          "title": "The perceptron, and why lines fail",
+          "summary": "XOR: four points that no single line can separate, and the smallest network that can.",
+          "status": "planned",
+          "goals": [
+            "Train a perceptron, and say when it will stop",
+            "Show that no line separates XOR",
+            "Solve XOR by hand with one hidden layer"
+          ],
+          "teaches": [
+            "neuron",
+            "hidden layer",
+            "activation"
+          ],
+          "needs": [
+            "binary classification",
+            "decision boundary",
+            "layer"
+          ],
+          "used_for": "why networks have layers"
         },
         {
           "id": "3.2",
           "title": "Multi-layer networks",
-          "summary": "Activations, hidden layers, and the universal approximation theorem in plain language.",
-          "status": "planned"
+          "summary": "Activations and hidden layers, and what it does and does not mean that a network can copy any function.",
+          "status": "planned",
+          "goals": [
+            "Run a network forward on a whole batch",
+            "Count its parameters",
+            "Build a bump out of two or four neurons"
+          ],
+          "teaches": [
+            "multi-layer network",
+            "forward pass"
+          ],
+          "needs": [
+            "hidden layer",
+            "matrix product",
+            "broadcasting"
+          ],
+          "used_for": "the part of a transformer that holds most of its weights"
         },
         {
           "id": "3.3",
           "title": "Backpropagation by hand",
-          "summary": "Derive it on a three-neuron network, on paper, until there is no magic left in it.",
-          "status": "planned"
+          "summary": "The chain rule on a small network, first with single numbers and then with matrices.",
+          "status": "planned",
+          "goals": [
+            "Work out every gradient of a three-neuron network on paper",
+            "Give the gradient of a layer, with the right shapes",
+            "Check all of it numerically"
+          ],
+          "teaches": [
+            "backpropagation"
+          ],
+          "needs": [
+            "chain rule",
+            "gradient of a matrix product",
+            "forward pass",
+            "gradient check"
+          ],
+          "used_for": "how every network is trained"
         },
         {
           "id": "3.4",
           "title": "Build an autograd engine",
-          "summary": "The crown jewel of this phase. A computation graph, a backward pass, and everything PyTorch does, in miniature.",
-          "status": "planned"
+          "summary": "A record of every calculation and one walk back through it: what PyTorch does, in miniature.",
+          "status": "planned",
+          "goals": [
+            "Record a calculation as a graph",
+            "Walk it backwards in the right order",
+            "Add a new operation with its own backward step"
+          ],
+          "teaches": [
+            "autograd",
+            "computation graph"
+          ],
+          "needs": [
+            "backpropagation"
+          ],
+          "used_for": "understanding PyTorch instead of trusting it"
         },
         {
           "id": "3.5",
           "title": "Train a network on your own engine",
-          "summary": "Your code, your gradients, a real classification problem, and a loss curve that goes down.",
-          "status": "planned"
+          "summary": "Your code, your gradients, a real classification problem, and a loss that goes down.",
+          "status": "planned",
+          "goals": [
+            "Train a classifier on your own engine",
+            "Find a bug by overfitting a handful of examples on purpose",
+            "Read the loss curves of a real run"
+          ],
+          "teaches": [
+            "training loop"
+          ],
+          "needs": [
+            "autograd",
+            "multi-layer network",
+            "cross-entropy",
+            "minibatch"
+          ],
+          "used_for": "every training run after this one"
         },
         {
           "id": "3.6",
           "title": "PyTorch",
-          "summary": "Tensors, autograd, nn.Module and the canonical training loop — now with nothing left to take on faith.",
-          "status": "planned"
+          "summary": "Tensors, autograd and the training loop, with nothing left to take on trust. Then the same run on a GPU.",
+          "status": "planned",
+          "goals": [
+            "Rewrite your network in PyTorch, and get the same numbers",
+            "Explain what each line of the training loop does",
+            "Move a run to a GPU, and measure the difference",
+            "Show what goes wrong, with no error, when softmax is applied before a loss that applies it too"
+          ],
+          "teaches": [
+            "PyTorch"
+          ],
+          "needs": [
+            "training loop",
+            "autograd"
+          ],
+          "used_for": "the rest of the course"
         },
         {
           "id": "3.7",
           "title": "Optimisers",
-          "summary": "SGD, momentum, RMSProp, Adam, AdamW and Muon — and precisely what problem each one was invented to fix.",
-          "status": "planned"
+          "summary": "Momentum, RMSProp, Adam and AdamW: what problem each was invented to fix.",
+          "status": "planned",
+          "goals": [
+            "Write momentum and Adam",
+            "Show on one bowl what each of them fixes",
+            "Use a learning rate that warms up and then falls"
+          ],
+          "teaches": [
+            "momentum",
+            "Adam",
+            "learning rate schedule"
+          ],
+          "needs": [
+            "gradient descent",
+            "minibatch",
+            "L2 penalty"
+          ],
+          "used_for": "training transformers"
         },
         {
           "id": "3.8",
           "title": "Making deep networks trainable",
-          "summary": "Initialisation, vanishing and exploding gradients, batch normalisation and layer normalisation.",
-          "status": "planned"
+          "summary": "Starting weights, normalisation and residual connections: three ways to keep a signal alive through many layers.",
+          "status": "planned",
+          "goals": [
+            "Measure a signal fading or exploding through twenty layers",
+            "Choose starting weights that keep it steady",
+            "Add normalisation and a residual connection, and measure both"
+          ],
+          "teaches": [
+            "initialisation",
+            "layer normalisation",
+            "batch normalisation",
+            "residual connection"
+          ],
+          "needs": [
+            "backpropagation",
+            "variance",
+            "normal distribution",
+            "PyTorch"
+          ],
+          "used_for": "every block of a transformer"
         },
         {
           "id": "3.9",
           "title": "Regularisation in deep learning",
-          "summary": "Dropout, weight decay, early stopping and augmentation — keeping a large model honest.",
-          "status": "planned"
+          "summary": "Dropout, weight decay, early stopping and more data, and what large networks do that the U-shaped curve does not predict.",
+          "status": "planned",
+          "goals": [
+            "Write dropout, and say what changes when the model is used",
+            "Stop training at the right moment",
+            "Describe double descent"
+          ],
+          "teaches": [
+            "dropout",
+            "early stopping",
+            "data augmentation"
+          ],
+          "needs": [
+            "overfitting",
+            "L2 penalty",
+            "PyTorch"
+          ],
+          "used_for": "training on less data than you would like"
         },
         {
           "id": "3.10",
           "title": "Convolutional networks",
-          "summary": "Build one from scratch, understand what a filter learns, then classify real images.",
-          "status": "planned"
+          "summary": "One small filter used everywhere in a picture, and what a stack of them learns.",
+          "status": "planned",
+          "goals": [
+            "Write a convolution, and predict the shape that comes out",
+            "Say what sharing weights saves",
+            "Classify real images"
+          ],
+          "teaches": [
+            "convolution",
+            "pooling"
+          ],
+          "needs": [
+            "dot product",
+            "shape",
+            "PyTorch"
+          ],
+          "used_for": "images, sound, and the networks inside diffusion models"
         },
         {
           "id": "3.11",
           "title": "Transfer learning",
-          "summary": "Why almost nobody trains from scratch any more, and how to fine-tune responsibly.",
-          "status": "planned"
+          "summary": "Starting from a network somebody else has trained, and knowing what to freeze.",
+          "status": "planned",
+          "goals": [
+            "Reuse a trained network on a small dataset",
+            "Choose what to freeze and what to train",
+            "Compare it honestly with training from nothing"
+          ],
+          "teaches": [
+            "transfer learning",
+            "fine-tuning"
+          ],
+          "needs": [
+            "convolution",
+            "overfitting"
+          ],
+          "used_for": "almost all applied deep learning"
         },
         {
           "id": "3.12",
-          "title": "Sequence models",
-          "summary": "RNNs and LSTMs, and a precise account of why they break on long sequences.",
-          "status": "planned"
+          "title": "Embeddings",
+          "summary": "A table that gives every word its own vector, learned because it helps with a task.",
+          "status": "planned",
+          "goals": [
+            "Show that looking up a row is a matrix product",
+            "Learn vectors from which words appear together",
+            "Say what similar vectors do and do not prove"
+          ],
+          "teaches": [
+            "embedding"
+          ],
+          "needs": [
+            "one-hot",
+            "cosine similarity",
+            "softmax",
+            "PyTorch"
+          ],
+          "used_for": "the first layer of every language model"
         },
         {
           "id": "3.13",
-          "title": "Embeddings",
-          "summary": "word2vec, and representation learning as the central idea of modern artificial intelligence.",
-          "status": "planned"
+          "title": "A language model by counting",
+          "summary": "Predict the next letter by counting pairs, then learn the same table by gradient descent, and write with it.",
+          "status": "planned",
+          "goals": [
+            "Turn counts of pairs into probabilities, and sample from them",
+            "Score a model by its average surprise on text it has not seen",
+            "Learn the same model by gradient descent, then give it a longer memory"
+          ],
+          "teaches": [
+            "language model",
+            "sampling text",
+            "perplexity"
+          ],
+          "needs": [
+            "embedding",
+            "cross-entropy",
+            "conditional probability",
+            "negative log likelihood"
+          ],
+          "used_for": "the GPT, which does the same task better"
         },
         {
           "id": "3.14",
-          "title": "Training at scale",
-          "summary": "GPUs, batching, mixed precision and checkpointing — the engineering that makes big models possible.",
-          "status": "planned"
+          "title": "Recurrent networks",
+          "summary": "Reading one step at a time with a memory, and why that memory fades. The problem that attention solves.",
+          "status": "planned",
+          "goals": [
+            "Write a recurrent network",
+            "Measure its gradient fading with distance",
+            "Say what an LSTM changes, without having to build one"
+          ],
+          "teaches": [
+            "recurrent network",
+            "vanishing gradient"
+          ],
+          "needs": [
+            "language model",
+            "backpropagation",
+            "initialisation"
+          ],
+          "used_for": "understanding what attention replaced"
         }
       ]
     },
@@ -292,86 +1050,352 @@
         {
           "id": "4.1",
           "title": "Attention from first principles",
-          "summary": "Derived, not memorised. Queries, keys and values as a solution to a problem you will feel first.",
-          "status": "planned"
+          "summary": "How one word gathers what it needs from the others: queries, keys and values, as the answer to a problem you will have met first.",
+          "status": "planned",
+          "goals": [
+            "Work out attention for three words by hand",
+            "Stop a word from seeing the words after it",
+            "Say why the scores are divided by a square root",
+            "Say what an attention weight tells you, and what it does not"
+          ],
+          "teaches": [
+            "attention",
+            "causal mask"
+          ],
+          "needs": [
+            "softmax",
+            "dot product",
+            "matrix product",
+            "embedding",
+            "recurrent network",
+            "variance"
+          ],
+          "used_for": "every transformer"
         },
         {
           "id": "4.2",
-          "title": "Self-attention and multi-head attention",
-          "summary": "Why several attention heads beat one, and how position gets encoded into an order-blind architecture.",
-          "status": "planned"
+          "title": "Many heads",
+          "summary": "Why several small attentions do better than one big one, and how to run them all at once.",
+          "status": "planned",
+          "goals": [
+            "Split a vector into heads, and join them again",
+            "Run every head without a loop",
+            "Look at what the heads of a trained model attend to"
+          ],
+          "teaches": [
+            "multi-head attention"
+          ],
+          "needs": [
+            "attention",
+            "shape"
+          ],
+          "used_for": "the transformer block"
         },
         {
           "id": "4.3",
           "title": "The transformer block",
-          "summary": "Residual connections, normalisation, feed-forward layers, and encoder versus decoder.",
-          "status": "planned"
+          "summary": "Attention, a small network, normalisation and residual connections, put together. And how a model that cannot see order is told about it.",
+          "status": "planned",
+          "goals": [
+            "Build a block, and keep its shapes the same from end to end",
+            "Show that attention ignores order, and repair it with learned positions",
+            "Say what each part of the block is for"
+          ],
+          "teaches": [
+            "transformer block",
+            "position embedding"
+          ],
+          "needs": [
+            "multi-head attention",
+            "multi-layer network",
+            "residual connection",
+            "layer normalisation"
+          ],
+          "used_for": "the GPT"
         },
         {
           "id": "4.4",
-          "title": "Tokenisation",
-          "summary": "Implement byte-pair encoding, then discover why so many odd model behaviours start right here.",
-          "status": "planned"
+          "title": "Build a GPT",
+          "summary": "The whole model, line by line, on single letters, until its loss at the start is what you predicted.",
+          "status": "planned",
+          "goals": [
+            "Assemble a GPT from your own parts",
+            "Predict its loss before training, and check it",
+            "Count its parameters by hand"
+          ],
+          "teaches": [
+            "GPT"
+          ],
+          "needs": [
+            "transformer block",
+            "language model",
+            "cross-entropy"
+          ],
+          "used_for": "the promise of this course"
         },
         {
           "id": "4.5",
-          "title": "Build GPT from scratch",
-          "summary": "The full architecture, written line by line and trained on a small corpus until it generates text.",
-          "status": "planned"
+          "title": "Train it, and let it write",
+          "summary": "A small GPT trained on an ordinary computer, and the choices that turn its probabilities into text.",
+          "status": "planned",
+          "goals": [
+            "Train it on a small text, and beat the model that counts",
+            "Write with temperature, top-k and top-p, and say what each one cuts away",
+            "Tell learning from memorising"
+          ],
+          "teaches": [
+            "text generation"
+          ],
+          "needs": [
+            "GPT",
+            "training loop",
+            "Adam",
+            "learning rate schedule",
+            "sampling text",
+            "temperature",
+            "overfitting"
+          ],
+          "used_for": "every chatbot, which writes one piece at a time"
         },
         {
           "id": "4.6",
-          "title": "From GPT-2 to today's models",
-          "summary": "Take the GPT you wrote and swap its parts for the ones current open models use: rotary positions, RMSNorm, SwiGLU, then a mixture of experts. Measure what each swap buys.",
-          "status": "planned"
+          "title": "Tokenisation",
+          "summary": "Text into pieces with byte-pair encoding, and the odd behaviour of large models that starts here.",
+          "status": "planned",
+          "goals": [
+            "Write byte-pair encoding, in both directions",
+            "Say what a larger vocabulary costs and saves",
+            "Explain a strange answer from a model by looking at its tokens"
+          ],
+          "teaches": [
+            "token",
+            "byte-pair encoding"
+          ],
+          "needs": [
+            "language model",
+            "text generation"
+          ],
+          "used_for": "what every language model reads and what you pay for"
         },
         {
           "id": "4.7",
-          "title": "Pretraining and scaling laws",
-          "summary": "Where training text comes from and how it is filtered, what 'emergence' does and does not mean, and how compute, data and parameters trade off.",
-          "status": "planned"
+          "title": "The modern decoder block",
+          "summary": "Take your GPT and swap its parts for the ones open models settled on: RMSNorm, rotary positions, gated units, shared keys, and a taste of experts.",
+          "status": "planned",
+          "goals": [
+            "Swap one part at a time, and measure what it changes",
+            "Turn a position into a rotation",
+            "Send each word to a few experts out of many"
+          ],
+          "teaches": [
+            "rotary position",
+            "gated unit",
+            "grouped-query attention",
+            "mixture of experts"
+          ],
+          "needs": [
+            "GPT",
+            "text generation",
+            "linear map",
+            "angle"
+          ],
+          "used_for": "reading the code of a current open model"
         },
         {
           "id": "4.8",
-          "title": "Fine-tuning",
-          "summary": "Full fine-tuning, LoRA and PEFT, and instruction tuning — adapting a model you did not train.",
-          "status": "planned"
+          "title": "Training data",
+          "summary": "Where the text comes from, what has to be thrown away, and how a test set ends up in the training set.",
+          "status": "planned",
+          "goals": [
+            "Filter a pile of text, and say what each rule loses",
+            "Find near copies",
+            "Check whether the test questions are in the training text"
+          ],
+          "teaches": [
+            "deduplication",
+            "contamination"
+          ],
+          "needs": [
+            "token",
+            "data leakage",
+            "cosine similarity"
+          ],
+          "used_for": "the part of a language model that decides the most"
         },
         {
           "id": "4.9",
-          "title": "Alignment",
-          "summary": "RLHF and DPO: how a text predictor becomes something you can hold a conversation with.",
-          "status": "planned"
+          "title": "Scale and cost",
+          "summary": "Count what a model needs in memory, arithmetic and money, and predict a big run from several small ones.",
+          "status": "planned",
+          "goals": [
+            "Count the parameters, the memory and the arithmetic of a model",
+            "Fit a line to small runs, and predict a larger one",
+            "Say what a prediction like that cannot know"
+          ],
+          "teaches": [
+            "scaling law",
+            "mixed precision"
+          ],
+          "needs": [
+            "GPT",
+            "logarithm",
+            "linear regression",
+            "training loop"
+          ],
+          "used_for": "deciding what to train before paying for it"
         },
         {
           "id": "4.10",
-          "title": "Reasoning models",
-          "summary": "Reinforcement learning when the answer can be checked: rewards you can verify, GRPO, and what thinking for longer buys at inference time.",
-          "status": "planned"
+          "title": "Measuring a language model",
+          "summary": "Reading what it really wrote, turning failures into tests, and checking the judge. Before changing the model, so that you can tell whether a change helped.",
+          "status": "planned",
+          "goals": [
+            "Sort real failures into kinds, and count them",
+            "Turn a failure into a test with a yes or no answer",
+            "Check an automatic judge against people"
+          ],
+          "teaches": [
+            "evaluation set",
+            "error analysis",
+            "model as judge"
+          ],
+          "needs": [
+            "text generation",
+            "precision and recall",
+            "bootstrap",
+            "contamination"
+          ],
+          "used_for": "every product built on a language model"
         },
         {
           "id": "4.11",
-          "title": "Inference",
-          "summary": "Sampling, temperature, top-k and top-p, the KV cache, grouped-query attention, and quantisation.",
-          "status": "planned"
+          "title": "Fine-tuning",
+          "summary": "Adapting a model you did not train: all of it, or a thin layer on top with LoRA.",
+          "status": "planned",
+          "goals": [
+            "Teach a model to follow an instruction, from examples",
+            "Write LoRA, and say what its rank costs",
+            "Measure what the model forgot"
+          ],
+          "teaches": [
+            "instruction tuning",
+            "LoRA"
+          ],
+          "needs": [
+            "GPT",
+            "fine-tuning",
+            "rank",
+            "evaluation set"
+          ],
+          "used_for": "making a general model do one job"
         },
         {
           "id": "4.12",
-          "title": "Embeddings, vector search and RAG",
-          "summary": "Retrieval done properly rather than cargo-culted — and this is where lesson 1.1 comes back around.",
-          "status": "planned"
+          "title": "Learning from preferences and rewards",
+          "summary": "Raise the chance of what worked: the smallest policy gradient, then learning from which of two answers people prefer.",
+          "status": "planned",
+          "goals": [
+            "Teach a model with two choices from rewards alone",
+            "Write a loss from pairs of answers",
+            "Show a model cheating a badly chosen reward"
+          ],
+          "teaches": [
+            "policy gradient",
+            "preference loss"
+          ],
+          "needs": [
+            "expectation",
+            "negative log likelihood",
+            "instruction tuning",
+            "gradient descent"
+          ],
+          "used_for": "how a text predictor becomes an assistant"
         },
         {
           "id": "4.13",
-          "title": "Evaluations",
-          "summary": "The most underrated skill in applied AI, and the one that separates demos from products.",
-          "status": "planned"
+          "title": "Reasoning with a checker",
+          "summary": "When an answer can be checked, a model can practise. Trying many times, voting, and learning from what was right.",
+          "status": "planned",
+          "goals": [
+            "Measure what asking many times and voting gains",
+            "Reward only the answers that a checker accepts",
+            "Say what the checker does not see"
+          ],
+          "teaches": [
+            "verifiable reward",
+            "majority vote"
+          ],
+          "needs": [
+            "policy gradient",
+            "text generation",
+            "evaluation set"
+          ],
+          "used_for": "models that think before they answer"
         },
         {
           "id": "4.14",
-          "title": "Agents and tool use",
-          "summary": "The current frontier: planning, tool calling, and where it genuinely does not work yet.",
-          "status": "planned"
+          "title": "Fast inference",
+          "summary": "Why the second word is cheaper than the first: the key and value cache, smaller numbers, and serving many people at once.",
+          "status": "planned",
+          "goals": [
+            "Write a cache, and show that the output does not change",
+            "Store weights in 8 bits, and measure what is lost",
+            "Work out how much memory one conversation takes"
+          ],
+          "teaches": [
+            "KV cache",
+            "quantisation"
+          ],
+          "needs": [
+            "attention",
+            "text generation",
+            "mixed precision"
+          ],
+          "used_for": "the speed and the price of every model in use"
+        },
+        {
+          "id": "4.15",
+          "title": "Search and retrieval",
+          "summary": "Finding the right passage before answering. Lesson 1.1 comes back, with a rival: plain keywords.",
+          "status": "planned",
+          "goals": [
+            "Build search by meaning and by keywords, and compare them",
+            "Measure whether the right passage was found at all",
+            "Tell a failure to find from a failure to answer"
+          ],
+          "teaches": [
+            "retrieval",
+            "recall at k"
+          ],
+          "needs": [
+            "cosine similarity",
+            "embedding",
+            "precision and recall",
+            "evaluation set"
+          ],
+          "used_for": "answering from documents the model has never seen"
+        },
+        {
+          "id": "4.16",
+          "title": "Agents and tools",
+          "summary": "A model, a few tools and a loop: when to stop, what to do when a tool fails, and why text from outside is not an instruction.",
+          "status": "planned",
+          "goals": [
+            "Write the loop: ask, run a tool, give back the result, stop",
+            "Test an agent on tasks whose result can be checked",
+            "Show an attack hidden in a document, and limit what it can do"
+          ],
+          "teaches": [
+            "tool call",
+            "agent loop",
+            "prompt injection"
+          ],
+          "needs": [
+            "instruction tuning",
+            "retrieval",
+            "evaluation set"
+          ],
+          "used_for": "software that acts, and the care it needs"
         }
       ]
     },
@@ -386,27 +1410,120 @@
       "lessons": [
         {
           "id": "5.1",
-          "title": "Serving and inference in production",
-          "summary": "Latency, throughput, cost, batching and the tradeoffs nobody mentions in tutorials.",
-          "status": "planned"
+          "title": "Reproducibility",
+          "summary": "Rebuilding a result from six months ago: versions of the data, the code, the settings and the weights.",
+          "status": "planned",
+          "goals": [
+            "Run the same training twice, and get the same numbers",
+            "Record a run so that somebody else can repeat it",
+            "Test a model the way you test a program"
+          ],
+          "teaches": [
+            "experiment record"
+          ],
+          "needs": [
+            "training loop"
+          ],
+          "used_for": "trusting your own results"
         },
         {
           "id": "5.2",
-          "title": "Monitoring and drift",
-          "summary": "Models decay silently. Detecting it, measuring it, and deciding when to retrain.",
-          "status": "planned"
+          "title": "Serving",
+          "summary": "A model behind an address: speed, throughput and cost, and which one you are trading away.",
+          "status": "planned",
+          "goals": [
+            "Put a model behind an address, with limits",
+            "Measure the slowest requests, not only the average",
+            "Say what batching gains and what it costs"
+          ],
+          "teaches": [
+            "latency and throughput"
+          ],
+          "needs": [
+            "KV cache",
+            "minibatch"
+          ],
+          "used_for": "letting other people use what you built"
         },
         {
           "id": "5.3",
-          "title": "Reproducibility and experiment tracking",
-          "summary": "Versioning data, code and weights so that a result from six months ago can be rebuilt.",
-          "status": "planned"
+          "title": "Monitoring and drift",
+          "summary": "Models get worse in silence. Noticing it, measuring it, and deciding when to train again.",
+          "status": "planned",
+          "goals": [
+            "Notice that the inputs have changed, without any labels",
+            "Choose what to measure every day",
+            "Decide when to train again, and how to go back"
+          ],
+          "teaches": [
+            "drift"
+          ],
+          "needs": [
+            "distribution",
+            "sampling",
+            "evaluation set"
+          ],
+          "used_for": "a model that stays useful"
         },
         {
           "id": "5.4",
-          "title": "Diffusion and generative models",
-          "summary": "Start from noise and walk back to a picture. A small diffusion model from scratch, and the first of the directions you could go deep in.",
-          "status": "planned"
+          "title": "Security and harm",
+          "summary": "Who can misuse a model, who it fails, and what to settle before anyone else uses it.",
+          "status": "planned",
+          "goals": [
+            "List what could go wrong, and for whom",
+            "Attack your own system, and limit the damage",
+            "Write down what the model should not be used for"
+          ],
+          "teaches": [
+            "threat model",
+            "model card"
+          ],
+          "needs": [
+            "prompt injection",
+            "calibration"
+          ],
+          "used_for": "being allowed to ship it"
+        },
+        {
+          "id": "5.5",
+          "title": "Diffusion",
+          "summary": "Start from noise and walk back to a picture. A small diffusion model from scratch.",
+          "status": "planned",
+          "goals": [
+            "Add noise to a picture in one step",
+            "Train a small network to guess the noise",
+            "Turn noise into a picture, one step at a time"
+          ],
+          "teaches": [
+            "diffusion model"
+          ],
+          "needs": [
+            "normal distribution",
+            "convolution",
+            "training loop"
+          ],
+          "used_for": "pictures, sound and video"
+        },
+        {
+          "id": "5.6",
+          "title": "Read a paper, and test one change",
+          "summary": "The last project: take one claim from a paper, try it on your own GPT, and report what happened, whatever it was.",
+          "status": "planned",
+          "goals": [
+            "Find the one claim in a paper that you can test",
+            "Change one thing, run it several times, and compare fairly",
+            "Write up a result, including one that did not work"
+          ],
+          "teaches": [
+            "ablation"
+          ],
+          "needs": [
+            "GPT",
+            "experiment record",
+            "bootstrap"
+          ],
+          "used_for": "reading the field on your own from here"
         }
       ]
     }

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ml-from-scratch"
 version = "0.1.0"
-description = "A ground-up machine learning curriculum for engineers with no maths background"
+description = "A ground-up machine learning curriculum for anyone with basic maths and no machine learning experience"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -48,7 +48,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["lessons"]
-python_files = ["test_exercises.py"]
+python_files = ["test_*.py"]
 # Every lesson's test file has the same basename. Under the default import mode
 # pytest cannot tell them apart and refuses to collect the second one; importlib
 # mode gives each its own module identity. The matching half of this fix, for

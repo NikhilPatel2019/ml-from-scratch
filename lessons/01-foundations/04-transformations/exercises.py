@@ -58,7 +58,7 @@ def combine_columns(M: list[list[float]], v: list[float]) -> list[float]:
     You can get the same numbers by taking a dot product with each row, and no
     test can tell the difference. Write it as columns anyway. The column
     reading is what this lesson and the next two are built on; the row reading
-    stops explaining anything by 1.5.
+    stops explaining anything in the next one.
     """
     raise NotImplementedError("exercise 1")
 

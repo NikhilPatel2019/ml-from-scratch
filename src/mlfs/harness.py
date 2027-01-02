@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+import traceback
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -112,6 +113,34 @@ def exercise_name(test_name: str) -> str:
     return re.sub(r"^test_\d+_", "", test_name)
 
 
+def unwritten(test_name: str, error: NotImplementedError) -> str:
+    """Why an exercise is still to do: it is a stub, or it calls one.
+
+    A stub raises NotImplementedError("exercise 3"). When exercise 4 is written
+    and stops on that, "not written yet" would be untrue of exercise 4.
+    """
+    own = re.match(r"test_(\d+)_", test_name)
+    hit = re.fullmatch(r"exercise (\d+)", str(error))
+    if own and hit and own[1] != hit[1]:
+        return f"waiting for exercise {hit[1]}, which is not written yet"
+    return "not written yet"
+
+
+def load_failure(lesson_dir: Path, error: Exception) -> str:
+    """Why no test could run, and on which line of exercises.py, if that is where it stopped.
+
+    One call at the end of exercises.py that raises is enough to lose every result.
+    """
+    mine = (lesson_dir / "exercises.py").resolve()
+    if isinstance(error, SyntaxError) and error.filename and Path(error.filename).resolve() == mine:
+        return f"Python cannot read exercises.py, line {error.lineno}: {error.msg}"
+    what = f"{type(error).__name__}: {error}"
+    for frame in traceback.extract_tb(error.__traceback__):
+        if Path(frame.filename).resolve() == mine:
+            return f"exercises.py stops at line {frame.lineno}, before any test can run: {what}"
+    return what
+
+
 def run(module) -> list[Result]:
     results = []
     for name, fn in collect(module):
@@ -119,8 +148,8 @@ def run(module) -> list[Result]:
         ex = exercise_name(name)
         try:
             fn()
-        except NotImplementedError:
-            results.append(Result(label, TODO, "not written yet", ex))
+        except NotImplementedError as e:
+            results.append(Result(label, TODO, unwritten(name, e), ex))
         except AssertionError as e:
             results.append(Result(label, FAIL, str(e) or "assertion failed", ex))
         except Exception as e:  # a real bug in their code
@@ -150,7 +179,7 @@ def run_lesson(lesson_dir: Path) -> list[Result]:
     try:
         module = load_module(test_file, unique)
     except Exception as e:
-        return [Result("could not load tests", FAIL, f"{type(e).__name__}: {e}")]
+        return [Result("could not load tests", FAIL, load_failure(lesson_dir, e))]
     return run(module)
 
 
