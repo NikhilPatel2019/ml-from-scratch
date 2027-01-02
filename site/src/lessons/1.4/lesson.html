@@ -1,333 +1,589 @@
 <div class="prose">
 
-<div class="part">What a matrix does</div>
+<div class="part">Mixing columns</div>
 
-<h2>The same numbers, a different question</h2>
+<h2>A shopping list</h2>
 
-<p>In 1.3 a matrix was a filing cabinet. <code>X</code> had one row per document and one column per feature, and every operation was about organising numbers.</p>
+<p>Start with a question that needs no maths from this course:</p>
 
-<p>This lesson takes the same object &#8212; the same grid, stored the same way &#8212; and asks something else of it. Not <em>what does this matrix hold</em>, but <strong>what does this matrix do</strong>.</p>
+<ol class="practice">
+  <li data-answer="14, 3">
+    <p>One cake needs 2 cups of flour and 1 cup of sugar. One loaf needs 4 cups of flour and no sugar. You bake 3 cakes and 2 loaves. How much flour and how much sugar do you need, in this order?</p>
+    <p data-if="6, 1">That is enough for one cake and one loaf.</p>
+    <p data-if="10, 5">That is enough for five cakes. Two of the five are loaves.</p>
+    <p data-if="3, 14">Those are the two right numbers. Write the flour first.</p>
+    <details><summary>Working</summary><p>Flour: 3 × 2 + 2 × 4 = 14. Sugar: 3 × 1 + 2 × 0 = 3.</p></details>
+  </li>
+</ol>
 
-<p>The answer is that a matrix is a function. It takes a vector in and hands a vector back, and the way it does that has a shape you can see. Both readings are used constantly, often on the same page. When the matrix holds your data it is a table; when it multiplies your data it is a transformation. A shape of <code>(3, 2)</code> that meant "three things, two features" yesterday means "takes 2-D in, gives 3-D out" today.</p>
+<p>You have multiplied a matrix by a vector. Two numbers went in, how many cakes and how many loaves. Two numbers came out, how much flour and how much sugar. In lesson 1.3 a matrix was a table that <em>holds</em> numbers. Here it <em>does</em> something: it takes one vector and gives back another.</p>
 
-<h2>A matrix takes a vector and gives back a vector</h2>
+<h2>A matrix times a vector, read as columns</h2>
 
-<p>Start small enough to check by hand. There are two ways to read <code>M @ v</code>, they always agree, and one of them explains far more than the other.</p>
+<p>Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf. (They are made up for easy sums. Do not bake from them.)</p>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 250" role="img" aria-label="The matrix two minus one, zero three times the vector four five equals three fifteen. Below, two readings: the row reading takes dot products of each row with v, giving three and fifteen. The column reading takes four lots of the first column plus five lots of the second column, giving eight zero plus minus five fifteen, which is three fifteen.">
-  <text x="40" y="30" class="head">M</text>
-  <rect x="40" y="40" width="44" height="28" class="box"></rect>
-  <rect x="84" y="40" width="44" height="28" class="box"></rect>
-  <rect x="40" y="68" width="44" height="28" class="box"></rect>
-  <rect x="84" y="68" width="44" height="28" class="box"></rect>
-  <text x="62" y="59" class="lbl" text-anchor="middle">2</text>
-  <text x="106" y="59" class="lbl" text-anchor="middle">&#8722;1</text>
-  <text x="62" y="87" class="lbl" text-anchor="middle">0</text>
-  <text x="106" y="87" class="lbl" text-anchor="middle">3</text>
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>one cake</th><th>one loaf</th></tr></thead>
+  <tbody>
+    <tr><td>flour, in cups</td><td class="num">2</td><td class="num">4</td></tr>
+    <tr><td>sugar, in cups</td><td class="num">1</td><td class="num">0</td></tr>
+    <tr><td>eggs</td><td class="num">3</td><td class="num">1</td></tr>
+  </tbody>
+</table>
+</div>
 
-  <text x="142" y="73" class="lbl">@</text>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A matrix <i>M</i> times a vector <i>v</i> is a mixture of the <strong>columns</strong> of <i>M</i>. The first number of <i>v</i> says how much to take of the first column, the second number says how much of the second, and so on. With two columns <tex>c_1</tex> and <tex>c_2</tex>:</p>
+  <tex block>M v = v_1 c_1 + v_2 c_2</tex>
+</div>
 
-  <text x="170" y="30" class="head">v</text>
-  <rect x="170" y="40" width="44" height="28" class="box"></rect>
-  <rect x="170" y="68" width="44" height="28" class="box"></rect>
-  <text x="192" y="59" class="lbl" text-anchor="middle">4</text>
-  <text x="192" y="87" class="lbl" text-anchor="middle">5</text>
+<div class="box">
+  <span class="lbl">Example</span>
+  <p>3 cakes and 2 loaves, so <i>v</i> = [3, 2]:</p>
+  <p>3 × [2, 1, 3] + 2 × [4, 0, 1] = [6, 3, 9] + [8, 0, 2] = <strong>[14, 3, 11]</strong></p>
+  <p>14 cups of flour, 3 cups of sugar and 11 eggs.</p>
+</div>
 
-  <text x="228" y="73" class="lbl">=</text>
+<div data-widget="columns"></div>
 
-  <rect x="252" y="40" width="52" height="28" class="box-hl"></rect>
-  <rect x="252" y="68" width="52" height="28" class="box-hl"></rect>
-  <text x="278" y="59" class="lbl-hl" text-anchor="middle">3</text>
-  <text x="278" y="87" class="lbl-hl" text-anchor="middle">15</text>
+<p><strong>It is the same product as in lesson 1.3.</strong> There, every row had a dot product with the vector. Do that here: flour is 2 × 3 + 4 × 2 = 14, sugar is 1 × 3 + 0 × 2 = 3, and eggs are 3 × 3 + 1 × 2 = 11. The same multiplications, added in another order. So both ways always agree:</p>
 
-  <text x="350" y="52" class="lbl-sm">(2, 2) @ (2,) &#8594; (2,)</text>
-  <text x="350" y="72" class="lbl-sm">the inner numbers meet</text>
-  <text x="350" y="90" class="lbl-sm">and vanish, as in 1.3</text>
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>What you do</th><th>What it answers</th></tr></thead>
+  <tbody>
+    <tr><td><strong>By rows</strong></td><td>each row has a dot product with <i>v</i></td><td>How much of this one ingredient do I need?</td></tr>
+    <tr><td><strong>By columns</strong></td><td>mix the columns, with the numbers of <i>v</i></td><td>What is the result made of?</td></tr>
+  </tbody>
+</table>
+</div>
 
-  <line x1="40" y1="118" x2="580" y2="118" class="sep"></line>
+<p>This lesson needs the second one, because it explains what a matrix does.</p>
 
-  <text x="40" y="146" class="head">the row reading</text>
-  <text x="40" y="172" class="lbl">2&#215;4 + (&#8722;1)&#215;5 = 3</text>
-  <text x="40" y="192" class="lbl">0&#215;4 + 3&#215;5 = 15</text>
-  <text x="40" y="214" class="lbl-sm">tells you how to compute it</text>
+<h3>What the shape says now</h3>
 
-  <text x="330" y="146" class="head">the column reading</text>
-  <text x="330" y="172" class="lbl">4 &#215; [2, 0] + 5 &#215; [&#8722;1, 3]</text>
-  <text x="330" y="192" class="lbl">= [8, 0] + [&#8722;5, 15] = [3, 15]</text>
-  <text x="330" y="214" class="lbl-hl">tells you what it means</text>
-</svg>
-<figcaption>The same <code>[3, 15]</code> twice. On the right, <code>v</code>'s numbers are weights on <code>M</code>'s <strong>columns</strong> &#8212; the output is built out of the columns, and <code>v</code> only says how much of each to use. Everything below is a consequence of that.</figcaption>
-</figure>
+<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first. That is for a vector on the right of the matrix, as in <code>M @ v</code>. In lesson 1.3 the price lists had the shape (3, 2) as well, and there three numbers went in and two came out. The day stood on the left, and then the shape reads the other way round.</p>
 
-<h2>Where the basis vectors land</h2>
+<div class="callout">
+  <span class="lbl">Common mistake: mixing the rows</span>
+  <p>For [[1, 2], [3, 0]] the columns are [1, 3] and [2, 0]. You read them downwards. The rows are [1, 2] and [3, 0], and they are easier to see, because Python writes a matrix row by row.</p>
+</div>
 
-<p>The <strong>basis vectors</strong> are the plainest ones there are: one 1, everything else 0. Run <code>[1, 0]</code> through the column reading and the weights are 1 and 0, so what comes out is column 0, untouched. <code>[0, 1]</code> picks out column 1.</p>
+<ol class="practice">
+  <li data-answer="12, 6">
+    <p>What is [[1, 2], [3, 0]] times [2, 5]?</p>
+    <p data-if="17, 4">You mixed the rows. The columns are [1, 3] and [2, 0].</p>
+    <p data-if="3, 3">That is one of each column. Take 2 of the first and 5 of the second.</p>
+    <details><summary>Working</summary><p>2 × [1, 3] + 5 × [2, 0] = [2, 6] + [10, 0] = [12, 6].</p></details>
+  </li>
+  <li data-answer="3, 4">
+    <p>A matrix has the shape (4, 3). How many numbers go in, and how many come out?</p>
+    <p data-if="4, 3">The other way round. There is one number in <i>v</i> for each <em>column</em>.</p>
+    <details><summary>Working</summary><p>Three columns, so <i>v</i> needs 3 numbers. Each column has 4 numbers, so the mixture has 4 too.</p></details>
+  </li>
+  <li data-answer="2, 3">
+    <p>The columns of a matrix are [5, 1] and [0, 2]. The result is [10, 8]. What was <i>v</i>?</p>
+    <p data-if="2, 4">The first column has a 1 at the bottom, so two of it already give 2 of the 8.</p>
+    <details><summary>Working</summary><p>Only the first column has anything at the top: 10 ÷ 5 = 2 of it. That gives [10, 2], and 6 are missing at the bottom: 6 ÷ 2 = 3 of the second.</p></details>
+  </li>
+</ol>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 285" role="img" aria-label="On the left, the two basis arrows: one zero pointing right and zero one pointing up. On the right, after applying M, the first lands at two zero and the second at minus one three. Those two points are exactly the columns of M read downwards.">
-  <defs>
-    <marker id="ar14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="arrowfill"></path>
-    </marker>
-  </defs>
+<div class="part">Where the basis lands</div>
 
-  <text x="40" y="34" class="head">before</text>
-  <line x1="50" y1="210" x2="270" y2="210" class="sep"></line>
-  <line x1="110" y1="60" x2="110" y2="245" class="sep"></line>
-  <line x1="105" y1="210" x2="155" y2="210" class="conn" marker-end="url(#ar14a)"></line>
-  <line x1="110" y1="215" x2="110" y2="165" class="conn" marker-end="url(#ar14a)"></line>
-  <text x="140" y="230" class="lbl">[1, 0]</text>
-  <text x="120" y="158" class="lbl">[0, 1]</text>
+<h2>One cake and no loaf</h2>
 
-  <text x="330" y="34" class="head">after M</text>
-  <line x1="330" y1="210" x2="570" y2="210" class="sep"></line>
-  <line x1="410" y1="60" x2="410" y2="245" class="sep"></line>
-  <line x1="405" y1="210" x2="495" y2="210" class="conn-hl" marker-end="url(#ar14a)"></line>
-  <line x1="412" y1="208" x2="368" y2="78" class="conn-hl" marker-end="url(#ar14a)"></line>
-  <text x="470" y="230" class="lbl-hl">[2, 0]</text>
-  <text x="300" y="70" class="lbl-hl">[&#8722;1, 3]</text>
+<p>Bake one cake and no loaf: <i>v</i> = [1, 0]. You need [2, 1, 3], and that is the first column, unchanged. Bake one loaf and no cake, and you get the second column. Those two vectors have a name.</p>
 
-  <text x="40" y="272" class="lbl-sm">Read M's columns downwards: [2, 0] and [&#8722;1, 3]. They are the two arrows on the right.</text>
-</svg>
-<figcaption><strong>The columns of a matrix are where the basis vectors land.</strong> That sentence is what this lesson is for: <code>M</code> is not a block of numbers, it is two decisions about where two arrows go.</figcaption>
-</figure>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>basis vectors</strong> have a single 1, and 0 everywhere else. With two numbers they are <tex>e_1 = [1, 0]</tex> and <tex>e_2 = [0, 1]</tex>. With three numbers there are three of them: [1, 0, 0], [0, 1, 0] and [0, 0, 1].</p>
+</div>
 
-<p>And knowing those two is enough to know where <em>everything</em> goes, because every vector is built from the basis. <code>v = [4, 5]</code> is 4 of the first arrow and 5 of the second, so afterwards it is 4 of wherever the first one went and 5 of wherever the second went: <code>4&#215;[2, 0] + 5&#215;[&#8722;1, 3] = [3, 15]</code>. The same arithmetic as before, read as a sentence.</p>
+<div class="box is-def">
+  <span class="lbl">The most useful sentence in this lesson</span>
+  <p><strong>The columns of a matrix are the places where the basis vectors land.</strong></p>
+</div>
+
+<p>So from now on, draw it. A vector is an arrow, and a matrix takes every arrow somewhere. You know where two of them go by reading the two columns downwards.</p>
+
+<h2>Two arrows settle everything</h2>
+
+<p>Why are two enough? Because every other vector is made of them:</p>
+
+<tex block>[4, 5] = 4 \times [1, 0] + 5 \times [0, 1]</tex>
+
+<p>Afterwards it is still 4 of the first and 5 of the second, wherever those two went. Suppose [1, 0] lands at [1, 2], and [0, 1] lands at [−1, 1]. Then [4, 5] lands at 4 × [1, 2] + 5 × [−1, 1] = [4, 8] + [−5, 5] = [−1, 13].</p>
+
+<p>In the picture, the grid behind the arrows moves with them. Each small square shows where one of the old squares has gone:</p>
 
 <div data-widget="basislab"></div>
 
-<p>Exercise 3 has you build this rather than take it from me, and the shape is the interesting part. <code>M</code> is <code>(d_out, d_in)</code>, and one image per input axis is <code>(d_in, d_out)</code>. Those are not the same shape.</p>
+<p>Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between them stay equal. The one exception is when both arrows lie on one line through [0, 0]. Then the whole grid falls onto that line. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
 
-<div class="part">Conventions and rules</div>
+<h3>Two ways to write the landing places down</h3>
 
-<h2>Rows and columns: the convention clash</h2>
+<p>In <i>M</i>, each landing place is a column. Data has one thing in each row, so exercise 3 asks for a table with one landing place in each row. For the recipes, <i>M</i> has the shape (3, 2), and that table has the shape (2, 3). Build it, lay it beside <i>M</i>, and compare the two. NumPy has the basis vectors ready: <code>np.eye(2)</code> is [[1, 0], [0, 1]], one of them in each row. That matrix is called the <strong>identity</strong>, because it leaves every vector where it is.</p>
 
-<p>Here is the practical problem, and it is the one that will cost you real time. Every textbook, every video and every paper writes a transformation as acting on a single column vector, <code>M @ v</code>. Your data, since 1.3, is a table with <strong>one thing per row</strong>, because that is how records are stored.</p>
+<ol class="practice">
+  <li data-answer="2, 7">
+    <p>Where does [0, 1] land under [[5, 2], [1, 7]]?</p>
+    <p data-if="1, 7">That is the second row. Read the second column, downwards.</p>
+    <p data-if="5, 1">That is where [1, 0] lands.</p>
+    <details><summary>Working</summary><p>None of the first column and one of the second: [2, 7].</p></details>
+  </li>
+  <li data-answer="4, 12">
+    <p>A matrix sends [1, 0] to [2, 2], and [0, 1] to [−1, 3]. Where does it send [3, 2]?</p>
+    <p data-if="1, 5">That is one of each. You need 3 of the first and 2 of the second.</p>
+    <p data-if="10, 3">You wrote the landing places as rows, and then mixed the columns.</p>
+    <details><summary>Working</summary><p>3 × [2, 2] + 2 × [−1, 3] = [6, 6] + [−2, 6] = [4, 12].</p></details>
+  </li>
+  <li data-choices="[[4, 1], [0, 5]]|[[4, 0], [1, 5]]" data-answer="1">
+    <p>Which matrix sends [1, 0] to [4, 0], and [0, 1] to [1, 5]?</p>
+    <p data-if="2">Here the landing places are the rows. Read its first column downwards: it is [4, 1].</p>
+    <details><summary>Working</summary><p>[4, 0] has to be the first column, and [1, 5] the second. Written row by row, that is [[4, 1], [0, 5]].</p></details>
+  </li>
+  <li data-answer="3, 5">
+    <p>A matrix has the shape (5, 3). How many basis vectors go in, and how many numbers does each landing place have?</p>
+    <p data-if="5, 3">The columns are the landing places. How many columns are there?</p>
+    <details><summary>Working</summary><p>Three columns, so three basis vectors. Each column has five numbers.</p></details>
+  </li>
+</ol>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 272" role="img" aria-label="What you have: X of shape n by d_in, and M of shape d_out by d_in. What you want: n by d_out. The matmul rule pairs the last axis on the left with the first on the right and they must be equal. Lining up d_in against d_out fails, so another arrangement is needed.">
-  <text x="40" y="32" class="head">what you have</text>
-  <rect x="40" y="44" width="216" height="42" rx="4" class="box"></rect>
-  <text x="58" y="70" class="lbl">X      (n, d_in)</text>
-  <rect x="40" y="96" width="216" height="42" rx="4" class="box"></rect>
-  <text x="58" y="122" class="lbl">M      (d_out, d_in)</text>
+<div class="part">What linear means</div>
 
-  <text x="330" y="32" class="head">what you want</text>
-  <rect x="330" y="44" width="216" height="42" rx="4" class="box-hl"></rect>
-  <text x="348" y="70" class="lbl-hl">(n, d_out)</text>
-  <text x="348" y="122" class="lbl-sm">one moved row for each</text>
-  <text x="348" y="140" class="lbl-sm">row you started with</text>
+<h2>Two rules</h2>
 
-  <line x1="40" y1="164" x2="580" y2="164" class="sep"></line>
-  <text x="40" y="190" class="lbl">@ pairs the LAST axis on the left with the FIRST on the right,</text>
-  <text x="40" y="210" class="lbl">and those two numbers must be equal.</text>
-  <text x="40" y="234" class="lbl-sm">(n, d_in) against (d_out, d_in) puts d_in opposite d_out, which fails.</text>
-  <text x="40" y="256" class="lbl-sm">Write down the other arrangements, transposes included. One ends at (n, d_out).</text>
-</svg>
-<figcaption>Do not try both orders until one stops raising an error. On a square matrix both orders run and only one is right &#8212; the 1.3 <code>keepdims</code> lesson in new clothes. This is exercise 2, and once you have written it you will recognise it in every PyTorch layer you read.</figcaption>
-</figure>
+<p>A baker sells loaves for 4 euros. Buy 2 today and 3 tomorrow, and you pay 8 + 12 = 20. Buy all 5 today, and you pay 20 as well. It makes no difference when you add.</p>
 
-<h2>What "linear" actually means</h2>
+<p>Now have them delivered, for 5 euros each time. Two orders cost (8 + 5) + (12 + 5) = 30. One order costs 20 + 5 = 25. Now it makes a difference, because the 5 is paid once for each order.</p>
 
-<p>"Linear" is not a soft word for "roughly straight". It is two rules, and a function either obeys them for every input or it is not linear: <code>f(a + b) == f(a) + f(b)</code>, and <code>f(s&#215;a) == s&#215;f(a)</code>. Adding first is the same as adding after; scaling first is the same as scaling after.</p>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A function <i>f</i> is <strong>linear</strong> if it keeps these two rules, for all vectors <i>a</i> and <i>b</i> and every number <i>s</i>:</p>
+  <tex block>f(a + b) = f(a) + f(b)</tex>
+  <tex block>f(s a) = s f(a)</tex>
+  <p>In words: adding first is the same as adding after, and scaling first is the same as scaling after.</p>
+</div>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 255" role="img" aria-label="On the left, the linear function M times v: f of a plus b is one three, and f of a plus f of b is also one three, and f of zero is zero zero. On the right, the affine function M times v plus the constant one one: g of a plus b is two four while g of a plus g of b is three five, differing by the constant, and g of zero is one one, so the origin moved.">
-  <text x="40" y="32" class="head">linear: f(v) = M @ v</text>
-  <text x="40" y="62" class="lbl">f(a + b) = M @ [1, 1] = [1, 3]</text>
-  <text x="40" y="84" class="lbl">f(a) + f(b) = [2, 0] + [&#8722;1, 3] = [1, 3]</text>
-  <text x="40" y="108" class="lbl-hl">the same</text>
-  <text x="40" y="140" class="lbl">f(0) = [0, 0]</text>
-  <text x="40" y="160" class="lbl-sm">the origin cannot move</text>
+<p>The price of the loaves is linear. The price with delivery is not. You can also see it from the second rule, with <i>s</i> = 0. It says <tex>f(0) = 0</tex>: <strong>a linear function leaves the origin where it is</strong>. Order nothing with delivery, and you would still pay 5.</p>
 
-  <text x="330" y="32" class="head">affine: g(v) = M @ v + [1, 1]</text>
-  <text x="330" y="62" class="lbl">g(a + b) = [1, 3] + [1, 1] = [2, 4]</text>
-  <text x="330" y="84" class="lbl">g(a) + g(b) = [3, 1] + [0, 4] = [3, 5]</text>
-  <text x="330" y="108" class="lbl-hl">different, by exactly the bias</text>
-  <text x="330" y="140" class="lbl">g(0) = [1, 1]</text>
-  <text x="330" y="160" class="lbl-sm">the origin moved</text>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A linear function with a fixed shift added is <strong>affine</strong>: <tex>g(v) = M v + c</tex>.</p>
+</div>
 
-  <line x1="40" y1="186" x2="580" y2="186" class="sep"></line>
-  <text x="40" y="212" class="lbl-sm">The right-hand side picked the bias up twice, once for each term. That is the whole failure.</text>
-  <text x="40" y="236" class="lbl-sm">A neural network layer is the right-hand column: a matrix, and then a shift.</text>
-</svg>
-<figcaption>Put <code>s = 0</code> in the second rule and you get <code>f(0) = 0</code>: a linear function can never move the origin. A bias does, which is why <code>M @ v + c</code> has its own name &#8212; <strong>affine</strong> &#8212; and why exercise 4 spends its time here.</figcaption>
-</figure>
+<div class="callout">
+  <span class="lbl">Common mistake: “its graph is a straight line, so it is linear”</span>
+  <p>At school, <i>y</i> = 4<i>x</i> + 5 is called a linear function. In this part of maths it is affine, because of the 5. Lesson 1.0 fitted such lines. Many books and libraries say “linear” for both, so look for the shift.</p>
+</div>
 
-<p>If you drew a grid on the plane and applied a matrix to every point, the grid lines would stay straight, stay parallel and stay evenly spaced, and the origin would not move. That is the picture those two rules make. You have already moved it with your own hands above, and it is what 3Blue1Brown's chapter 3 animates.</p>
+<div data-widget="straight"></div>
+
+<p><strong>One failure proves that a function is not linear. One success does not prove that it is.</strong> “Drop the minus” breaks the first rule when a place has one number above zero and one below, such as the 2 and the −1. On every other pair it keeps that rule. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
+
+<p><strong>And it takes both rules.</strong> The <strong>median</strong> of three numbers is the one in the middle when you sort them. Double all three, and the median doubles. That works for every <i>s</i>, so the second rule holds. But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the median 10. The median is not linear, and only the first rule shows it.</p>
+
+<h2>Linear functions and matrices are the same thing</h2>
+
+<p>Every matrix keeps the two rules. In a mixture of columns, twice as much of everything gives twice the result, and two mixtures add up column by column.</p>
+
+<p>The other direction is the surprising one. Take any linear function at all, even one that was never written as a matrix:</p>
+
+<details class="check">
+  <summary>The proof: every linear function is a matrix</summary>
+  <p>Take <i>v</i> = [4, 5]. It is 4 × <tex>e_1</tex> + 5 × <tex>e_2</tex>. By the first rule, you may take <i>f</i> of each of the two parts and then add. By the second rule, the 4 and the 5 can come out to the front:</p>
+  <tex block>f(v) = 4 f(e_1) + 5 f(e_2)</tex>
+  <p>That is 4 of one fixed vector and 5 of another: a mixture of two columns. So put <tex>f(e_1)</tex> and <tex>f(e_2)</tex> side by side as the columns of a matrix, and that matrix does everything that <i>f</i> does. Nothing depended on the 4, the 5, or on there being two of them.</p>
+</details>
+
+<p><strong>And that is why the grid stays a grid.</strong> Walk along one of its lines: [0, 1], [1, 1], [2, 1]. Each step adds [1, 0]. Afterwards, each step adds whatever [1, 0] became, and always the same. Equal steps in one direction make a straight line with equal gaps.</p>
+
+<h3>Functions as values, in Python</h3>
+
+<p>Exercise 4 is given a function, and has to try it out. In Python a function can be handed over like a number. Leave out the round brackets, because those would call it. And <code>lambda</code> writes a small function without giving it a name first:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">def price(loaves):
+    return 4 * loaves
+
+def for_two(f):           # f is a function
+    return f(2)
+
+for_two(price)                        # 8
+for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
+</div>
+
+<p>Read <code>lambda loaves: 4 * loaves + 5</code> as “the function that takes <code>loaves</code> and gives back <code>4 * loaves + 5</code>”.</p>
+
+<h3>Vectors to try it with</h3>
+
+<p>Random numbers are good for trying things out, because nobody chose them to be easy. NumPy has a generator for them. The 0 is the <strong>seed</strong>: with the same seed you get the same numbers on every run. And <code>np.allclose</code> compares two arrays with a little room for rounding, and gives one answer for all the places:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">rng = np.random.default_rng(0)
+
+rng.normal(size=3)      # array([ 0.12573022, -0.13210486,  0.64042265])
+rng.normal()            # 0.10490011715303971
+
+np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
+</div>
+
+<p>How much room? If you say nothing, about one part in a hundred thousand of the number. You can also set it yourself: <code>atol</code> is a fixed amount, and <code>rtol</code> is a share of the number. Here 7.001 is meant to be 7, and a thousandth is close enough:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.allclose([7.001], [7])                       # False
+np.allclose([7.001], [7], rtol=0, atol=0.01)    # True</code></pre>
+</div>
+
+<p>Choose the number <i>s</i> with care. <i>s</i> = 0 finds a shift, as you saw with the delivery. But it finds little else: the function that squares every number passes it, and passes <i>s</i> = 1 as well. Try <i>s</i> = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.</p>
+
+<ol class="practice">
+  <li data-choices="f(x) = 3x|f(x) = 3x + 1|f(x) = x × x" data-answer="1">
+    <p>Which of these is linear, in the sense of this lesson?</p>
+    <p data-if="2">Try <i>x</i> = 0. It gives 1, and a linear function gives 0.</p>
+    <p data-if="3">Try 1 and 1. <i>f</i>(1) + <i>f</i>(1) = 2, and <i>f</i>(2) = 4.</p>
+    <details><summary>Working</summary><p>3 × (<i>a</i> + <i>b</i>) = 3<i>a</i> + 3<i>b</i>, and 3 × <i>sa</i> = <i>s</i> × 3<i>a</i>. Both rules hold.</p></details>
+  </li>
+  <li data-answer="4, 7">
+    <p><i>f</i> is linear. <i>f</i>(<i>a</i>) = [1, 4], and <i>f</i>(<i>b</i>) = [2, −1]. What is <i>f</i>(2<i>a</i> + <i>b</i>)?</p>
+    <p data-if="3, 3">That is <i>f</i>(<i>a</i> + <i>b</i>). Here <i>a</i> counts twice.</p>
+    <p data-if="6, 6">You doubled both. Only <i>a</i> is doubled.</p>
+    <details><summary>Working</summary><p>2 × [1, 4] + [2, −1] = [2, 8] + [2, −1] = [4, 7]. You do not need to know <i>a</i>, <i>b</i> or the matrix.</p></details>
+  </li>
+  <li data-answer="3, 1">
+    <p><tex>g(v) = M v + [3, 1]</tex>, and you do not know <i>M</i>. Where does <i>g</i> send [0, 0]?</p>
+    <p data-if="0, 0">That is what <i>M</i> alone does. Then the shift is added.</p>
+    <details><summary>Working</summary><p>Any matrix sends [0, 0] to [0, 0]. Then [3, 1] is added. So sending in zero shows you the shift on its own.</p></details>
+  </li>
+</ol>
 
 <div class="part">Building a matrix</div>
 
-<h2>Decide where the basis goes, and the matrix writes itself</h2>
+<h2>Decide where two arrows go</h2>
 
-<p>Read the rule backwards and it becomes a construction kit. To build a transformation, decide where you want the basis vectors to land and write those down as the columns.</p>
+<p>Read the sentence from Part 2 backwards, and it builds matrices for you. Decide where [1, 0] and [0, 1] should go, and write those places down as the columns.</p>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 245" role="img" aria-label="The unit square shown dashed and its image solid under three transformations. Scaling by two and three gives a two by three rectangle. A shear pins the bottom edge and slides the top edge sideways. A ninety degree rotation swings the square onto the other side of the vertical axis.">
-  <text x="40" y="34" class="head">scale x2, y3</text>
-  <polygon points="60,190 90,190 90,160 60,160" class="box" stroke-dasharray="4 4" fill="none"></polygon>
-  <polygon points="60,190 120,190 120,100 60,100" class="box-hl" fill-opacity="0.5"></polygon>
-  <text x="40" y="212" class="lbl-sm">[1,0] &#8594; [2,0]</text>
-  <text x="40" y="228" class="lbl-sm">[0,1] &#8594; [0,3]</text>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>You want</th><th>[1, 0] goes to</th><th>[0, 1] goes to</th><th>So the matrix is</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Stretch</strong>: twice as wide, three times as high</td><td class="num">[2, 0]</td><td class="num">[0, 3]</td><td class="num keep">[[2, 0], [0, 3]]</td></tr>
+    <tr><td><strong>Mirror</strong>: swap left and right</td><td class="num">[−1, 0]</td><td class="num">[0, 1]</td><td class="num keep">[[−1, 0], [0, 1]]</td></tr>
+    <tr><td><strong>Lean</strong>, also called a <strong>shear</strong>: the floor stays, and the top slides to the right</td><td class="num">[1, 0]</td><td class="num">[1, 1]</td><td class="num keep">[[1, 1], [0, 1]]</td></tr>
+    <tr><td><strong>Flatten</strong>: drop everything onto the floor</td><td class="num">[1, 0]</td><td class="num">[0, 0]</td><td class="num keep">[[1, 0], [0, 0]]</td></tr>
+  </tbody>
+</table>
+</div>
 
-  <text x="250" y="34" class="head">shear</text>
-  <polygon points="250,190 280,190 280,160 250,160" class="box" stroke-dasharray="4 4" fill="none"></polygon>
-  <polygon points="250,190 280,190 310,160 280,160" class="box-hl" fill-opacity="0.5"></polygon>
-  <text x="250" y="212" class="lbl-sm">[1,0] &#8594; [1,0]</text>
-  <text x="250" y="228" class="lbl-sm">[0,1] &#8594; [1,1]</text>
+<p>Check one with a point you can see. Lean [0, 2], which stands straight up: 0 × [1, 0] + 2 × [1, 1] = [2, 2]. It slid to the right by as much as it is high.</p>
 
-  <text x="440" y="34" class="head">rotate 90&#176;</text>
-  <line x1="420" y1="190" x2="520" y2="190" class="sep"></line>
-  <line x1="450" y1="120" x2="450" y2="205" class="sep"></line>
-  <polygon points="450,190 480,190 480,160 450,160" class="box" stroke-dasharray="4 4" fill="none"></polygon>
-  <polygon points="450,190 450,160 420,160 420,190" class="box-hl" fill-opacity="0.5"></polygon>
-  <text x="440" y="212" class="lbl-sm">[1,0] &#8594; [0,1]</text>
-  <text x="440" y="228" class="lbl-sm">[0,1] &#8594; [&#8722;1,0]</text>
-
-  <text x="40" y="90" class="lbl-sm">dashed: the unit square before</text>
-  <text x="40" y="108" class="lbl-sm">solid: where it ended up</text>
-</svg>
-<figcaption>None of those needed a formula. You decided where two arrows go, and the matrix is those two arrows written as columns. The shear pins the bottom edge and slides the top one; vertical lines tilt and horizontal ones do not move.</figcaption>
-</figure>
-
-<p>Nothing in that rule mentions two. Give each arrow a third number and the grid becomes space, the square becomes a cube, and the columns still say where the arrows land. The last button is the <code>(3, 2)</code> matrix from the top of the page, the one that takes 2-D in and gives 3-D out.</p>
+<p><strong>In three dimensions</strong> there are three arrows, and so three columns. The last button is a matrix with the shape (3, 2), like the recipes: a flat sheet goes in, and it comes out standing in space.</p>
 
 <div data-widget="spacelab"></div>
 
 <h2>Turning by an angle</h2>
 
-<p>Rotation is the same construction, and it needs one fact from trigonometry that is smaller than it looks. Walk the point <code>[1, 0]</code> counter-clockwise around the unit circle by some angle. Where is it? <strong>That is the definition of cosine and sine.</strong> They are not formulas to memorise; they are the names of the two coordinates of that point.</p>
+<p>A turn, or <strong>rotation</strong>, is built in the same way, so you need to know where the two arrows land. Take [1, 0] first. It is 1 long, and it stays 1 long. So it walks along a circle with radius 1 around the origin. By convention it goes up first, against the hands of a clock. That direction is called <strong>counter-clockwise</strong>.</p>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>Turn [1, 0] counter-clockwise by an angle <i>θ</i>. The place where it lands is</p>
+  <tex block>[\cos(θ), \sin(θ)]</tex>
+  <p>The <strong>cosine</strong> is how far across it is, and the <strong>sine</strong> is how far up. This is not a formula to remember. They are names for the two numbers of that point.</p>
+</div>
+
+<div data-widget="circle"></div>
+
+<p><strong>This is the cosine from lesson 1.1.</strong> There it compared the directions of two vectors. The dot product of [1, 0] with [cos θ, sin θ] is cos θ, and both are 1 long.</p>
+
+<p>That gives you the first column of every rotation. For the second one, think about [0, 1]. It starts a quarter of a turn further along the same circle. Everything turns by the same angle, so it is still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° first, where every number is 0, 1 or −1, and then for any angle. That is exercise 5.</p>
+
+<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. <code>np.radians</code> turns degrees into radians, so <code>np.radians(180)</code> gives 3.141592653589793. Forget to convert, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is rounded:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.cos(np.pi / 2)      # 6.123233995736766e-17</code></pre>
+</div>
+
+<p>That is 0.00000000000000006. So a quarter turn with such a number in it is right, even if it does not look right on the screen.</p>
+
+<ol class="practice">
+  <li data-answer="4, 0, 0, 0.5">
+    <p>Build a matrix that makes everything four times as wide and half as high. Write its four numbers row by row.</p>
+    <p data-if="4, 0.5, 0, 0">Where does [0, 1] land? It should not move sideways.</p>
+    <p data-if="4, 4, 0.5, 0.5">Then [1, 0] would also move up. It should only get longer.</p>
+    <details><summary>Working</summary><p>[1, 0] goes to [4, 0], and [0, 1] goes to [0, 0.5]. As columns, that is [[4, 0], [0, 0.5]].</p></details>
+  </li>
+  <li data-answer="0.5, 0.87">
+    <p>Turn [1, 0] counter-clockwise by 60°. Where does it land? Use a calculator that is set to degrees. Two decimals are enough.</p>
+    <p data-if="0.87, 0.5">That is 30°. At 60° it is higher than it is far across.</p>
+    <p data-if="-0.95, -0.30">Your calculator took 60 for radians.</p>
+    <details><summary>Working</summary><p>[cos 60°, sin 60°] = [0.5, 0.866].</p></details>
+  </li>
+  <li data-answer="-1, 0">
+    <p>Turn [0, 1] counter-clockwise by 90°. Where does it land? Draw it.</p>
+    <p data-if="1, 0">That is a turn with the clock.</p>
+    <p data-if="0, -1">That is half a turn.</p>
+    <details><summary>Working</summary><p>It points straight up. A quarter of a turn to the left, and it points straight to the left: [−1, 0].</p></details>
+  </li>
+  <li data-answer="5">
+    <p>The vector [3, 4] is turned by 25°. How long is it afterwards?</p>
+    <p data-if="7">That is 3 + 4. For a length you add the squares, and then take the root.</p>
+    <p data-if="25">That is the length before you take the root.</p>
+    <details><summary>Working</summary><p>It was √(9 + 16) = 5 long, and a turn changes no length. The angle does not matter.</p></details>
+  </li>
+</ol>
+
+<div class="part">Many vectors, and many moves</div>
+
+<h2>A whole table at once</h2>
+
+<p>So far a matrix moved one vector, written as <code>M @ v</code>. Your data is a table with one vector in each row. You want all of them moved, with one operation. And here two habits meet:</p>
+
+<ul>
+  <li>In maths, a vector stands up as a column, and the matrix is on its left.</li>
+  <li>In data, a vector lies down as a row, because a row is one example.</li>
+</ul>
+
+<p>Neither is wrong, and neither will change. So write down the shapes, and let them tell you what to do:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>Shape</th><th>With the recipes, and ten orders</th></tr></thead>
+  <tbody>
+    <tr><td>You have: the data <i>X</i></td><td class="num">(n, d_in)</td><td class="num">(10, 2)</td></tr>
+    <tr><td>You have: the matrix <i>M</i></td><td class="num">(d_out, d_in)</td><td class="num">(3, 2)</td></tr>
+    <tr><td>You want: one moved row for each row</td><td class="num">(n, d_out)</td><td class="num">(10, 3)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down the products it allows: each of the two as it is or transposed, in both orders. With these numbers, exactly one of them has the shape (10, 3). That is exercise 2.</p>
+
+<div class="callout">
+  <span class="lbl">Common mistake: trying until it runs</span>
+  <p>With other numbers, more than one of them runs, and even the shape is right. It happens when <i>M</i> is square. It also happens when the number of rows of data equals one of the two numbers in the shape of <i>M</i>, such as two or three orders with this matrix. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with three different sizes, such as four orders, and with one row that you have worked out by hand.</p>
+</div>
+
+<h2>One move after another</h2>
+
+<p>Turn a picture by a quarter, and then mirror it. Each step is linear. Is the whole thing linear, too? Yes: if adding first makes no difference to the first step, and none to the second, it makes none to both together. And every linear function is a matrix. So there is <strong>one matrix that does both</strong>. Doing one function after another is called <strong>composition</strong>, and that matrix is the composition of the two moves.</p>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <p>Follow the two arrows through both steps, first the lean from Part 4, and then the stretch:</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Start</th><th>After the lean</th><th>After the stretch</th></tr></thead>
+    <tbody>
+      <tr><td class="num">[1, 0]</td><td class="num">[1, 0]</td><td class="num">[2, 0]</td></tr>
+      <tr><td class="num">[0, 1]</td><td class="num">[1, 1]</td><td class="num">[2, 3]</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The landing places are the columns, so the single matrix is [[2, 2], [0, 3]].</p>
+</div>
+
+<p><strong>The order usually matters.</strong> Take the point [2, 1]. A quarter turn sends it to [−1, 2], and a mirror then sends that to [1, 2]. In the other order, the mirror sends it to [−2, 1], and the turn then sends that to [−1, −2].</p>
+
+<div data-widget="order"></div>
+
+<p>You do not have to follow arrows each time. The landing places after the first move are vectors, and the second move takes each of them further. So you need every column of one matrix moved by the other. A matrix product does that, all the columns at once. The single matrix is the product of the two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the first move takes <code>d_in</code> numbers to <code>k</code> numbers, and the second takes those <code>k</code> to <code>d_out</code>. Then their shapes are <code>(k, d_in)</code> and <code>(d_out, k)</code>. Only one order puts the two <code>k</code>s beside each other. That is exercise 6, and you can check your answer against the example above.</p>
+
+<p>Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it makes a difference.</p>
+
+<ol class="practice">
+  <li data-answer="200, 6">
+    <p>A table has the shape (200, 4), and a matrix has the shape (6, 4). You move every row. What is the shape of the result?</p>
+    <p data-if="6, 200">You still want one row for each of the 200.</p>
+    <p data-if="200, 4">That is the table before. Each row has as many numbers now as come out of the matrix.</p>
+    <details><summary>Working</summary><p>The matrix takes 4 numbers and gives back 6. There are 200 rows before and after: (200, 6).</p></details>
+  </li>
+  <li data-answer="0, 2">
+    <p>First make everything twice as wide, and then make a quarter turn counter-clockwise. Where does [1, 0] end?</p>
+    <p data-if="0, 1">That is the other order. First it gets longer, and then it turns.</p>
+    <p data-if="2, 0">That is after the first step only.</p>
+    <details><summary>Working</summary><p>[1, 0] becomes [2, 0]. A quarter turn sends that straight up: [0, 2].</p></details>
+  </li>
+  <li data-answer="-1, 1, 0, 1">
+    <p>First mirror left and right, and then lean, with the matrices from Part 4. Which single matrix does both? Write it row by row.</p>
+    <p data-if="-1, -1, 0, 1">That is the other order: lean first, and then mirror.</p>
+    <p data-if="-1, 0, 1, 1">You wrote the landing places as rows. They are the columns.</p>
+    <details><summary>Working</summary><p>[1, 0] goes to [−1, 0] and stays there. [0, 1] stays, and then goes to [1, 1]. Those are the columns of [[−1, 1], [0, 1]].</p></details>
+  </li>
+</ol>
+
+<div class="part">In a neural network</div>
+
+<h2>A layer</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A <strong>layer</strong> of a neural network takes a vector <i>x</i>, multiplies it by a matrix <i>W</i>, and adds a vector <i>b</i>:</p>
+  <tex block>W x + b</tex>
+  <p>The numbers in <i>W</i> are the <strong>weights</strong>, and <i>b</i> is the <strong>bias</strong>. Training chooses all of them. Together they are the <strong>parameters</strong> of the layer.</p>
+</div>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <p>With <i>W</i> = [[1, 2], [0, −1], [3, 1]], <i>b</i> = [1, 0, −2] and <i>x</i> = [2, 1]:</p>
+  <p>2 × [1, 0, 3] + 1 × [2, −1, 1] = [4, −1, 7], and then [4, −1, 7] + [1, 0, −2] = <strong>[5, −1, 5]</strong>.</p>
+</div>
+
+<p>Here the rows are useful, too. Each row of <i>W</i> has a dot product with <i>x</i>, and then one number is added. That is the artificial neuron from lesson 1.1, without the small rule at its end. So this layer is three of them, and all three see the same <i>x</i>. Because of the bias, a layer is affine and not linear.</p>
+
+<h2>A stack of layers</h2>
+
+<p>The next layer takes what the last one gave. So a network is a chain of shapes. Here 64 examples with 10 numbers each go through two layers:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>W</th><th>b</th><th>Parameters</th><th>The table afterwards</th></tr></thead>
+  <tbody>
+    <tr><td>The data</td><td></td><td></td><td></td><td class="num">(64, 10)</td></tr>
+    <tr><td>Layer 1</td><td class="num">(32, 10)</td><td class="num">(32,)</td><td class="num">320 + 32 = 352</td><td class="num">(64, 32)</td></tr>
+    <tr><td>Layer 2</td><td class="num">(3, 32)</td><td class="num">(3,)</td><td class="num">96 + 3 = 99</td><td class="num">(64, 3)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The 64 is in none of the parameters. The same layers work for one example or for a million. And <i>b</i> is a run of numbers, one for each place, so broadcasting adds it to every row. Sending the data through all the layers, from the first to the last, is called the <strong>forward pass</strong>, and exercise 7 is that.</p>
+
+<h2>Why something has to stand between the layers</h2>
+
+<p>Take two layers of the smallest kind, with one number in and one number out. The first is 2<i>x</i> + 1, and the second takes that, multiplies it by 3 and subtracts 4:</p>
+
+<tex block>3 \times (2x + 1) - 4 = 6x - 1</tex>
+
+<p>Two layers, and the result is one layer. The same happens with matrices of any size. Each step is a matrix and a shift, so all of them together are one matrix and one shift. A hundred layers in a row can do no more than one.</p>
+
+<p>Now put a small step between the two: if the number is below zero, make it zero. That is the rule at the end of the neuron in lesson 1.1.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th><i>x</i></th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead>
+  <tbody>
+    <tr><td>After layer 1</td><td class="num">−3</td><td class="num">−1</td><td class="num">1</td><td class="num">3</td><td class="num">5</td></tr>
+    <tr><td>After layer 2</td><td class="num">−13</td><td class="num">−7</td><td class="num">−1</td><td class="num">5</td><td class="num">11</td></tr>
+    <tr><td>After layer 1, and with everything below zero cut off</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">3</td><td class="num">5</td></tr>
+    <tr><td><strong>After layer 2, with the cut between</strong></td><td class="num"><strong>−4</strong></td><td class="num"><strong>−4</strong></td><td class="num"><strong>−1</strong></td><td class="num"><strong>5</strong></td><td class="num"><strong>11</strong></td></tr>
+  </tbody>
+</table>
+</div>
 
 <figure class="diagram">
-<svg viewBox="0 0 620 275" role="img" aria-label="A unit circle. The vector one zero points right along the circle. Walking counter-clockwise by an angle theta reaches the point whose coordinates are cosine theta and sine theta. The vector zero one points straight up, a quarter turn ahead, and where it lands is left as a question. A table lists the landing points at zero, forty-five, ninety and one hundred and eighty degrees.">
-  <defs>
-    <marker id="ar14b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="arrowfill"></path>
-    </marker>
-  </defs>
+<svg viewBox="0 0 620 230" role="img" aria-label="Two graphs of the table. Without the cut, the points lie on one straight line. With the cut, the line is level on the left and then bends upwards.">
+  <text x="40" y="26" class="head">nothing between</text>
+  <line x1="40" y1="106" x2="280" y2="106" class="sep"></line>
+  <line x1="160" y1="40" x2="160" y2="212" class="sep"></line>
+  <polyline points="60,197 110,155 160,113 210,71 260,29" class="conn-hl" fill="none"></polyline>
+  <text x="176" y="196" class="lbl-sm">one straight line</text>
 
-  <circle cx="170" cy="150" r="80" class="conn" fill="none"></circle>
-  <line x1="70" y1="150" x2="280" y2="150" class="sep"></line>
-  <line x1="170" y1="50" x2="170" y2="250" class="sep"></line>
-
-  <line x1="170" y1="150" x2="245" y2="150" class="conn" marker-end="url(#ar14b)"></line>
-  <text x="216" y="170" class="lbl">[1, 0]</text>
-
-  <line x1="170" y1="150" x2="223" y2="97" class="conn-hl" marker-end="url(#ar14b)"></line>
-  <text x="232" y="88" class="lbl-hl">(cos &#952;, sin &#952;)</text>
-  <text x="186" y="140" class="lbl-sm">&#952;</text>
-
-  <line x1="170" y1="150" x2="170" y2="80" class="conn" marker-end="url(#ar14b)"></line>
-  <text x="128" y="72" class="lbl">[0, 1]</text>
-  <line x1="160" y1="92" x2="115" y2="120" class="conn-hl" stroke-dasharray="4 4" marker-end="url(#ar14b)"></line>
-  <text x="96" y="136" class="lbl-hl">?</text>
-
-  <text x="330" y="40" class="head">what you can read off</text>
-  <text x="330" y="70" class="lbl">0&#176;      [1, 0]</text>
-  <text x="330" y="92" class="lbl">45&#176;     [0.7071, 0.7071]</text>
-  <text x="330" y="114" class="lbl">90&#176;     [0, 1]</text>
-  <text x="330" y="136" class="lbl">180&#176;    [&#8722;1, 0]</text>
-  <text x="330" y="170" class="lbl-sm">That is the first column, at any angle.</text>
-  <text x="330" y="196" class="lbl-hl">[0, 1] starts a quarter turn ahead,</text>
-  <text x="330" y="214" class="lbl-hl">and a rotation keeps it that way.</text>
-  <text x="330" y="238" class="lbl-sm">So read that point off the same circle, at an</text>
-  <text x="330" y="256" class="lbl-sm">angle 90&#176; further round. That is column two.</text>
+  <text x="340" y="26" class="head">with the cut between</text>
+  <line x1="340" y1="106" x2="580" y2="106" class="sep"></line>
+  <line x1="460" y1="40" x2="460" y2="212" class="sep"></line>
+  <polyline points="360,134 435,134 460,113 510,71 560,29" class="conn-hl" fill="none"></polyline>
+  <text x="476" y="196" class="lbl-sm">it has a bend</text>
 </svg>
-<figcaption>Draw it at 90&#176; first, where the numbers are 0 and 1 and you can check the picture against your arithmetic. Then do it in general. Two properties are worth testing afterwards, because they are what rotation <em>means</em>: no length changes, and 45&#176; twice is 90&#176; once.</figcaption>
+<figcaption>Across is <i>x</i>, and up is the number after layer 2. The bend is where layer 1 gives zero.</figcaption>
 </figure>
 
-<h2>One after another</h2>
+<p>No single straight line can do that. With the cut, the line stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is a common one. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
 
-<p>You have a transformation <code>A</code> and another one <code>B</code>, and you want the result of doing <code>A</code> and then <code>B</code>. The composition of two linear functions is itself linear &#8212; neither step can bend a straight line &#8212; and every linear function is a matrix. So a <strong>single matrix</strong> does the pair, and finding it is exercise 6.</p>
+<ol class="practice">
+  <li data-answer="48">
+    <p>A layer takes 5 numbers and gives back 8. How many parameters does it have, with the bias?</p>
+    <p data-if="40">Those are the weights. Each of the 8 results also has a bias.</p>
+    <p data-if="45">There is one bias for each number that comes <em>out</em>.</p>
+    <details><summary>Working</summary><p><i>W</i> has the shape (8, 5), so 40 weights. And there are 8 biases: 40 + 8 = 48.</p></details>
+  </li>
+  <li data-answer="4, 12">
+    <p><i>W</i> = [[1, 0], [2, 1]], <i>b</i> = [0, 3], and <i>x</i> = [4, 1]. What does the layer give?</p>
+    <p data-if="4, 9">That is before the bias.</p>
+    <p data-if="6, 4">You mixed the rows. The columns are [1, 2] and [0, 1].</p>
+    <details><summary>Working</summary><p>4 × [1, 2] + 1 × [0, 1] = [4, 9]. Add [0, 3], and it is [4, 12].</p></details>
+  </li>
+  <li data-answer="10, 3">
+    <p>One layer gives 5<i>x</i>. The next one takes that, doubles it and adds 3. Together they are one layer. What is its weight, and what is its bias?</p>
+    <p data-if="10, 15">That is the other order, where the 3 is added first and then multiplied by 5.</p>
+    <p data-if="7, 3">The two weights are multiplied, not added.</p>
+    <details><summary>Working</summary><p>2 × 5<i>x</i> + 3 = 10<i>x</i> + 3.</p></details>
+  </li>
+  <li data-answer="1, 6">
+    <p>Three layers take 6 numbers to 20, then 20 to 20, and then 20 to 1. Nothing stands between them. What is the shape of the single <i>W</i> that could replace them?</p>
+    <p data-if="6, 1">What comes out is written first.</p>
+    <p data-if="20, 20">That is the one in the middle. The single matrix has to take the 6 numbers from the start to the 1 at the end.</p>
+    <details><summary>Working</summary><p>6 numbers go in, and 1 comes out: (1, 6).</p></details>
+  </li>
+</ol>
 
-<p>The order is where everyone slips, so use the shapes rather than the story. If the first transformation is <code>(k, d_in)</code> and the second is <code>(d_out, k)</code>, only one of the two possible products has the <code>k</code>s meeting in the middle, and it leaves you with <code>(d_out, d_in)</code> &#8212; the shape a single transformation from <code>d_in</code> to <code>d_out</code> has to have.</p>
+<div class="part">Summary</div>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 215" role="img" aria-label="The point one one turned ninety degrees becomes minus one one, and mirroring the first axis returns it to one one. In the other order, mirroring first gives minus one one and then turning gives minus one minus one. The two orders end at different points.">
-  <defs>
-    <marker id="ar14c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="arrowfill"></path>
-    </marker>
-  </defs>
+<h2>What to keep</h2>
 
-  <text x="40" y="34" class="head">turn, then mirror</text>
-  <rect x="40" y="48" width="86" height="34" rx="4" class="box"></rect>
-  <text x="58" y="70" class="lbl">[1, 1]</text>
-  <line x1="130" y1="65" x2="158" y2="65" class="conn" marker-end="url(#ar14c)"></line>
-  <text x="132" y="56" class="lbl-sm">turn</text>
-  <rect x="162" y="48" width="98" height="34" rx="4" class="box"></rect>
-  <text x="180" y="70" class="lbl">[&#8722;1, 1]</text>
-  <line x1="264" y1="65" x2="292" y2="65" class="conn" marker-end="url(#ar14c)"></line>
-  <text x="262" y="56" class="lbl-sm">mirror</text>
-  <rect x="296" y="48" width="98" height="34" rx="4" class="box-hl"></rect>
-  <text x="314" y="70" class="lbl-hl">[1, 1]</text>
-  <text x="410" y="70" class="lbl-sm">back where it started</text>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Idea</th><th>In one line</th><th>With numbers</th></tr></thead>
+  <tbody>
+    <tr><td><strong><i>M</i> times <i>v</i></strong></td><td>a mixture of the columns</td><td class="num keep">[[1, 2], [3, 0]] with [2, 5] gives [12, 6]</td></tr>
+    <tr><td><strong>The columns</strong></td><td>where the basis vectors land</td><td class="num keep">[1, 0] lands at [1, 3]</td></tr>
+    <tr><td><strong>The shape</strong></td><td>how many come out, how many go in</td><td class="num keep">(3, 2): 2 in, 3 out</td></tr>
+    <tr><td><strong>Linear</strong></td><td>adding and scaling can come before or after, and zero stays</td><td class="num keep">4x is, 4x + 5 is not</td></tr>
+    <tr><td><strong>Two moves</strong></td><td>are one matrix, and the order usually matters</td><td class="num keep">lean, then stretch: [[2, 2], [0, 3]]</td></tr>
+    <tr><td><strong>A layer</strong></td><td>a matrix and a shift</td><td class="num keep">5 in, 8 out: 48 parameters</td></tr>
+  </tbody>
+</table>
+</div>
 
-  <text x="40" y="118" class="head">mirror, then turn</text>
-  <rect x="40" y="132" width="86" height="34" rx="4" class="box"></rect>
-  <text x="58" y="154" class="lbl">[1, 1]</text>
-  <line x1="130" y1="149" x2="158" y2="149" class="conn" marker-end="url(#ar14c)"></line>
-  <text x="130" y="140" class="lbl-sm">mirror</text>
-  <rect x="162" y="132" width="98" height="34" rx="4" class="box"></rect>
-  <text x="180" y="154" class="lbl">[&#8722;1, 1]</text>
-  <line x1="264" y1="149" x2="292" y2="149" class="conn" marker-end="url(#ar14c)"></line>
-  <text x="266" y="140" class="lbl-sm">turn</text>
-  <rect x="296" y="132" width="98" height="34" rx="4" class="box-hl"></rect>
-  <text x="314" y="154" class="lbl-hl">[&#8722;1, &#8722;1]</text>
-  <text x="410" y="154" class="lbl-sm">somewhere else entirely</text>
+<h2>The notation</h2>
 
-  <text x="40" y="196" class="lbl-sm">Numbers, dots and sums have all been happily commutative until now. Matrix products are not.</text>
-</svg>
-<figcaption>Turning 90&#176; and then mirroring the first axis is not the same transformation as mirroring and then turning, and the matrix product reflects that: swapping the order changes the answer. You have met this once before: in 1.2, projecting <code>a</code> onto <code>b</code> was not projecting <code>b</code> onto <code>a</code>.</figcaption>
-</figure>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Sign</th><th>Read it as</th></tr></thead>
+  <tbody>
+    <tr><td><tex>M v</tex></td><td>the matrix <i>M</i> applied to <i>v</i>, <code>M @ v</code> in NumPy</td></tr>
+    <tr><td><tex>e_1, e_2</tex></td><td>the basis vectors [1, 0] and [0, 1]</td></tr>
+    <tr><td><tex>f(v)</tex></td><td>“<i>f</i> of <i>v</i>”, what the function <i>f</i> gives back for <i>v</i></td></tr>
+    <tr><td><tex>\cos(θ), \sin(θ)</tex></td><td>how far across and how far up [1, 0] is after turning by <i>θ</i></td></tr>
+    <tr><td><tex>W x + b</tex></td><td>one layer: weights, input and bias</td></tr>
+  </tbody>
+</table>
+</div>
 
-<div class="part">In neural networks</div>
+<h2>Mixed practice</h2>
 
-<h2>Why this makes neural networks click</h2>
+<p>These come in no particular order.</p>
 
-<p>A layer of a neural network does exactly two things to the rows it is handed: moves them with a matrix, and adds a bias to every row. That is exercise 7, and the <code>(n, d)</code> in, <code>(n, d_out)</code> out shape is why a network can process a whole batch at once.</p>
+<ol class="practice">
+  <li data-answer="10, 3, 0">
+    <p>A matrix sends [1, 0] to [0, 1, 0], and [0, 1] to [2, 0, 0]. Where does it send [3, 5]?</p>
+    <p data-if="10, 3">Three numbers come out. The last one is a result, too.</p>
+    <p data-if="6, 5, 0">You swapped the 3 and the 5. The 3 belongs to [1, 0].</p>
+    <details><summary>Working</summary><p>3 × [0, 1, 0] + 5 × [2, 0, 0] = [0, 3, 0] + [10, 0, 0] = [10, 3, 0].</p></details>
+  </li>
+  <li data-choices="Yes, if the other points fit|No" data-answer="2">
+    <p>A function sends [0, 0] to [0, 2]. Can it be a matrix?</p>
+    <p data-if="1">Zero times every column is zero, whatever the columns are.</p>
+    <details><summary>Working</summary><p>A matrix sends [0, 0] to [0, 0]. This function has a shift in it, so it is affine at best.</p></details>
+  </li>
+  <li data-answer="6">
+    <p>You make a picture twice as wide, and then three times as wide. A single matrix does both. How many times as wide is the picture at the end?</p>
+    <p data-if="5">It is not added. The second step works on what is already twice as wide.</p>
+    <details><summary>Working</summary><p>2 × 3 = 6.</p></details>
+  </li>
+  <li data-choices="They all land on one line|They are all turned|They all move further out, and nothing else" data-answer="1">
+    <p>A matrix sends [1, 0] to [2, 4], and [0, 1] to [1, 2]. What happens to all the other points?</p>
+    <p data-if="2">In a turn, the two arrows stay at a right angle. Compare the directions of [2, 4] and [1, 2].</p>
+    <p data-if="3">Compare the directions of [2, 4] and [1, 2].</p>
+    <details><summary>Working</summary><p>[2, 4] is twice [1, 2]. Both arrows lie on one line, so every mixture of them does, too. Different points land on the same place.</p></details>
+  </li>
+</ol>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 252" role="img" aria-label="Five rows of three numbers pass through a layer with W of shape four by three and a bias of four, becoming five rows of four, then through a layer with W of shape two by four and a bias of two, becoming five rows of two. With nothing between the layers, one matrix and one bias could do the whole thing.">
-  <defs>
-    <marker id="ar14d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="arrowfill"></path>
-    </marker>
-  </defs>
+<h2>Next</h2>
 
-  <rect x="20" y="58" width="86" height="56" rx="4" class="box"></rect>
-  <text x="36" y="82" class="lbl">X</text>
-  <text x="36" y="102" class="lbl-sm">(5, 3)</text>
-  <line x1="110" y1="86" x2="126" y2="86" class="conn" marker-end="url(#ar14d)"></line>
+<p>The next step, <strong>Implement</strong>, has seven functions. The first mixes columns by hand, and the last runs a whole stack of layers. In between you build a rotation from two arrows.</p>
 
-  <rect x="130" y="58" width="120" height="56" rx="4" class="box-hl"></rect>
-  <text x="146" y="82" class="lbl-hl">W1 (4, 3)</text>
-  <text x="146" y="102" class="lbl-hl">+ b1 (4,)</text>
-  <line x1="254" y1="86" x2="270" y2="86" class="conn" marker-end="url(#ar14d)"></line>
-
-  <rect x="274" y="58" width="86" height="56" rx="4" class="box"></rect>
-  <text x="290" y="82" class="lbl">(5, 4)</text>
-  <text x="290" y="102" class="lbl-sm">still five rows</text>
-  <line x1="364" y1="86" x2="380" y2="86" class="conn" marker-end="url(#ar14d)"></line>
-
-  <rect x="384" y="58" width="120" height="56" rx="4" class="box-hl"></rect>
-  <text x="400" y="82" class="lbl-hl">W2 (2, 4)</text>
-  <text x="400" y="102" class="lbl-hl">+ b2 (2,)</text>
-  <line x1="508" y1="86" x2="524" y2="86" class="conn" marker-end="url(#ar14d)"></line>
-
-  <rect x="528" y="58" width="72" height="56" rx="4" class="box"></rect>
-  <text x="544" y="82" class="lbl">(5, 2)</text>
-
-  <text x="20" y="38" class="lbl-sm">the batch of five rows never enters the conversation the shapes are having</text>
-
-  <line x1="20" y1="142" x2="600" y2="142" class="sep"></line>
-  <text x="20" y="170" class="lbl-hl">Nothing sits between those two layers &#8212; so by exercise 6, one matrix does both.</text>
-  <text x="20" y="194" class="lbl-sm">Ten layers, a hundred layers, any width: still one matrix, still straight lines.</text>
-  <text x="20" y="216" class="lbl-sm">Put something that is not linear between them and the collapse fails. That is</text>
-  <text x="20" y="236" class="lbl-sm">what activation functions are for.</text>
-</svg>
-<figcaption>Each matrix can take you to a different number of dimensions &#8212; 3 to 4 to 2 here &#8212; and following those shapes through a stack is exactly how you read an architecture diagram. <code>stretch.py</code> has you collapse a stack and then break the collapse with <code>tanh</code>, which is the most convincing version of this paragraph.</figcaption>
-</figure>
+<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For a matrix that puts the whole plane on one line, no. What makes the difference is the subject of the next lesson.</p>
 
 </div>

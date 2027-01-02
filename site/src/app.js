@@ -365,7 +365,8 @@
     row.appendChild(button("btn", "Load results", function () {
       var parsed;
       try {
-        parsed = JSON.parse(ta.value);
+        /* The command says one more line after the results, and people copy that too. */
+        parsed = JSON.parse(ta.value.slice(ta.value.indexOf("{"), ta.value.lastIndexOf("}") + 1));
       } catch (e) {
         msg.textContent = "That is not valid JSON.";
         msg.className = "paste-msg bad";
@@ -711,7 +712,7 @@
     say.appendChild(el("p", "hero-lede",
       "Learn how machine learning works by writing every part of it yourself."));
     say.appendChild(facts("hero-facts", [
-      ["Who it is for", "People who can write a little code. No maths background needed."],
+      ["Who it is for", "Anyone with basic school maths who can write a little code. No machine learning experience needed."],
       ["What you do", "Read about one idea, then write the code for it."],
       ["How you know it works", "Every function comes with tests that check your code."]
     ]));
@@ -908,6 +909,7 @@
       (win ? "python" : "python3") + " -m venv .venv",
       win ? ".venv\\Scripts\\activate" : "source .venv/bin/activate",
       "pip install -e \".[dev]\"",
+      "git switch -c my-answers",
       "progress"
     ].join("\n");
   }
@@ -927,7 +929,7 @@
   function buildSetup() {
     var wrap = el("div", "wrap is-setup");
     var next = nextLesson();
-    var id = next ? next.id : "1.1";
+    var id = next ? next.id : "1.0";
 
     wrap.appendChild(el("h1", "hero-h1", "Setup"));
     wrap.appendChild(el("p", "hero-lede setup-lede",
@@ -973,7 +975,7 @@
     wrap.appendChild(sectionKey("Your first exercise"));
     wrap.appendChild(sentence([
       "Exercises live in ",
-      { code: (next ? next.dir : "lessons/01-foundations/01-vectors") + "/exercises.py" },
+      { code: (next ? next.dir : "lessons/01-foundations/00-fit-a-line") + "/exercises.py" },
       ", the only file you edit. Every function starts empty, and the text under its name " +
       "says what it must do."
     ], "setup-note"));
@@ -983,9 +985,9 @@
     var lead = el("p");
     lead.appendChild(sentence([
       "Ticks are stored in this browser only, so export before you switch machines. " +
-      "When the runner writes ",
-      { code: "progress " + id + " --json > site/progress.json" },
-      ", real test results will take over from the hand ticks."
+      "Run ",
+      { code: "progress --json" },
+      " and paste what it prints below, and real test results take over from the hand ticks."
     ]));
     card.appendChild(lead);
 

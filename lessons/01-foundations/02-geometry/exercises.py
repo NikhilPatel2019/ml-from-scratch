@@ -44,8 +44,11 @@ def distance(a: np.ndarray, b: np.ndarray) -> float:
 
     Numpy, no loops. Same result as exercise 1.
 
-    You wrote `magnitude` in 1.1. Distance is that function applied to one
-    particular vector — work out which one, and this is a short function.
+    The distance between two points is the length of the arrow from one to the
+    other. For [1, 2] and [4, 6] that arrow is [3, 4], and its length is 5.
+
+    You worked out the length of a vector in 1.1, as `magnitude`. That function
+    is in another file, so write here what you need of it.
     """
     raise NotImplementedError("exercise 2")
 

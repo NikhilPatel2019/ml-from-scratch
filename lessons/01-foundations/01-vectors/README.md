@@ -1,6 +1,6 @@
 # 1.1 — Vectors and the dot product
 
-**Phase 1 · Foundations** · no prerequisites · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
+**Phase 1 · Foundations** · school maths and a little Python · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
 
 This is the same lesson as the
 [page on the site](https://nikhilpatel2019.github.io/ml-from-scratch/#1.1), without the pictures you can
@@ -639,7 +639,7 @@ every list. Sometimes you want that, and sometimes it hides everything else.
 2. **Units.** Two houses are [150, 3] and [140, 1], in square metres and bedrooms. Their score is
    0.9999, because 150 × 140 = 21,000 drowns out 3 × 1 = 3. Write the size in another unit, and
    the score changes, although the houses do not. The cure is **feature scaling**: put every
-   feature on a similar scale first. Lesson 2.3 does it.
+   feature on a similar scale first. A lesson in phase 2 does it.
 
 **What counts as a high score depends on the dimension.** Two random vectors with 2 components can
 easily score 0.7. With 768 components they almost always score between −0.1 and 0.1, because there
@@ -714,9 +714,9 @@ step at a time.
 
 ### The Python you need
 
-If you already program in another language, this section is most of the Python you need. It uses a
-different problem, so that the exercises are still yours to solve. Here is how many minutes each
-of four films lasts:
+If you already program in another language, this section is most of the Python you need. The first
+lines repeat lesson 1.0, and the rest is new. It uses a different problem, so that the exercises are
+still yours to solve. Here is how many minutes each of four films lasts:
 
 ```python
 minutes = [95, 130, 88, 142]    # a list

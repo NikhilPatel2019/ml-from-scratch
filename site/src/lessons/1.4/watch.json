@@ -5,12 +5,6 @@
       "length": "~11 min",
       "why": "1.3 warned you this video was describing something else. This is the something else. One sentence to take away: the columns are where the basis vectors land.",
       "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
-    },
-    {
-      "title": "3Blue1Brown — ch. 4, “Matrix multiplication as composition”",
-      "length": "~10 min",
-      "why": "Watch it before exercise 6 rather than after. Doing one transformation and then another is itself a transformation, and the order of the product reads backwards from the order of the actions.",
-      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
     }
   ],
   "after": {

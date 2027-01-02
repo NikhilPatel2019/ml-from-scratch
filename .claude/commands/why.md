@@ -5,9 +5,9 @@ argument-hint: [the idea, e.g. why divide by both magnitudes]
 
 Explain: **$ARGUMENTS**
 
-The learner is a working software engineer with **no maths background**. They can
-program; they cannot read notation they have not been introduced to. Write for
-exactly that person.
+The learner has **basic school maths** and can program a little. They know
+negative numbers, fractions, simple algebra and points on a grid, and they cannot
+read notation they have not been introduced to. Write for exactly that person.
 
 Rules for the explanation:
 

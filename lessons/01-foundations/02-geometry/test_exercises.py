@@ -97,15 +97,29 @@ def test_3_angle_between():
 
     # length must be irrelevant
     assert close(ex.angle_between(x, np.array([5.0, 0.0])), 0.0, ANGLE_TOL), "same direction -> 0"
-    assert close(ex.angle_between(np.array([2.0, 2.0]), np.array([10.0, 10.0])), 0.0, ANGLE_TOL), \
-        "scaling a vector must not change the angle"
+    got = ex.angle_between(np.array([2.0, 2.0]), np.array([10.0, 10.0]))
+    assert close(got, 0.0, ANGLE_TOL), f"scaling a vector must not change the angle, got {got}"
 
-    # the trap: a vector against itself must be 0.0, never nan
-    v = np.array([0.1, 0.2, 0.3])
-    got = ex.angle_between(v, v.copy())
-    assert not np.isnan(got), \
-        "got nan — arccos was handed a cosine just outside [-1, 1]. See np.clip"
-    assert close(got, 0.0, ANGLE_TOL), f"a vector against itself is 0 degrees, got {got}"
+    # most angles are not round numbers, and a small one is not zero
+    got = ex.angle_between(x, np.array([1.0, 0.001]))
+    assert close(got, 0.0572957604, 1e-6), \
+        f"[1, 0] against [1, 0.001] is about 0.0573 degrees, got {got}. Do not round the angle"
+
+    # the trap: a vector against itself must be 0.0, never nan. Rounding puts the cosine
+    # just above 1 for some vectors and not for others, so one vector that works proves
+    # nothing. The same goes for -1, with a vector that points the other way. And some ways
+    # of working it out are exact for two equal vectors, so it takes a longer one as well.
+    rng = np.random.default_rng(0)
+    for v in (np.ones(3), np.array([0.1, 0.2, 0.3]), *rng.normal(size=(200, 3))):
+        for times, degrees in ((1, 0.0), (3, 0.0), (-1, 180.0), (-3, 180.0)):
+            other = times * v
+            got = ex.angle_between(v, other)
+            assert not np.isnan(got), (
+                f"got nan for {v.tolist()} against {other.tolist()} — rounding put the cosine "
+                "just outside [-1, 1], and arccos has no answer there. See np.clip"
+            )
+            assert close(got, degrees, ANGLE_TOL), \
+                f"{v.tolist()} against {other.tolist()} is {degrees} degrees, got {got}"
 
     for pair in (([0.0, 0.0], [1.0, 0.0]), ([1.0, 0.0], [0.0, 0.0])):
         try:

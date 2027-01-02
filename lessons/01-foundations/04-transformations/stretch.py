@@ -4,8 +4,7 @@ Lesson 1.4 — stretch. Optional, not scored, no tests.
 One demonstration, in two halves. The first half shows that a stack of layers
 with nothing between them is a single layer wearing a costume. The second half
 breaks that, with the smallest possible change, and the difference between the
-two is the reason every neural network ever built has activation functions in
-it.
+two is why neural networks have activation functions between their layers.
 
 Run:
 

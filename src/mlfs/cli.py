@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     curriculum = load_curriculum()
     args = list(sys.argv[1:] if argv is None else argv)
 
-    if args and args[0] == "--json":
+    if "--json" in args:
         payload = site_progress(curriculum)
         target = ROOT / "site" / "progress.json"
         target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

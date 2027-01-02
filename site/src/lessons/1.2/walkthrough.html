@@ -29,7 +29,7 @@
 <figcaption>Squaring is why the order of subtraction cannot matter: <code>(a&#8722;b)&#178;</code> and <code>(b&#8722;a)&#178;</code> are the same number.</figcaption>
 </figure>
 
-<p>Distance is <code>magnitude</code> from 1.1 applied to <code>a - b</code>. That is the whole insight, and it is worth pausing on because it is the first time you reuse a function you built rather than a formula you looked up.</p>
+<p>Distance is <code>magnitude</code> from 1.1 applied to <code>a - b</code>. So there is no new formula to learn. An idea you built in 1.1 does a second job here.</p>
 
 <p>The length check in exercise 1 matters for the same reason it mattered in <code>dot_loop</code>: the operation is <em>undefined</em> for mismatched lengths. There is no sensible answer, so failing loudly beats guessing.</p>
 
@@ -81,7 +81,7 @@
 
 <p>Rearranging <code>a·b = |a||b|cos θ</code> for θ gives you <code>arccos</code> of the cosine similarity you already wrote. So the mathematical content of this exercise is one line. Everything else is the numerics, and that is deliberate.</p>
 
-<p>The first failure is <code>nan</code>, and <code>np.clip</code> fixes it. The second is that a zero angle still does not come back as zero, and nothing fixes it — you accommodate it. Read the "Three silent failures" section of the lesson again if the reason is not sitting comfortably; <em>why</em> the error is around <code>1e-6</code> rather than <code>1e-16</code> is the part worth being able to explain.</p>
+<p>The first failure is <code>nan</code>, and <code>np.clip</code> fixes it. The second is that a zero angle still does not come back as zero, and nothing fixes it — you accommodate it. Read <a href="#1.2/5">“Three places where rounding bites”</a> again if the reason is not clear yet; <em>why</em> the error is around <code>1e-6</code> rather than <code>1e-16</code> is the part worth being able to explain.</p>
 
 <p>The general shape, which recurs: an operation can be perfectly correct and still lose you precision, if it is <em>ill-conditioned</em> — if its output moves much faster than its input near the value you care about. Conditioning is a property of the problem, not of your code.</p>
 

@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# It reads the code and reports. Nothing here can write to the repository.
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate curriculum (py${{ matrix.python }} on ${{ matrix.os }})
@@ -18,6 +22,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -31,7 +37,13 @@ jobs:
         run: ruff check .
 
       - name: Every source file compiles
-        run: python -m compileall -q src lessons site/build.py site/documents.py site/formulas.py
+        run: python -m compileall -q src lessons tools site/build.py site/documents.py site/formulas.py
+
+      - name: The checks find the mistakes they are for
+        run: python -m pytest tools/tests
+
+      - name: Sums, examples, printed results and worked answers agree
+        run: python tools/check.py
 
       # The exercises ship unsolved on purpose, so `pytest` is expected to fail on a
       # fresh clone. CI validates the scaffolding instead: that the curriculum file is
