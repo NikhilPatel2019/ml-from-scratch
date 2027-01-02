@@ -14,7 +14,7 @@
 
 <!-- Each line goes beside the function it names, on the page. -->
 <ul hidden>
-  <li data-for="row_lengths"><strong>Shape follows the rows, not the columns.</strong> Exercise 2 is tested on a 4&#215;3 as well as a 2&#215;2, so a divisor lined up the wrong way cannot pass by coincidence.</li>
+  <li data-for="row_lengths"><strong>Shape follows the rows, not the columns.</strong> Exercise 2 is tested on a 4&#215;3 as well as a 2&#215;2, so collapsing the wrong axis cannot pass by coincidence.</li>
   <li data-for="centre"><strong>Centring moves the data without changing its spread.</strong> Checked by confirming the differences between rows are identical before and after.</li>
   <li data-for="unit_rows"><strong>Directions survive normalisation.</strong> Every row of the result must be a positive multiple of the row it came from — scaling a row must not turn it.</li>
   <li data-for="gram"><strong>The Gram matrix equals its own transpose.</strong> Row <em>i</em> dotted with row <em>j</em> is the same number as row <em>j</em> dotted with row <em>i</em>, so anything else means the pairing went wrong.</li>
@@ -24,7 +24,7 @@
 
 <h2>When they all pass</h2>
 
-<p>Run the file itself. It pushes six documents through every function so you can watch the shapes change, and finishes by ranking them.</p>
+<p>Run the file itself. It puts six documents through exercises 2 to 7, so that you can watch the shapes change, and it finishes by ranking them.</p>
 
 <div class="codeblock">
 <pre><code class="language-bash">python lessons/01-foundations/03-matrices/exercises.py</code></pre>

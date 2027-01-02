@@ -1282,7 +1282,7 @@ var Widgets = (function () {
     ctrls.appendChild(el("span", "ctrl-label", "send them to"));
     [["start", [[1, 0], [0, 1]]], ["stretch", [[2, 0], [0, 3]]], ["lean", [[1, 0], [1, 1]]],
      ["quarter turn", [[0, 1], [-1, 0]], true], ["mirror", [[-1, 0], [0, 1]]],
-     ["flatten", [[2, 1], [-1, -0.5]]]].forEach(function (row) {
+     ["onto one line", [[2, 1], [-1, -0.5]]]].forEach(function (row) {
       var btn = el("button", "pill", row[0]);
       btn.type = "button";
       btn.addEventListener("click", function () {
@@ -1331,7 +1331,7 @@ var Widgets = (function () {
       if (!settled) return;
       var area = cols[0][0] * cols[1][1] - cols[0][1] * cols[1][0];
       var text = Math.abs(area) < 1e-9
-        ? "The two arrows lie on one line, so the whole grid has fallen onto it. Lesson 1.5 is about why nothing can undo that."
+        ? "The two arrows lie on one line, so the whole grid has fallen onto it. The next lesson is about why nothing can undo that."
         : area < 0
           ? "The square has been turned over, like a page. Straight lines are still straight, and the origin has not moved."
           : "Straight lines stay straight and evenly spaced, and the origin has not moved.";
@@ -2052,7 +2052,7 @@ var Widgets = (function () {
   /* ---- the same numbers with two meanings, and two answers ---- */
   function nearestLab(mount) {
     var a = [2, 1], places = false;
-    var items = [[8, 4], [1, 3]], names = [["the long article", "the mixed article"], ["Harbour café", "Station café"]];
+    var items = [[8, 4], [1, 3]], names = [["the long article", "the short article"], ["Harbour café", "Station café"]];
     var f = frame("Two ways to be nearest", "drag a");
     var p = paper("A point a that can be dragged, and two others that stay. A dashed line joins a to the one that is nearer.", 0, 9, 0, 6, 34);
     var near = svg("line", { class: "g-arc" });
@@ -2098,9 +2098,9 @@ var Widgets = (function () {
     p.root.insertBefore(part, vb.line); p.root.appendChild(dot);
     var ga = p.hold("a", "The house, a.", function () { return a; }, function (v) { a = v; draw(); });
     var gb = p.hold("b", "The tip of b.", function () { return bb; }, function (v) { if (v[0] || v[1]) { bb = v; draw(); } });
-    var side = el("div", "readouts"), roPart = readoutIn(side, "the dot: c × b"), roRest = readoutIn(side, "from the dot to a");
+    var side = el("div", "readouts"), roPart = readoutIn(side, "the dot: t × b"), roRest = readoutIn(side, "from the dot to a");
     var roLen = readoutIn(side, "how long that is", true), roDot = readoutIn(side, "its dot product with b");
-    var knob = slider("c, how many times b", -3, 3, c, function (n) { if (stop) stop(); c = n; draw(); }, 0.1);
+    var knob = slider("t, how many times b", -3, 3, c, function (n) { if (stop) stop(); c = n; draw(); }, 0.1);
     side.appendChild(knob.root);
     var say = sayIn(side);
     twoColumns(f, p.root, side);
@@ -2309,7 +2309,7 @@ var Widgets = (function () {
       ro.previousSibling.textContent = "entry [" + i + ", " + j + "]";
       roShape.textContent = far ? "(3, 3)" : "(3, 3, 2)";
       ro.textContent = far ? fmt(lengthOf(d)) : list(d);
-      say.textContent = i === j ? "A row minus itself. Nothing is left, so the diagonal is all zeros."
+      say.textContent = i === j ? "A row minus itself. Nothing is left. These three are the diagonal, and it is all zeros."
         : "Row " + i + " minus row " + j + ": " + list(R[i]) + " − " + list(R[j]) + " = " + list(d) + ". The arrow goes from row " + j + " to row " + i + "." + (far ? " Its length is √" + dotOf(d, d) + "." : "");
     }
     draw();
@@ -2357,7 +2357,7 @@ var Widgets = (function () {
   /* ---- is adding first the same as adding after? ---- */
   function straightLab(mount) {
     var kinds = [
-      ["swap the two", function (v) { return [v[1], v[0]]; }, "It is a mirror along the slanted line, and it passes everywhere."],
+      ["swap the two", function (v) { return [v[1], v[0]]; }, "It is a mirror along the line through [1, 1] and [2, 2], and it passes everywhere."],
       ["double the first", function (v) { return [2 * v[0], v[1]]; }, "A stretch. It passes everywhere."],
       ["add [1, 2]", function (v) { return [v[0] + 1, v[1] + 2]; }, "On the right the [1, 2] was added twice, once for each arrow. On the left, only once. So it fails everywhere."],
       ["drop the minus", function (v) { return [Math.abs(v[0]), Math.abs(v[1])]; }, ""]

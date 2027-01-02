@@ -213,7 +213,9 @@ backwards: which angle has this cosine?
 > = 20. The cosine is 1, so the angle is 0°.
 
 **Why there is only one answer.** As two arrows open from 0° to 180°, the cosine falls all the way
-and never turns back. So each cosine belongs to one angle:
+and never turns back. So each cosine belongs to one angle.
+
+And it does not fall evenly.
 
 One degree more does not always cost the same:
 
@@ -229,9 +231,9 @@ One degree more does not always cost the same:
 
 > **Common mistake: half the cosine is half the angle**
 >
-> A cosine of 0.5 belongs to 60°, and not to 45°. The curve is flat near 0° and steep near 90°. Going
-> from 0° to 10° costs the cosine 0.015, and going from 80° to 90° costs it 0.17. So a cosine of 0.98
-> sounds nearly perfect, and it still leaves 11° between the arrows.
+> A cosine of 0.5 belongs to 60°, and not to 45°. Near 0° the cosine hardly moves, and near 90° it
+> moves fast. Going from 0° to 10° costs the cosine 0.015, and going from 80° to 90° costs it 0.17. So
+> a cosine of 0.98 sounds nearly perfect, and it still leaves 11° between the arrows.
 
 **Practice**
 
@@ -239,8 +241,8 @@ One degree more does not always cost the same:
 
    <details><summary>Working</summary>
 
-   60° has the cosine 0.5. The curve is the same on both sides of 90°, turned over, so −0.5 is as far
-   above 90° as 60° is below it: 120°.
+   60° has the cosine 0.5. On the other side of 90° the cosines are the same, with a minus. So −0.5 is
+   as far above 90° as 0.5 is below it, 30°, and that is 120°.
 
    </details>
 
@@ -347,10 +349,10 @@ Now you can measure what you guessed at the start. From *a* = [2, 1]:
 
 The two measures choose differently, and neither is wrong. What decides is not in the numbers.
 Suppose the same three vectors are places on a map, in kilometres east and north of the station. You
-stand at *a*, and *b* and *c* are cafés. Nobody would walk to *b* because it lies in the same
-direction from the station.
+stand at *a*, and *b* and *c* are cafés. That *b* lies in the same direction from the station is no
+reason to walk there.
 
-Move *a*, and both may choose the same one. The long article is *b*, [8, 4], and the mixed one is *c*, [1, 3]:
+Move *a*, and both may choose the same one. The long article is *b*, [8, 4], and the short one is *c*, [1, 3]:
 
 | *a* | Nearest by distance | Nearest by angle |
 |---|---|---|
@@ -456,8 +458,9 @@ question comes in. Phase 2 builds one.
 A straight road runs through the middle of the map, along *b* = [2, 1]. A house stands at *a* = [3,
 4]. Which point of the road is nearest to the house?
 
-Every point of the road is some number of times *b*. Call that number *c*. Half of *b* is [1, 0.5],
-and three times *b* is [6, 3]. Move the dot, and look for the shortest way to the house:
+Every point of the road is some number of times *b*. Call that number *t*. Half of *b* is [1, 0.5],
+and three times *b* is [6, 3]. Here are four points of the road, and the way from each of them to
+the house:
 
 | How many times *b* | The point on the road | From there to the house | How long that is | Its dot product with *b* |
 |---|---|---|---|---|
@@ -505,7 +508,9 @@ one with the right angle.
 
 ### Finding it with a unit vector
 
-In lesson 1.1, the dot product with a unit vector was the length of a shadow. That is all you need:
+In lesson 1.1, two arrows were both 1 long, and their dot product was the length of a shadow. It is
+enough if *b* is 1 long. An arrow that is five times as long throws a shadow five times as long, and
+its dot product is five times as big, too. That is all you need:
 
 1. **Make *b* 1 long.** Its length is √5 ≈ 2.236, so $`\hat{b}`$ ≈ [0.894, 0.447].
 2. **How far along the road?** That is the dot product of *a* with it: 3 × 0.894 + 4 × 0.447 ≈ 4.47.
@@ -516,17 +521,18 @@ shadow ends. A projection is the vector.
 
 ### Finding it without a root
 
-You can also count in copies of *b*. Then *c* is the only unknown, and the right angle is enough to
-find it. What is left of *a* is *a* − *c**b*, and its dot product with *b* has to be 0:
+You can also count in copies of *b*. Then *t* is the only unknown, and the right angle is enough to
+find it. What is left of *a* is *a* − *tb*, and its dot product with *b* has to be 0:
 
 ```math
-(a - c b) \cdot b = 0
+(a - t b) \cdot b = 0
 ```
 
-The rules for dot products in lesson 1.1 let you open the bracket:
+Two rules from lesson 1.1 let you open the bracket. A dot product with a difference can be done
+piece by piece, and a number such as *t* can be taken out to the front:
 
 ```math
-a \cdot b - c (b \cdot b) = 0
+a \cdot b - t (b \cdot b) = 0
 ```
 
 Now put in the house and the road.
@@ -535,7 +541,7 @@ Now put in the house and the road.
 >
 > 1. *a* · *b* = 3 × 2 + 4 × 1 = 10.
 > 2. *b* · *b* = 2 × 2 + 1 × 1 = 5.
-> 3. So 10 − *c* × 5 = 0, which means that *c* × 5 has to be 10, and *c* = 2.
+> 3. So 10 − *t* × 5 = 0, which means that *t* × 5 has to be 10, and *t* = 2.
 > 4. Two copies of *b*: 2 × [2, 1] = [4, 2].
 
 No root and no rounding, and the same answer. The third step is a small equation with one unknown.
@@ -546,7 +552,7 @@ Solve it once for letters in place of the numbers, and you have what exercise 4 
 **The length of *b* does not matter.** It sets the direction of the road, and the nearest point is a
 place on that road. Look at how the numbers arrange it:
 
-| *b* | *a* · *b* | *b* · *b* | *c* | *c* copies of *b* |
+| *b* | *a* · *b* | *b* · *b* | *t* | *t* copies of *b* |
 |---|---|---|---|---|
 | [2, 1] | 10 | 5 | 2 | [4, 2] |
 | [4, 2] | 20 | 20 | 1 | [4, 2] |
@@ -557,10 +563,10 @@ second has *b* in it twice, so it becomes four times as big. That leaves half as
 of them twice as long.
 
 **The shadow can fall behind.** Take *a* = [1, −7] with the same road. The dot product is
-2 − 7 = −5, so *c* = −1, and the projection is [−2, −1]. The angle is more than 90°, and the shadow
+2 − 7 = −5, so *t* = −1, and the projection is [−2, −1]. The angle is more than 90°, and the shadow
 is on the other side of the middle.
 
-**A right angle leaves no shadow.** The dot product is 0, so *c* is 0, and the projection is [0, 0].
+**A right angle leaves no shadow.** The dot product is 0, so *t* is 0, and the projection is [0, 0].
 All of *a* is rejection.
 
 **A vector of zeros is not a road.** [0, 0] has no direction, so there is no line to project onto. A
@@ -569,7 +575,7 @@ program should refuse.
 > **Common mistake: swapping the two**
 >
 > The projection of *a* onto *b* lies along *b*. The projection of *b* onto *a* lies along *a*. Here
-> the first is [4, 2]. The second needs 10 − *c* × 25 = 0, so *c* = 0.4, and it is [1.2, 1.6]. A dot
+> the first is [4, 2]. The second needs 10 − *t* × 25 = 0, so *t* = 0.4, and it is [1.2, 1.6]. A dot
 > product does not mind which vector comes first, and a projection does.
 
 ### How much of it lies along b?
@@ -591,7 +597,7 @@ one.
 
    <details><summary>Working</summary>
 
-   The dot product is 5 + 10 = 15, and [1, 2] · [1, 2] = 5. So *c* × 5 = 15, *c* = 3, and 3 × [1,
+   The dot product is 5 + 10 = 15, and [1, 2] · [1, 2] = 5. So *t* × 5 = 15, *t* = 3, and 3 × [1,
    2] = [3, 6].
 
    </details>
@@ -608,7 +614,7 @@ one.
 
    <details><summary>Working</summary>
 
-   The dot product is 50 + 100 = 150, and [10, 20] · [10, 20] = 500. So *c* = 0.3, and 0.3 × [10,
+   The dot product is 50 + 100 = 150, and [10, 20] · [10, 20] = 500. So *t* = 0.3, and 0.3 × [10,
    20] = [3, 6]. The same as before.
 
    </details>
@@ -641,8 +647,9 @@ one.
 ### Where you will meet it again
 
 - **Fitting a model.** Trying every slope in lesson 1.0 moved the vector of predictions along a
-  straight line in six dimensions. The best slope is the point of that line nearest to the real
-  values, and the errors that remain are the rejection. This is the idea behind **least squares**.
+  straight line in six dimensions. The best slope is at the point of that line nearest to the real
+  values. There, the step from the predictions to the real values is at a right angle to the line,
+  like the way to the house. This is the idea behind **least squares**.
 - **Making data smaller.** PCA replaces many features by a few projections, and chooses the
   directions that leave the least behind.
 - **Removing one direction.** Take the projection away and keep the rejection, and nothing along
@@ -691,8 +698,9 @@ price(50)            # 60.0
 price(50, tax=0)     # 50
 ```
 
-And your functions can use each other. Three of the seven exercises are short because an earlier one
-does most of the work.
+And your functions can use each other. Some of the seven exercises are short because an earlier one
+does most of the work. That holds inside one file. `magnitude` from lesson 1.1 is in another one, so
+write again what it did.
 
 ### Angles in NumPy
 
@@ -716,15 +724,13 @@ np.clip([-3, 50, 104], 0, 100)     # array([  0,  50, 100])
 Decimals are stored with about 16 digits, and the rest is rounded away. Usually you never notice. In
 this lesson you do, and each time it is with an easy input.
 
-**1. A cosine slightly above 1.** Work out the cosine of [1, 1, 1] with itself. The answer is 1.
-Python says:
+**1. A cosine slightly above 1.** Work out the cosine of [1, 1, 1] with itself. The dot product is
+3, both lengths are √3, and √3 × √3 is 3. So the cosine is 1. Python says:
 
 ```python
-v = np.array([1.0, 1.0, 1.0])
-length = np.sqrt(np.sum(v ** 2))
-
-np.sum(v * v) / (length * length)     # 1.0000000000000002
-np.arccos(1.0000000000000002)         # nan
+math.sqrt(3) * math.sqrt(3)       # 2.9999999999999996
+3 / 2.9999999999999996            # 1.0000000000000002
+np.arccos(1.0000000000000002)     # nan
 # RuntimeWarning: invalid value encountered in arccos
 ```
 
@@ -733,9 +739,9 @@ easiest case there is, and it fails. You have seen the tool that brings a number
 allowed range. Use it before you ask for the angle, because afterwards there is only the `nan`.
 
 **2. An angle that is almost 0.** The angle between [2, 1] and [8, 4] is 0°. Python says 0.0000012°.
-The cosine was wrong in its last digit, and near 0° the curve is so flat that a tiny step down means
-a much bigger step to the side. You saw that flat top in [Part 2](#part-2-angle). Nothing cures this
-one. So never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.
+The cosine was wrong in its last digit, and near 0° a tiny step in the cosine is a much bigger step
+in the angle, as you saw in [Part 2](#part-2-angle). Nothing cures this one. So never ask whether an
+angle is exactly 0. Allow a little, or look at the cosine instead.
 
 **3. A right angle that is almost one.** By hand, [0.1, 0.2, 0.3] · [3, 0, −1] = 0.3 + 0 − 0.3 = 0.
 Python says:
@@ -847,12 +853,13 @@ These come in no particular order, so you have to choose the tool yourself.
 
    </details>
 
-5. A dot product `x` came out of a program. Which line asks whether it is 0, apart from rounding?
-   *if x == 0 / if x < 1e-9 / if abs(x) < 1e-9*
+5. A program adds up everything that was paid in and everything that was paid out. The sum should
+   be 0. What should the program check? *It is exactly 0 / It is less than 0.000000001 / It is
+   between −0.000000001 and 0.000000001*
 
    <details><summary>Working</summary>
 
-   The distance from 0 is what has to be small, on both sides. `abs` takes the sign away.
+   The distance from 0 is what has to be small, on either side of it.
 
    </details>
 
@@ -870,8 +877,9 @@ Seven functions in [exercises.py](exercises.py). Each one says what goes in and 
 | 6 | `is_orthogonal` | a right angle, with a tolerance |
 | 7 | `nearest` | a search by distance |
 
-Run `progress 1.2` until all seven pass. Then run the file itself. It searches one library by distance and by cosine, and
-shows where the two disagree:
+Run `progress 1.2` until all seven pass. Then run the file itself. It prints the distance and
+the angle from a question to three texts. The long one points exactly where the question
+points, and it is the furthest away:
 
 ```bash
 python lessons/01-foundations/02-geometry/exercises.py

@@ -82,7 +82,8 @@ This lesson needs the second one, because it explains what a matrix does.
 
 The table of recipes has the shape (3, 2). Two columns, so two numbers go **in**. Three rows, so
 three numbers come **out**. The exercises call that `(d_out, d_in)`, and the one that comes out is
-written first.
+written first. That is for a vector on the right of the matrix, as in `M @ v`. In lesson 1.3 the
+days stood on the left of the price lists, and then the shape reads the other way round.
 
 > **Common mistake: mixing the rows**
 >
@@ -160,14 +161,15 @@ Take the small square with the corners [0, 0], [1, 0], [1, 1] and [0, 1], and fo
 | [2, 1] | [−1, −0.5] | [1, 0.5] | it is flat: both arrows lie on one line |
 
 Whatever you do, the lines stay straight, they stay parallel, and the gaps between them stay equal.
-The middle does not move. [Part 3](#part-3-what-linear-means) says why.
+And the point [0, 0], which is called the **origin**, does not move. [Part
+3](#part-3-what-linear-means) says why.
 
 #### Two ways to write the landing places down
 
-In *M*, each landing place is a column. When you hold them as data, one thing in each row, each
-landing place is a row. For the recipes, *M* has the shape (3, 2), and a table with one row for each
-landing place has the shape (2, 3). Exercise 3 makes you build that table. NumPy has the basis
-vectors ready: `np.eye(2)` is [[1, 0], [0, 1]], one of them in each row. That matrix is called the
+In *M*, each landing place is a column. Data has one thing in each row, so exercise 3 asks for a
+table with one landing place in each row. For the recipes, *M* has the shape (3, 2), and that table
+has the shape (2, 3). Build it, lay it beside *M*, and compare the two. NumPy has the basis vectors
+ready: `np.eye(2)` is [[1, 0], [0, 1]], one of them in each row. That matrix is called the
 **identity**, because it leaves every vector where it is.
 
 **Practice**
@@ -232,8 +234,8 @@ costs 20 + 5 = 25. Now it makes a difference, because the 5 is paid once for eac
 > In words: adding first is the same as adding after, and scaling first is the same as scaling after.
 
 The price of the loaves is linear. The price with delivery is not. You can also see it from the
-second rule, with *s* = 0. It says $`f(0) = 0`$: **a linear function leaves zero where it is**.
-Order nothing with delivery, and you would still pay 5.
+second rule, with *s* = 0. It says $`f(0) = 0`$: **a linear function leaves the origin where it
+is**. Order nothing with delivery, and you would still pay 5.
 
 > **Definition**
 >
@@ -305,13 +307,33 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13
 Read `lambda loaves: 4 * loaves + 5` as “the function that takes `loaves` and gives back `4 *
 loaves + 5`”.
 
+#### Vectors to try it with
+
+Random numbers are good for trying things out, because nobody chose them to be easy. NumPy has a
+generator for them. The 0 is the **seed**: with the same seed you get the same numbers on every run.
+And `np.allclose` compares two arrays with a little room for rounding, and gives one answer for all
+the places:
+
+```python
+rng = np.random.default_rng(0)
+
+rng.normal(size=3)      # array([ 0.12573022, -0.13210486,  0.64042265])
+rng.normal()            # 0.10490011715303971
+
+np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True
+```
+
+Choose the number *s* with care. *s* = 0 finds a shift, as you saw with the delivery. But it finds
+nothing else: the function that squares every number passes it, and passes *s* = 1 as well. Try
+*s* = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.
+
 **Practice**
 
 1. Which of these is linear, in the sense of this lesson? *f(x) = 3x / f(x) = 3x + 1 / f(x) = x × x*
 
    <details><summary>Working</summary>
 
-   3 × (*a* + *b*) = 3*a* + 3*b*, and 3 × *s**a* = *s* × 3*a*. Both rules hold.
+   3 × (*a* + *b*) = 3*a* + 3*b*, and 3 × *sa* = *s* × 3*a*. Both rules hold.
 
    </details>
 
@@ -359,11 +381,12 @@ Take the matrix with the columns [1, 0, 1] and [0, 1, 2]. It sends [2, 3] to 2 �
 
 A turn, or **rotation**, is built in the same way, so you need to know where the two arrows land.
 Take [1, 0] first. It is 1 long, and it stays 1 long. So it walks along a circle with radius 1
-around the middle. By convention, it walks to the left, against the clock.
+around the origin. By convention it goes up first, against the hands of a clock. That direction is
+called **counter-clockwise**.
 
 > **Definition**
 >
-> Turn [1, 0] by an angle *θ* against the clock. The place where it lands is
+> Turn [1, 0] counter-clockwise by an angle *θ*. The place where it lands is
 >
 > ```math
 > [\cos(θ), \sin(θ)]
@@ -402,7 +425,7 @@ In NumPy, `np.cos` and `np.sin` want radians, as in lesson 1.2. Forget that, and
 
    </details>
 
-2. Turn [1, 0] by 60° against the clock. Where does it land? Two decimals are enough.
+2. Turn [1, 0] counter-clockwise by 60°. Where does it land? Two decimals are enough.
 
    <details><summary>Working</summary>
 
@@ -410,7 +433,7 @@ In NumPy, `np.cos` and `np.sin` want radians, as in lesson 1.2. Forget that, and
 
    </details>
 
-3. Turn [0, 1] by 90° against the clock. Where does it land? Draw it.
+3. Turn [0, 1] counter-clockwise by 90°. Where does it land? Draw it.
 
    <details><summary>Working</summary>
 
@@ -447,20 +470,22 @@ do:
 
 `@` needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you
 know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write
-down every arrangement it allows. Exactly one of them ends at (n, d_out), and that is exercise 2.
+down the products it allows: each of the two as it is or transposed, in both orders. Exactly one of
+them has the shape (n, d_out), and that is exercise 2.
 
 > **Common mistake: trying until it runs**
 >
-> If *M* is square, and there are as many rows as columns, more than one arrangement runs, and only
-> one is right. It is the `keepdims` bug again: a wrong answer and no message. So test with a matrix
-> that is not square, and with one row that you have worked out by hand.
+> If *M* is square, more than one of them runs, and even the shape is right. The numbers are right in
+> only one. It is the `keepdims` bug again: a wrong answer and no message. So test with a matrix that
+> is not square, and with one row that you have worked out by hand.
 
 ### One move after another
 
 Turn a picture by a quarter, and then mirror it. Each step is linear. Is the whole thing linear,
 too? Yes: if adding first makes no difference to the first step, and none to the second, it makes
 none to both together. And every linear function is a matrix. So there is **one matrix that does
-both**.
+both**. Doing one function after another is called **composition**, and that matrix is the
+composition of the two moves.
 
 > **Example**
 >
@@ -507,7 +532,7 @@ Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. Ma
 
    </details>
 
-2. First make everything twice as wide, and then make a quarter turn against the clock. Where does
+2. First make everything twice as wide, and then make a quarter turn counter-clockwise. Where does
    [1, 0] end?
 
    <details><summary>Working</summary>
@@ -549,8 +574,9 @@ Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. Ma
 > 2 × [1, 0, 3] + 1 × [2, −1, 1] = [4, −1, 7], and then [4, −1, 7] + [1, 0, −2] = **[5, −1, 5]**.
 
 Here the rows are useful, too. Each row of *W* has a dot product with *x*, and then one number is
-added. That is the artificial neuron from lesson 1.1. So this layer is three neurons, and all of
-them see the same *x*. Because of the bias, a layer is affine and not linear.
+added. That is the artificial neuron from lesson 1.1, without the small rule at its end. So this
+layer is three of them, and all three see the same *x*. Because of the bias, a layer is affine and
+not linear.
 
 ### A stack of layers
 
@@ -564,8 +590,9 @@ with 10 numbers each go through two layers:
 | Layer 2 | (3, 32) | (3,) | 96 + 3 = 99 | (64, 3) |
 
 The 64 is in none of the parameters. The same layers work for one example or for a million. And *b*
-is a run of numbers, one for each place, so broadcasting adds it to every row. Exercise 7 is this
-chain.
+is a run of numbers, one for each place, so broadcasting adds it to every row. Sending the data
+through all the layers, from the first to the last, is called the **forward pass**, and exercise 7
+is that.
 
 ### Why something has to stand between the layers
 
@@ -580,7 +607,8 @@ Two layers, and the result is one layer. The same happens with matrices of any s
 matrix and a shift, so all of them together are one matrix and one shift. A hundred layers in a row
 can do no more than one.
 
-Now put a small step between the two: if the number is below zero, make it zero.
+Now put a small step between the two: if the number is below zero, make it zero. That is the rule at
+the end of the neuron in lesson 1.1.
 
 | *x* | −2 | −1 | 0 | 1 | 2 |
 |---|---|---|---|---|---|
@@ -589,9 +617,11 @@ Now put a small step between the two: if the number is below zero, make it zero.
 | After layer 1, and with everything below zero cut off | 0 | 0 | 1 | 3 | 5 |
 | **After layer 2, with the cut between** | **−4** | **−4** | **−1** | **5** | **11** |
 
-No single line can do that. With many such bends, a network can follow a curve. A step like this
-between the layers is called an **activation function**. This one is called **ReLU**, and it is one
-of the most used. `stretch.py` tries another, `tanh`, on a real stack.
+No single straight line can do that. It stays level at −4, and then it bends and climbs. With many
+such bends, a network can follow a curve. A step like this between the layers is called an
+**activation function**. This one is **ReLU**, and it is one of the most used. `stretch.py` tries
+another, `tanh`, on a real stack. It squeezes every number into the range from −1 to 1, and it bends
+things, too.
 
 **Practice**
 
@@ -683,8 +713,8 @@ These come in no particular order.
 
    </details>
 
-4. A matrix sends [1, 0] to [2, 4], and [0, 1] to [1, 2]. What happens to the plane? *Everything
-   lands on one line / Everything is turned / Everything gets bigger, and nothing else*
+4. A matrix sends [1, 0] to [2, 4], and [0, 1] to [1, 2]. What happens to all the other points?
+   *They all land on one line / They are all turned / They all move further out, and nothing else*
 
    <details><summary>Working</summary>
 
@@ -727,15 +757,15 @@ in [notes.md](notes.md), in your own words.
   about one matrix.
 - Your data `X` is `(100, 3)` and `M` is `(5, 3)`. Write the expression that moves every row, and
   say what shape comes out. What goes wrong in the other order?
-- State the two rules that make a function linear. Which one does `f(v) = M @ v + c` break, and what
-  happens to the origin under it?
+- State the two rules that make a function linear. Which of them does `f(v) = M @ v + c` break, and
+  what happens to the origin under it?
 - Why is a neural network layer affine rather than linear?
 - Without computing anything: does a rotation change the length of a vector? Answer from the picture
   rather than the arithmetic.
 - Give two transformations you can picture where the other order gives a different answer, and say
   where one specific point ends up in each case.
-- Ten linear layers with nothing between them are equivalent to how many layers? Say why in one
-  sentence, using the word "composition".
+- Ten layers with nothing between them are equivalent to how many layers? Say why in one sentence,
+  using the word "composition".
 - What does `tanh` between the layers change about that answer?
 
 ### A question for next time

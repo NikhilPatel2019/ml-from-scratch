@@ -64,7 +64,7 @@
 
 <h3>What the shape says now</h3>
 
-<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first.</p>
+<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first. That is for a vector on the right of the matrix, as in <code>M @ v</code>. In lesson 1.3 the days stood on the left of the price lists, and then the shape reads the other way round.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: mixing the rows</span>
@@ -120,11 +120,11 @@
 
 <div data-widget="basislab"></div>
 
-<p>Whatever you do, the lines stay straight, they stay parallel, and the gaps between them stay equal. The middle does not move. <a href="#1.4/3">Part 3</a> says why.</p>
+<p>Whatever you do, the lines stay straight, they stay parallel, and the gaps between them stay equal. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
 
 <h3>Two ways to write the landing places down</h3>
 
-<p>In <i>M</i>, each landing place is a column. When you hold them as data, one thing in each row, each landing place is a row. For the recipes, <i>M</i> has the shape (3, 2), and a table with one row for each landing place has the shape (2, 3). Exercise 3 makes you build that table. NumPy has the basis vectors ready: <code>np.eye(2)</code> is [[1, 0], [0, 1]], one of them in each row. That matrix is called the <strong>identity</strong>, because it leaves every vector where it is.</p>
+<p>In <i>M</i>, each landing place is a column. Data has one thing in each row, so exercise 3 asks for a table with one landing place in each row. For the recipes, <i>M</i> has the shape (3, 2), and that table has the shape (2, 3). Build it, lay it beside <i>M</i>, and compare the two. NumPy has the basis vectors ready: <code>np.eye(2)</code> is [[1, 0], [0, 1]], one of them in each row. That matrix is called the <strong>identity</strong>, because it leaves every vector where it is.</p>
 
 <ol class="practice">
   <li data-answer="2, 7">
@@ -167,7 +167,7 @@
   <p>In words: adding first is the same as adding after, and scaling first is the same as scaling after.</p>
 </div>
 
-<p>The price of the loaves is linear. The price with delivery is not. You can also see it from the second rule, with <i>s</i> = 0. It says <tex>f(0) = 0</tex>: <strong>a linear function leaves zero where it is</strong>. Order nothing with delivery, and you would still pay 5.</p>
+<p>The price of the loaves is linear. The price with delivery is not. You can also see it from the second rule, with <i>s</i> = 0. It says <tex>f(0) = 0</tex>: <strong>a linear function leaves the origin where it is</strong>. Order nothing with delivery, and you would still pay 5.</p>
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
@@ -215,12 +215,27 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
 
 <p>Read <code>lambda loaves: 4 * loaves + 5</code> as “the function that takes <code>loaves</code> and gives back <code>4 * loaves + 5</code>”.</p>
 
+<h3>Vectors to try it with</h3>
+
+<p>Random numbers are good for trying things out, because nobody chose them to be easy. NumPy has a generator for them. The 0 is the <strong>seed</strong>: with the same seed you get the same numbers on every run. And <code>np.allclose</code> compares two arrays with a little room for rounding, and gives one answer for all the places:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">rng = np.random.default_rng(0)
+
+rng.normal(size=3)      # array([ 0.12573022, -0.13210486,  0.64042265])
+rng.normal()            # 0.10490011715303971
+
+np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
+</div>
+
+<p>Choose the number <i>s</i> with care. <i>s</i> = 0 finds a shift, as you saw with the delivery. But it finds nothing else: the function that squares every number passes it, and passes <i>s</i> = 1 as well. Try <i>s</i> = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.</p>
+
 <ol class="practice">
   <li data-choices="f(x) = 3x|f(x) = 3x + 1|f(x) = x × x" data-answer="1">
     <p>Which of these is linear, in the sense of this lesson?</p>
     <p data-if="2">Try <i>x</i> = 0. It gives 1, and a linear function gives 0.</p>
     <p data-if="3">Try 1 and 1. <i>f</i>(1) + <i>f</i>(1) = 2, and <i>f</i>(2) = 4.</p>
-    <details><summary>Working</summary><p>3 × (<i>a</i> + <i>b</i>) = 3<i>a</i> + 3<i>b</i>, and 3 × <i>s</i><i>a</i> = <i>s</i> × 3<i>a</i>. Both rules hold.</p></details>
+    <details><summary>Working</summary><p>3 × (<i>a</i> + <i>b</i>) = 3<i>a</i> + 3<i>b</i>, and 3 × <i>sa</i> = <i>s</i> × 3<i>a</i>. Both rules hold.</p></details>
   </li>
   <li data-answer="4, 7">
     <p><i>f</i> is linear. <i>f</i>(<i>a</i>) = [1, 4], and <i>f</i>(<i>b</i>) = [2, −1]. What is <i>f</i>(2<i>a</i> + <i>b</i>)?</p>
@@ -261,11 +276,11 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
 
 <h2>Turning by an angle</h2>
 
-<p>A turn, or <strong>rotation</strong>, is built in the same way, so you need to know where the two arrows land. Take [1, 0] first. It is 1 long, and it stays 1 long. So it walks along a circle with radius 1 around the middle. By convention, it walks to the left, against the clock.</p>
+<p>A turn, or <strong>rotation</strong>, is built in the same way, so you need to know where the two arrows land. Take [1, 0] first. It is 1 long, and it stays 1 long. So it walks along a circle with radius 1 around the origin. By convention it goes up first, against the hands of a clock. That direction is called <strong>counter-clockwise</strong>.</p>
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
-  <p>Turn [1, 0] by an angle <i>θ</i> against the clock. The place where it lands is</p>
+  <p>Turn [1, 0] counter-clockwise by an angle <i>θ</i>. The place where it lands is</p>
   <tex block>[\cos(θ), \sin(θ)]</tex>
   <p>The <strong>cosine</strong> is how far across it is, and the <strong>sine</strong> is how far up. This is not a formula to remember. They are names for the two numbers of that point.</p>
 </div>
@@ -286,13 +301,13 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
     <details><summary>Working</summary><p>[1, 0] goes to [4, 0], and [0, 1] goes to [0, 0.5]. As columns, that is [[4, 0], [0, 0.5]].</p></details>
   </li>
   <li data-answer="0.5, 0.87">
-    <p>Turn [1, 0] by 60° against the clock. Where does it land? Two decimals are enough.</p>
+    <p>Turn [1, 0] counter-clockwise by 60°. Where does it land? Two decimals are enough.</p>
     <p data-if="0.87, 0.5">That is 30°. At 60° it is higher than it is far across.</p>
     <p data-if="-0.95, -0.30">Your calculator took 60 for radians.</p>
     <details><summary>Working</summary><p>[cos 60°, sin 60°] = [0.5, 0.866].</p></details>
   </li>
   <li data-answer="-1, 0">
-    <p>Turn [0, 1] by 90° against the clock. Where does it land? Draw it.</p>
+    <p>Turn [0, 1] counter-clockwise by 90°. Where does it land? Draw it.</p>
     <p data-if="1, 0">That is a turn with the clock.</p>
     <p data-if="0, -1">That is half a turn.</p>
     <details><summary>Working</summary><p>It points straight up. A quarter of a turn to the left, and it points straight to the left: [−1, 0].</p></details>
@@ -329,16 +344,16 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
 </table>
 </div>
 
-<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down every arrangement it allows. Exactly one of them ends at (n, d_out), and that is exercise 2.</p>
+<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down the products it allows: each of the two as it is or transposed, in both orders. Exactly one of them has the shape (n, d_out), and that is exercise 2.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: trying until it runs</span>
-  <p>If <i>M</i> is square, and there are as many rows as columns, more than one arrangement runs, and only one is right. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with a matrix that is not square, and with one row that you have worked out by hand.</p>
+  <p>If <i>M</i> is square, more than one of them runs, and even the shape is right. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with a matrix that is not square, and with one row that you have worked out by hand.</p>
 </div>
 
 <h2>One move after another</h2>
 
-<p>Turn a picture by a quarter, and then mirror it. Each step is linear. Is the whole thing linear, too? Yes: if adding first makes no difference to the first step, and none to the second, it makes none to both together. And every linear function is a matrix. So there is <strong>one matrix that does both</strong>.</p>
+<p>Turn a picture by a quarter, and then mirror it. Each step is linear. Is the whole thing linear, too? Yes: if adding first makes no difference to the first step, and none to the second, it makes none to both together. And every linear function is a matrix. So there is <strong>one matrix that does both</strong>. Doing one function after another is called <strong>composition</strong>, and that matrix is the composition of the two moves.</p>
 
 <div class="box">
   <span class="lbl">Example</span>
@@ -371,7 +386,7 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
     <details><summary>Working</summary><p>The matrix takes 4 numbers and gives back 6. There are 200 rows before and after: (200, 6).</p></details>
   </li>
   <li data-answer="0, 2">
-    <p>First make everything twice as wide, and then make a quarter turn against the clock. Where does [1, 0] end?</p>
+    <p>First make everything twice as wide, and then make a quarter turn counter-clockwise. Where does [1, 0] end?</p>
     <p data-if="0, 1">That is the other order. First it gets longer, and then it turns.</p>
     <p data-if="2, 0">That is after the first step only.</p>
     <details><summary>Working</summary><p>[1, 0] becomes [2, 0]. A quarter turn sends that straight up: [0, 2].</p></details>
@@ -401,7 +416,7 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
   <p>2 × [1, 0, 3] + 1 × [2, −1, 1] = [4, −1, 7], and then [4, −1, 7] + [1, 0, −2] = <strong>[5, −1, 5]</strong>.</p>
 </div>
 
-<p>Here the rows are useful, too. Each row of <i>W</i> has a dot product with <i>x</i>, and then one number is added. That is the artificial neuron from lesson 1.1. So this layer is three neurons, and all of them see the same <i>x</i>. Because of the bias, a layer is affine and not linear.</p>
+<p>Here the rows are useful, too. Each row of <i>W</i> has a dot product with <i>x</i>, and then one number is added. That is the artificial neuron from lesson 1.1, without the small rule at its end. So this layer is three of them, and all three see the same <i>x</i>. Because of the bias, a layer is affine and not linear.</p>
 
 <h2>A stack of layers</h2>
 
@@ -418,7 +433,7 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
 </table>
 </div>
 
-<p>The 64 is in none of the parameters. The same layers work for one example or for a million. And <i>b</i> is a run of numbers, one for each place, so broadcasting adds it to every row. Exercise 7 is this chain.</p>
+<p>The 64 is in none of the parameters. The same layers work for one example or for a million. And <i>b</i> is a run of numbers, one for each place, so broadcasting adds it to every row. Sending the data through all the layers, from the first to the last, is called the <strong>forward pass</strong>, and exercise 7 is that.</p>
 
 <h2>Why something has to stand between the layers</h2>
 
@@ -428,7 +443,7 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
 
 <p>Two layers, and the result is one layer. The same happens with matrices of any size. Each step is a matrix and a shift, so all of them together are one matrix and one shift. A hundred layers in a row can do no more than one.</p>
 
-<p>Now put a small step between the two: if the number is below zero, make it zero.</p>
+<p>Now put a small step between the two: if the number is below zero, make it zero. That is the rule at the end of the neuron in lesson 1.1.</p>
 
 <div class="tablewrap">
 <table>
@@ -459,7 +474,7 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
 <figcaption>Across is <i>x</i>, and up is the number after layer 2. The bend is where layer 1 gives zero.</figcaption>
 </figure>
 
-<p>No single line can do that. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is called <strong>ReLU</strong>, and it is one of the most used. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack.</p>
+<p>No single straight line can do that. It stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is one of the most used. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
 
 <ol class="practice">
   <li data-answer="48">
@@ -542,8 +557,8 @@ for_two(lambda loaves: 4 * loaves + 5)   # 13</code></pre>
     <p data-if="5">It is not added. The second step works on what is already twice as wide.</p>
     <details><summary>Working</summary><p>2 × 3 = 6.</p></details>
   </li>
-  <li data-choices="Everything lands on one line|Everything is turned|Everything gets bigger, and nothing else" data-answer="1">
-    <p>A matrix sends [1, 0] to [2, 4], and [0, 1] to [1, 2]. What happens to the plane?</p>
+  <li data-choices="They all land on one line|They are all turned|They all move further out, and nothing else" data-answer="1">
+    <p>A matrix sends [1, 0] to [2, 4], and [0, 1] to [1, 2]. What happens to all the other points?</p>
     <p data-if="2">In a turn, the two arrows stay at a right angle. Compare the directions of [2, 4] and [1, 2].</p>
     <p data-if="3">Compare the directions of [2, 4] and [1, 2].</p>
     <details><summary>Working</summary><p>[2, 4] is twice [1, 2]. Both arrows lie on one line, so every mixture of them does, too. Different points land on the same place.</p></details>

@@ -2,7 +2,7 @@
 
 Ordered. One idea, then code it. Do not binge.
 
-## Before the exercises (~35 min)
+## Before the exercises (~20 min)
 
 - [ ] **3Blue1Brown, Essence of Linear Algebra — Ch 3, "Linear transformations
       and matrices"** (~11 min)
@@ -57,5 +57,5 @@ Ordered. One idea, then code it. Do not binge.
 without the animation. If you can't, rewatch. If you can, go and write the code.
 
 For this lesson specifically: no video will give you a feel for shapes. That
-comes from typing `X.shape` a hundred times in a REPL and being wrong about it
+comes from typing `X.shape` a hundred times at a Python prompt and being wrong about it
 twenty of them. Keep a Python prompt open the whole way through.

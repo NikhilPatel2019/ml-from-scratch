@@ -24,7 +24,7 @@
   <li data-for="transform"><strong>Squashing to fewer dimensions is still a transformation.</strong> A <code>(1, 2)</code> matrix turns every row into one number, and the shape of that answer is <code>(n, 1)</code> rather than <code>(n,)</code>.</li>
   <li data-for="rotation"><strong>Which way a rotation turns.</strong> Counter-clockwise is the convention, and getting it backwards sends <code>[1, 0]</code> to <code>[0, -1]</code>. The test says so in its message.</li>
   <li data-for="rotation"><strong>A rotation preserves every length.</strong> Checked with <code>np.linalg.norm</code> on six random vectors, because a matrix that turns things and also stretches them is not a rotation.</li>
-  <li data-for="rotation"><strong>45&#176; twice is 90&#176; once.</strong> Composition, one exercise early, and a good check that your matrix is a rotation rather than something that merely gets <code>[1, 0]</code> right.</li>
+  <li data-for="rotation"><strong>45&#176; twice is 90&#176; once.</strong> That is composition, one exercise early, and a good check that your matrix is a rotation rather than something that merely gets <code>[1, 0]</code> right.</li>
   <li data-for="compose forward"><strong>Order, in both exercises that have one.</strong> <code>compose</code> is tested against applying the two transformations one at a time, and the stack in exercise 7 is tested against layers applied in the order they are listed.</li>
   <li data-for="is_linear"><strong>A real Python <code>bool</code> from exercise 4.</strong> The same trap as 1.2 exercise 6: <code>np.all</code> hands you something that prints <code>True</code> and fails <code>is True</code>.</li>
 </ul>

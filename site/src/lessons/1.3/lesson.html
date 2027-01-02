@@ -87,7 +87,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 </table>
 </div>
 
-<p>The comma in <code>(3,)</code> is how Python writes a tuple with one thing in it. Count the opening brackets of the printed array, and you have the number of axes.</p>
+<p>The comma in <code>(3,)</code> is how Python writes a tuple with one thing in it. Print an array and count the brackets at the very start, before the first number. That is how many axes it has.</p>
 
 <div class="callout">
   <span class="lbl">A habit that saves hours</span>
@@ -166,7 +166,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
   <p>An operation that turns the numbers along an axis into a single number is a <strong>reduction</strong>. <code>sum</code>, <code>mean</code>, <code>max</code> and <code>min</code> are reductions, and they all follow the same rule.</p>
 </div>
 
-<p>For the bakery, <code>X.mean(axis=0)</code> is [31, 12, 4], the average day: 124 ÷ 4 = 31, 48 ÷ 4 = 12, and 16 ÷ 4 = 4. And <code>X.max(axis=1)</code> is [30, 28, 35, 31], the best-selling product’s number on each day.</p>
+<p>For the bakery, <code>X.max(axis=0)</code> is [35, 15, 7], the best day of each product. The average day is [31, 12, 4]: 124 ÷ 4 = 31, 48 ÷ 4 = 12, and 16 ÷ 4 = 4. And <code>X.max(axis=1)</code> is [30, 28, 35, 31], the best-selling product’s number on each day.</p>
 
 <p><strong>With more axes, nothing changes.</strong> Two weeks of such tables, one behind the other, have the shape (2, 4, 3): week, day, product. Collapse axis 0, and (4, 3) is left, both weeks together. Collapse axis 1, and (2, 3) is left, one total for each week and product. <code>axis=-1</code> is the last axis, however many there are.</p>
 
@@ -190,7 +190,7 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
     <details><summary>Working</summary><p>The shape is (3, 2). Strike out the 3, and two numbers are left: 1 + 2 + 6 = 9, and 5 + 4 + 3 = 12.</p></details>
   </li>
   <li data-answer="1000">
-    <p><code>P</code> holds 1000 pictures with 784 numbers each, so its shape is (1000, 784). How many numbers are in <code>P.mean(axis=1)</code>?</p>
+    <p><code>photos</code> holds 1000 pictures with 784 numbers each, so its shape is (1000, 784). How many numbers are in <code>photos.mean(axis=1)</code>?</p>
     <p data-if="784">That is what axis 0 would leave. Axis 1 is the one that disappears here.</p>
     <p data-if="1">That is without an <code>axis</code>. Here one axis is left.</p>
     <details><summary>Working</summary><p>Strike out 784, and 1000 is left: the average brightness of each picture.</p></details>
@@ -215,7 +215,7 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
 <p>How far was each day from the average day? Take [31, 12, 4] away from every row. The shapes are (4, 3) and (3,), and they are not equal. NumPy does it anyway:</p>
 
 <div class="codeblock">
-<pre><code>X                  average            X - average
+<pre><code>the table          average day        what is left
 
 [[30, 12, 5],      [31, 12, 4]        [[-1,  0,  1],
  [28, 15, 0],                          [-3,  3, -4],
@@ -313,7 +313,7 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
 
 <p>Line up (2, 2) and (2, 1). The last places are 2 and 1, so the 1 is stretched <em>across</em>. Now the 4 divides all of the first row, and the 10 all of the second.</p>
 
-<p><strong>When do you need it?</strong> When you reduce a table along its rows, and the result goes back into a sum with that same table. Go back to the picture in <a href="#1.3/2">Part 2</a>, press <code>keepdims</code>, and watch the shape.</p>
+<p><strong>When do you need it?</strong> When a reduction leaves one number for each row, and you then use those numbers on the same table. Dividing each row by its own total is one case. Go back to the picture in <a href="#1.3/2">Part 2</a>, press <code>keepdims</code>, and watch the shape.</p>
 
 <div class="callout">
   <span class="lbl">The same bug, in the training of a model</span>
@@ -350,7 +350,7 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
-  <p>The <strong>transpose</strong> of a matrix has the rows of the first as its columns. What was in row <i>i</i> and column <i>j</i> is now in row <i>j</i> and column <i>i</i>. It is written with a raised T, and in NumPy as <code>.T</code>.</p>
+  <p>The <strong>transpose</strong> of a matrix is the same table with its rows written as columns. What was in row <i>i</i> and column <i>j</i> is now in row <i>j</i> and column <i>i</i>. It is written with a raised T, and in NumPy as <code>.T</code>.</p>
   <tex block>(X^T)_{ij} = X_{ji}</tex>
 </div>
 
@@ -374,7 +374,7 @@ shape (2, 3)         shape (3, 2)</code></pre>
 
 <h2>Matrix multiplication</h2>
 
-<p>The bakery sells a loaf for 4 euros, a roll for 1 and a cake for 3. What did it earn on Monday? That is a dot product: 30 × 4 + 12 × 1 + 5 × 3 = 147. And it has a second price list, for the evening: 2, 1 and 1. Four days with two price lists make eight dot products, and one sign asks for all of them.</p>
+<p>The bakery sells a loaf for 4 euros, a roll for 1 and a cake for 3. What did it earn on Monday? That is a dot product: 30 × 4 + 12 × 1 + 5 × 3 = 147. And it has a second price list, for the evening: 2, 1 and 1. Put the two lists side by side, as the two columns of a table <i>P</i> with the shape (3, 2). Four days with two price lists make eight dot products, and one sign asks for all of them.</p>
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
@@ -400,6 +400,8 @@ shape (2, 3)         shape (3, 2)</code></pre>
 </div>
 
 <p><code>X @ prices</code> is [147, 127, 170, 148], what each day earned. This one line is how a whole table is scored at once, and exercise 7 needs it.</p>
+
+<p><strong>In books, a dot product often looks like this:</strong> <tex>a^T b</tex>. Maths treats a single vector as a table with one column. Its transpose is a table with one row, and a row times a column is one dot product. In NumPy a vector is a run of numbers, and <code>a @ b</code> needs no transpose.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: <code>*</code> instead of <code>@</code></span>
@@ -438,7 +440,7 @@ shape (2, 3)         shape (3, 2)</code></pre>
 
 <h3>Now put the two together</h3>
 
-<p>Suppose you want every row of a table dotted with every row of the <em>same</em> table. For four texts, that would be a (4, 4) table of how well each one matches each other one. <code>@</code> takes rows on the left and <em>columns</em> on the right, and your texts are rows on both sides. You know an operation that deals with that. Working out where it goes is exercise 5, and the shapes will tell you if you are right.</p>
+<p>Suppose you want every row of a table dotted with every row of the <em>same</em> table. For four texts, that would be a (4, 4) table of how well each one matches each other one. It is called the <strong>Gram matrix</strong>. <code>@</code> takes rows on the left and <em>columns</em> on the right, and your texts are rows on both sides. You know an operation that deals with that. Working out where it goes is exercise 5, and the shapes will tell you if you are right.</p>
 
 <h2>A new axis out of nothing</h2>
 
@@ -462,16 +464,18 @@ start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)
 
 <div class="tablewrap">
 <table>
-  <thead><tr><th></th><th>Which row</th><th>Minus which row</th><th>Place</th></tr></thead>
+  <thead><tr><th>The shape of</th><th>Which row</th><th>Minus which row</th><th>Place</th></tr></thead>
   <tbody>
-    <tr><td><code>X[:, None, :]</code></td><td class="num">3</td><td class="num">1</td><td class="num">2</td></tr>
-    <tr><td><code>X[None, :, :]</code>, and plain <code>X</code> counts as this too</td><td class="num">1</td><td class="num">3</td><td class="num">2</td></tr>
-    <tr><td>Stretched</td><td class="num">3</td><td class="num">3</td><td class="num">2</td></tr>
+    <tr><td>the rows you start from, with a new axis in the middle</td><td class="num">3</td><td class="num">1</td><td class="num">2</td></tr>
+    <tr><td>the rows you take away. This is plain <code>X</code>: a missing place on the left counts as 1</td><td class="num">1</td><td class="num">3</td><td class="num">2</td></tr>
+    <tr><td>the result, after stretching</td><td class="num">3</td><td class="num">3</td><td class="num">2</td></tr>
   </tbody>
 </table>
 </div>
 
 <div data-widget="pairs"></div>
+
+<p>A row minus itself leaves nothing. So there are zeros from the top left to the bottom right, and that line is called the <strong>diagonal</strong>.</p>
 
 <p>Press “distances”, and each little vector becomes one number. That collapses the last axis, and <code>axis=-1</code> is the name for it. How to get a length out of the numbers along an axis is exercise 2, and exercise 6 puts the two together.</p>
 
@@ -519,7 +523,7 @@ pages @ question      # array([1.  , 0.6 , 0.96])</code></pre>
 
 <h2>Why not use a loop?</h2>
 
-<p>A loop over the rows gives the same numbers. It asks Python to do a little work for each row: find it, check what it is, call a function, and keep the result. The array version asks once, and the rest runs in code that was compiled beforehand. It does not do less arithmetic. For ten thousand rows with a hundred numbers each, times one vector, a small laptop needed about 17 thousandths of a second with a loop over the rows, and about 0.6 with one <code>@</code>.</p>
+<p>A loop over the rows gives the same numbers. It asks Python to do a little work for each row: find it, check what it is, call a function, and keep the result. The array version asks once, and the rest runs in code that was compiled beforehand. It does not do less arithmetic. For ten thousand rows with a hundred numbers each, times one vector, a small laptop needed about 17 thousandths of a second with a loop over the rows, and about 0.6 thousandths with one <code>@</code>.</p>
 
 <p>The other reason is that it reads like the maths. <code>X @ w</code> is how the formula is written, too.</p>
 
@@ -552,7 +556,7 @@ np.sort(minutes)       # array([10, 30, 40])
 np.argsort(minutes)    # array([1, 2, 0])</code></pre>
 </div>
 
-<p>Read the second line as: the smallest is at place 1, the next at place 2, and the biggest at place 0. These are places to pick from, and not the rank of each number: the 40 comes first in the array, and it is the biggest. The order goes from small to large. A search wants the best score first, so think about what to do with that.</p>
+<p>Read the second line as: the smallest is at place 1, the next at place 2, and the biggest at place 0. These are places to pick from, and not the rank of each number. The answer starts with a 1, and that says nothing about the 40, which stands first in <code>minutes</code>. The 40 is the biggest of the three. The order goes from small to large. A search wants the best score first, so think about what to do with that.</p>
 
 <h2>One loop that is allowed</h2>
 
@@ -639,6 +643,6 @@ print(doubled)    # [6, 10, 16]</code></pre>
 
 <p>The next step, <strong>Implement</strong>, has seven functions. They turn the work of the last two lessons into work on whole tables, and none of them needs more than a few operations.</p>
 
-<p>Then a question to take with you. In this lesson, a matrix held your data. But the price list <i>P</i> did something else: it took in a day with three numbers and gave back two. What else can a table of numbers do to a vector? Lesson 1.4 reads a matrix as a machine that moves space.</p>
+<p>Then a question to take with you. In this lesson, a matrix held your data. But the two price lists did something else with a day: three numbers went in, and two came out, what the day earned at each price. What else can a table of numbers do to a vector? Lesson 1.4 reads a matrix as a machine that moves space.</p>
 
 </div>

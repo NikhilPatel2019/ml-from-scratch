@@ -117,8 +117,8 @@ Shapes matter because the same three numbers can have three of them:
 | (1, 3) | a table with one row | [[35, 9, 7]] | `X[2:3]` |
 | (3, 1) | a table with one column | [[35], [9], [7]] | Part 4 makes one |
 
-The comma in `(3,)` is how Python writes a tuple with one thing in it. Count the opening brackets of
-the printed array, and you have the number of axes.
+The comma in `(3,)` is how Python writes a tuple with one thing in it. Print an array and count the
+brackets at the very start, before the first number. That is how many axes it has.
 
 > **A habit that saves hours**
 >
@@ -211,8 +211,9 @@ The same for a small table, [[1, 2, 3], [4, 5, 6]], with the shape (2, 3):
 > An operation that turns the numbers along an axis into a single number is a **reduction**. `sum`,
 > `mean`, `max` and `min` are reductions, and they all follow the same rule.
 
-For the bakery, `X.mean(axis=0)` is [31, 12, 4], the average day: 124 ÷ 4 = 31, 48 ÷ 4 = 12, and
-16 ÷ 4 = 4. And `X.max(axis=1)` is [30, 28, 35, 31], the best-selling product’s number on each day.
+For the bakery, `X.max(axis=0)` is [35, 15, 7], the best day of each product. The average day is
+[31, 12, 4]: 124 ÷ 4 = 31, 48 ÷ 4 = 12, and 16 ÷ 4 = 4. And `X.max(axis=1)` is [30, 28, 35, 31], the
+best-selling product’s number on each day.
 
 **With more axes, nothing changes.** Two weeks of such tables, one behind the other, have the shape
 (2, 4, 3): week, day, product. Collapse axis 0, and (4, 3) is left, both weeks together. Collapse
@@ -243,8 +244,8 @@ print((rain > 10).all())    # False    not every day was
 
    </details>
 
-2. `P` holds 1000 pictures with 784 numbers each, so its shape is (1000, 784). How many numbers are
-   in `P.mean(axis=1)`?
+2. `photos` holds 1000 pictures with 784 numbers each, so its shape is (1000, 784). How many numbers
+   are in `photos.mean(axis=1)`?
 
    <details><summary>Working</summary>
 
@@ -278,7 +279,7 @@ How far was each day from the average day? Take [31, 12, 4] away from every row.
 (4, 3) and (3,), and they are not equal. NumPy does it anyway:
 
 ```
-X                  average            X - average
+the table          average day        what is left
 
 [[30, 12, 5],      [31, 12, 4]        [[-1,  0,  1],
  [28, 15, 0],                          [-3,  3, -4],
@@ -393,9 +394,9 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)
 Line up (2, 2) and (2, 1). The last places are 2 and 1, so the 1 is stretched *across*. Now the 4
 divides all of the first row, and the 10 all of the second.
 
-**When do you need it?** When you reduce a table along its rows, and the result goes back into a sum
-with that same table. Go back to the small table in [Part 2](#part-2-collapsing-an-axis), and look
-at its last two lines.
+**When do you need it?** When a reduction leaves one number for each row, and you then use those
+numbers on the same table. Dividing each row by its own total is one case. Go back to the small
+table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
 
 > **The same bug, in the training of a model**
 >
@@ -446,8 +447,9 @@ at its last two lines.
 
 > **Definition**
 >
-> The **transpose** of a matrix has the rows of the first as its columns. What was in row *i* and
-> column *j* is now in row *j* and column *i*. It is written with a raised T, and in NumPy as `.T`.
+> The **transpose** of a matrix is the same table with its rows written as columns. What was in row
+> *i* and column *j* is now in row *j* and column *i*. It is written with a raised T, and in NumPy as
+> `.T`.
 >
 > ```math
 > (X^T)_{ij} = X_{ji}
@@ -475,7 +477,8 @@ Nothing is worked out. The same numbers are read in another order.
 
 The bakery sells a loaf for 4 euros, a roll for 1 and a cake for 3. What did it earn on Monday? That
 is a dot product: 30 × 4 + 12 × 1 + 5 × 3 = 147. And it has a second price list, for the evening: 2,
-1 and 1. Four days with two price lists make eight dot products, and one sign asks for all of them.
+1 and 1. Put the two lists side by side, as the two columns of a table *P* with the shape (3, 2).
+Four days with two price lists make eight dot products, and one sign asks for all of them.
 
 > **Definition**
 >
@@ -519,6 +522,10 @@ row. With `prices = np.array([4, 1, 3])`:
 
 `X @ prices` is [147, 127, 170, 148], what each day earned. This one line is how a whole table is
 scored at once, and exercise 7 needs it.
+
+**In books, a dot product often looks like this:** $`a^T b`$. Maths treats a single vector as a
+table with one column. Its transpose is a table with one row, and a row times a column is one dot
+product. In NumPy a vector is a run of numbers, and `a @ b` needs no transpose.
 
 > **Common mistake: `*` instead of `@`**
 >
@@ -566,9 +573,10 @@ multiplications each. For the bakery that is 4 × 2 × 3 = 24.
 #### Now put the two together
 
 Suppose you want every row of a table dotted with every row of the *same* table. For four texts,
-that would be a (4, 4) table of how well each one matches each other one. `@` takes rows on the left
-and *columns* on the right, and your texts are rows on both sides. You know an operation that deals
-with that. Working out where it goes is exercise 5, and the shapes will tell you if you are right.
+that would be a (4, 4) table of how well each one matches each other one. It is called the **Gram
+matrix**. `@` takes rows on the left and *columns* on the right, and your texts are rows on both
+sides. You know an operation that deals with that. Working out where it goes is exercise 5, and the
+shapes will tell you if you are right.
 
 ### A new axis out of nothing
 
@@ -595,11 +603,11 @@ Let *X* hold three points, one in each row: [1, 5], [5, 2] and [6, 6]. Its shape
 every row minus every row, and each of those nine differences is a vector with two places. So the
 result needs three axes: which row, minus which row, and the two places.
 
-|  | Which row | Minus which row | Place |
+| The shape of | Which row | Minus which row | Place |
 |---|---|---|---|
-| `X[:, None, :]` | 3 | 1 | 2 |
-| `X[None, :, :]`, and plain `X` counts as this too | 1 | 3 | 2 |
-| Stretched | 3 | 3 | 2 |
+| the rows you start from, with a new axis in the middle | 3 | 1 | 2 |
+| the rows you take away. This is plain `X`: a missing place on the left counts as 1 | 1 | 3 | 2 |
+| the result, after stretching | 3 | 3 | 2 |
 
 All nine differences. In each one, the row on the left comes first, and the row at the top is taken away:
 
@@ -609,7 +617,8 @@ All nine differences. In each one, the row on the left comes first, and the row 
 | Row 1, [5, 2] | [4, −3] | [0, 0] | [−1, −4] |
 | Row 2, [6, 6] | [5, 1] | [1, 4] | [0, 0] |
 
-A row minus itself leaves nothing, so there are zeros from the top left to the bottom right.
+A row minus itself leaves nothing. So there are zeros from the top left to the bottom right, and
+that line is called the **diagonal**.
 
 You may want the distances, and then each little vector becomes one number: [−4, 3] becomes 5. That
 collapses the last axis, and `axis=-1` is the name for it. How to get a length out of the numbers
@@ -683,7 +692,7 @@ A loop over the rows gives the same numbers. It asks Python to do a little work 
 it, check what it is, call a function, and keep the result. The array version asks once, and the
 rest runs in code that was compiled beforehand. It does not do less arithmetic. For ten thousand
 rows with a hundred numbers each, times one vector, a small laptop needed about 17 thousandths of a
-second with a loop over the rows, and about 0.6 with one `@`.
+second with a loop over the rows, and about 0.6 thousandths with one `@`.
 
 The other reason is that it reads like the maths. `X @ w` is how the formula is written, too.
 
@@ -721,9 +730,10 @@ np.argsort(minutes)    # array([1, 2, 0])
 ```
 
 Read the second line as: the smallest is at place 1, the next at place 2, and the biggest at
-place 0. These are places to pick from, and not the rank of each number: the 40 comes first in the
-array, and it is the biggest. The order goes from small to large. A search wants the best score
-first, so think about what to do with that.
+place 0. These are places to pick from, and not the rank of each number. The answer starts with a 1,
+and that says nothing about the 40, which stands first in `minutes`. The 40 is the biggest of the
+three. The order goes from small to large. A search wants the best score first, so think about what
+to do with that.
 
 ### One loop that is allowed
 

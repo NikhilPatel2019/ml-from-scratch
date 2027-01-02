@@ -18,12 +18,11 @@ that 3Blue1Brown was describing something else — this is the something else.
 - [ ] **3Blue1Brown — Ch 4, "Matrix multiplication as composition"** (~10 min)
       Watch this before exercise 6, not after. It is the same point the
       exercise makes, animated: doing one transformation and then another is
-      itself a transformation, so there is a single matrix for the pair, and
-      the order of the product reads backwards from the order of the actions.
+      itself a transformation, so there is a single matrix for the pair.
 
 ## While you work
 
-- [ ] **Keep a REPL open with a 2x2 matrix and the four corners of a square.**
+- [ ] **Keep a Python prompt open with a 2x2 matrix and the four corners of a square.**
       Every claim in this lesson can be checked in three lines. The point of
       exercise 5 is not the trigonometry; it is that you can draw a rotation
       and then confirm the drawing.
@@ -43,8 +42,8 @@ that 3Blue1Brown was describing something else — this is the something else.
 
 - [ ] **3Blue1Brown — "But what is a neural network?"** (~19 min)
       https://www.3blue1brown.com/topics/neural-networks
-      Only after exercise 7. You will recognise what he draws as circles and
-      arrows: it is a matrix, a bias and a squashing function, and you will
+      Only after exercise 7. You will recognise the circles and arrows in
+      it: they are a matrix, a bias and a squashing function, and you will
       have written two of the three. This is the video that makes the diagrams
       stop being decoration.
 

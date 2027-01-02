@@ -17,8 +17,8 @@
    moves every row, and say what shape comes out. Then say what goes wrong if
    you write the other order.
 
-4. State the two rules that make a function linear. Which one does
-   `f(v) = M @ v + c` break, and what happens to the origin under it?
+4. State the two rules that make a function linear. Which of them
+   does `f(v) = M @ v + c` break, and what happens to the origin under it?
 
 5. Why is a neural network layer affine rather than linear? Does that matter
    for anything you did in this lesson?
@@ -29,7 +29,7 @@
 7. Give two transformations you can picture where doing them in the other order
    gives a different answer. Say where a specific point ends up in each case.
 
-8. Ten linear layers with nothing between them are equivalent to how many
+8. Ten layers with nothing between them are equivalent to how many
    layers? Say why in one sentence, using the word "composition".
 
 9. What does `tanh` between the layers change, in terms of the answer to
