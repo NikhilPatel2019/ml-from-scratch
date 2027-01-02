@@ -6,8 +6,8 @@
 <ul hidden>
   <li data-for="distance_loop"><strong>Distance is symmetric.</strong> <code>distance(a, b)</code> must equal <code>distance(b, a)</code>. The other order changes the sign of every difference, and squaring takes the signs away again.</li>
   <li data-for="distance"><strong>Exercise 2 must agree with exercise 1.</strong> Two implementations of the same idea, checked against each other on the same input. If they disagree, one of them is wrong and you get to find out which.</li>
-  <li data-for="angle_between"><strong>Scaling must not change an angle.</strong> <code>angle_between([2,2], [10,10])</code> is zero. If your answer moves when a vector gets longer, you have not divided out the magnitudes.</li>
-  <li data-for="project"><strong>The projection must point along b.</strong> The test checks that the result and <code>b</code> lie on one line, with a little room for rounding.</li>
+  <li data-for="angle_between"><strong>Scaling must not change an angle.</strong> <code>angle_between([2,2], [10,10])</code> is zero, with a little room for rounding. If your answer moves when a vector gets longer, you have not divided out the magnitudes.</li>
+  <li data-for="project"><strong>The projection must lie on the line through b.</strong> The test checks that, with a little room for rounding. When the angle is more than 90°, the projection points the other way.</li>
   <li data-for="reject"><strong>project + reject must reconstruct a.</strong> The two pieces are a decomposition, so they must add back to what you started with. This is checked on random vectors in six dimensions, where you cannot eyeball it.</li>
   <li data-for="reject"><strong>The rejection must be perpendicular to b.</strong> Measured with a dot product, with a little room for rounding.</li>
 </ul>

@@ -20,7 +20,7 @@
 
 <h2>A matrix times a vector, read as columns</h2>
 
-<p>Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf.</p>
+<p>Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf. (They are made up for easy sums. Do not bake from them.)</p>
 
 <div class="tablewrap">
 <table>
@@ -64,7 +64,7 @@
 
 <h3>What the shape says now</h3>
 
-<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first. That is for a vector on the right of the matrix, as in <code>M @ v</code>. In lesson 1.3 the days stood on the left of the price lists, and then the shape reads the other way round.</p>
+<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first. That is for a vector on the right of the matrix, as in <code>M @ v</code>. In lesson 1.3 the price lists had the shape (3, 2) as well, and there three numbers went in and two came out. The day stood on the left, and then the shape reads the other way round.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: mixing the rows</span>
@@ -120,7 +120,7 @@
 
 <div data-widget="basislab"></div>
 
-<p>Whatever you do, the lines stay straight, they stay parallel, and the gaps between them stay equal. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
+<p>Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between them stay equal. The one exception is when both arrows end on one line. Then the whole grid falls onto it. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
 
 <h3>Two ways to write the landing places down</h3>
 
@@ -181,7 +181,7 @@
 
 <div data-widget="straight"></div>
 
-<p><strong>One failure proves it, and one success does not.</strong> “Drop the minus” passes when both arrows point the same way, and fails on other pairs. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
+<p><strong>One failure proves that a function is not linear. One success does not prove that it is.</strong> “Drop the minus” fails when a place has one number above zero and one below, such as the 2 and the −1. On every other pair it passes. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
 
 <p><strong>And it takes both rules.</strong> The <strong>median</strong> of three numbers is the one in the middle when you sort them. Double all three, and the median doubles. That works for every <i>s</i>, so the second rule holds. But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the median 10. The median is not linear, and only the first rule shows it.</p>
 
@@ -230,7 +230,14 @@ rng.normal()            # 0.10490011715303971
 np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 </div>
 
-<p>Choose the number <i>s</i> with care. <i>s</i> = 0 finds a shift, as you saw with the delivery. But it finds nothing else: the function that squares every number passes it, and passes <i>s</i> = 1 as well. Try <i>s</i> = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.</p>
+<p>How much room? If you say nothing, about one part in a hundred thousand of the number. You can also set it yourself: <code>atol</code> is a fixed amount, and <code>rtol</code> is a share of the number. Here 7.001 is meant to be 7, and a thousandth is close enough:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.allclose([7.001], [7])                       # False
+np.allclose([7.001], [7], rtol=0, atol=0.01)    # True</code></pre>
+</div>
+
+<p>Choose the number <i>s</i> with care. <i>s</i> = 0 finds a shift, as you saw with the delivery. But it finds little else: the function that squares every number passes it, and passes <i>s</i> = 1 as well. Try <i>s</i> = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.</p>
 
 <ol class="practice">
   <li data-choices="f(x) = 3x|f(x) = 3x + 1|f(x) = x × x" data-answer="1">
@@ -293,7 +300,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <p>That gives you the first column of every rotation. For the second one, think about [0, 1]. It starts a quarter of a turn further along the same circle. Everything turns by the same angle, so it is still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° first, where every number is 0, 1 or −1, and then for any angle. That is exercise 5.</p>
 
-<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. Forget that, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is rounded:</p>
+<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. <code>np.radians</code> turns degrees into radians, so <code>np.radians(180)</code> gives 3.141592653589793. Forget to convert, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is rounded:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">np.cos(np.pi / 2)      # 6.123233995736766e-17</code></pre>
@@ -309,7 +316,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
     <details><summary>Working</summary><p>[1, 0] goes to [4, 0], and [0, 1] goes to [0, 0.5]. As columns, that is [[4, 0], [0, 0.5]].</p></details>
   </li>
   <li data-answer="0.5, 0.87">
-    <p>Turn [1, 0] counter-clockwise by 60°. Where does it land? Two decimals are enough.</p>
+    <p>Turn [1, 0] counter-clockwise by 60°. Where does it land? Use a calculator that is set to degrees. Two decimals are enough.</p>
     <p data-if="0.87, 0.5">That is 30°. At 60° it is higher than it is far across.</p>
     <p data-if="-0.95, -0.30">Your calculator took 60 for radians.</p>
     <details><summary>Working</summary><p>[cos 60°, sin 60°] = [0.5, 0.866].</p></details>
@@ -352,11 +359,11 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 </table>
 </div>
 
-<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down the products it allows: each of the two as it is or transposed, in both orders. Exactly one of them has the shape (n, d_out), and that is exercise 2.</p>
+<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down the products it allows: each of the two as it is or transposed, in both orders. With these numbers, exactly one of them has the shape (10, 3). That is exercise 2.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: trying until it runs</span>
-  <p>If <i>M</i> is square, more than one of them runs, and even the shape is right. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with a matrix that is not square, and with one row that you have worked out by hand.</p>
+  <p>With other numbers, more than one of them runs, and even the shape is right. It happens when <i>M</i> is square. It also happens when there are as many rows of data as numbers that come out, such as three orders with this matrix. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with three different sizes, such as four orders, and with one row that you have worked out by hand.</p>
 </div>
 
 <h2>One move after another</h2>
@@ -382,7 +389,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <div data-widget="order"></div>
 
-<p>You do not have to follow arrows each time. The single matrix is the matrix product of the two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the first move takes <code>d_in</code> numbers to <code>k</code> numbers, and the second takes those <code>k</code> to <code>d_out</code>. Then their shapes are <code>(k, d_in)</code> and <code>(d_out, k)</code>. Only one order puts the two <code>k</code>s beside each other. That is exercise 6, and you can check your answer against the example above.</p>
+<p>You do not have to follow arrows each time. The landing places after the first move are vectors, and the second move takes each of them further. So you need every column of one matrix moved by the other. A matrix product does that, all the columns at once. The single matrix is the product of the two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the first move takes <code>d_in</code> numbers to <code>k</code> numbers, and the second takes those <code>k</code> to <code>d_out</code>. Then their shapes are <code>(k, d_in)</code> and <code>(d_out, k)</code>. Only one order puts the two <code>k</code>s beside each other. That is exercise 6, and you can check your answer against the example above.</p>
 
 <p>Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it makes a difference.</p>
 
@@ -482,7 +489,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 <figcaption>Across is <i>x</i>, and up is the number after layer 2. The bend is where layer 1 gives zero.</figcaption>
 </figure>
 
-<p>No single straight line can do that. It stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is a common one. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
+<p>No single straight line can do that. With the cut, the line stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is a common one. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
 
 <ol class="practice">
   <li data-answer="48">
@@ -577,6 +584,6 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <p>The next step, <strong>Implement</strong>, has seven functions. The first mixes columns by hand, and the last runs a whole stack of layers. In between you build a rotation from two arrows.</p>
 
-<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For the flat picture in the last question, no. What makes the difference is the subject of the next lesson.</p>
+<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For a matrix that puts everything on one line, no. What makes the difference is the subject of the next lesson.</p>
 
 </div>

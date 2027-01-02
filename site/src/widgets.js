@@ -1050,7 +1050,7 @@ var Widgets = (function () {
       line.appendChild(out);
 
       var words = op === "all"
-        ? "Both axes named, so both disappear."
+        ? "No axis named, so all of them disappear."
         : "axis " + op + " named, so the " + (op === 0 ? n : d) + " " +
           (keep ? "shrinks to 1 instead of disappearing." : "disappears.");
       line.appendChild(el("span", "why", words));
@@ -1423,7 +1423,7 @@ var Widgets = (function () {
     ctrls.appendChild(el("span", "ctrl-label", "send them to"));
     [
       ["start", START, "Three arrows, three columns. The cube is every point you can reach with between 0 and 1 of each arrow."],
-      ["stretch", [[1.5, 0, 0], [0, 1, 0], [0, 0, 2]], "Each arrow grew along its own direction, and the cube became a box."],
+      ["stretch", [[1.5, 0, 0], [0, 1, 0], [0, 0, 2]], "Two arrows grew, one stayed as it was, and the cube became a box."],
       ["turn", [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], "The third arrow stayed where it was. It is the axle everything else turned around.", true],
       ["lean", [[1, 0, 0], [0, 1, 0], [1, 0, 1]], "The floor did not move. Everything above it slid sideways, more the higher it was."],
       ["flatten", [[1, 0, 0], [0, 1, 0], [1, 1, 0]], "The third arrow landed on the floor, so the cube did too. All the height is gone, and no matrix can bring it back: many points landed on the same one."],
@@ -2207,7 +2207,7 @@ var Widgets = (function () {
     var lined = el("div", "lined"), work = el("div", "stretch-row"), say = el("p", "map-say");
     say.setAttribute("aria-live", "polite");
     [top, row, lined, work, say].forEach(function (n) { f.body.appendChild(n); });
-    foot(f.root, [b("Try this: "), "on the 2 × 3 table, find the one that fails, and say why before you read it. Then take the 3 × 3 table, and compare the first and the fourth. Both run."]);
+    foot(f.root, [b("Try this: "), "on the 2 × 3 table, find the two that fail, and say why before you read it. Then take the 3 × 3 table, and compare the first and the fourth. Both run."]);
     function draw() {
       var n = size + 2, o = others[on], shape = [n, 3], small = o[1], i, j;
       pressed(sizes, size); pressed(pills, on);

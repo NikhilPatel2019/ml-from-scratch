@@ -20,11 +20,11 @@
 <p>Choose before you read on. A guess is enough.</p>
 
 <ol class="practice">
-  <li data-choices="b|c|It depends on what the numbers mean" data-answer="3">
-    <p>Which of the two is more like <i>a</i>?</p>
-    <p data-if="1">It has the same mix: twice as much “match” as “vote”. But draw the three as points, and <i>b</i> is the far one. On a map, that would count.</p>
-    <p data-if="2">As a point it is the closer one. But <i>a</i> has more “match” than “vote”, and <i>c</i> has it the other way round.</p>
-    <details><summary>Working</summary><p>There are two questions here. “How far apart are they?” is about <strong>distance</strong>, and <i>c</i> wins. “Do they point the same way?” is about the <strong>angle</strong>, and <i>b</i> wins. This lesson measures both, and <a href="#1.2/3">Part 3</a> says how to choose.</p></details>
+  <li data-choices="b is nearer, and c has the same mix|c is nearer, and b has the same mix|b is nearer, and it has the same mix" data-answer="2">
+    <p>Draw the three articles as points. Which of the two others is nearer to <i>a</i>, and which has the same mix of words as <i>a</i>?</p>
+    <p data-if="1">It is the other way round. From [2, 1] it is a long way to [8, 4], and a short one to [1, 3].</p>
+    <p data-if="3">The mix is right: twice as much “match” as “vote”. But as a point, <i>b</i> is the far one.</p>
+    <details><summary>Working</summary><p>There are two questions here, and they have different answers. “How far apart are they?” is about <strong>distance</strong>, and <i>c</i> wins. “Do they point the same way?” is about the <strong>angle</strong>, and <i>b</i> wins. This lesson measures both, and <a href="#1.2/3">Part 3</a> says how to choose.</p></details>
   </li>
 </ol>
 
@@ -156,7 +156,7 @@
 </table>
 </div>
 
-<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it. Making each flat 1 long is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.</p>
+<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it. Normalising each flat is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.</p>
 
 <div class="part">Angle</div>
 
@@ -187,7 +187,7 @@
 
 <p><strong>Why there is only one answer.</strong> As two arrows open from 0° to 180°, the cosine falls all the way and never turns back. So each cosine belongs to one angle.</p>
 
-<p>In the picture, <i>b</i> points straight up, and <i>a</i> turns away from it. The cosine is how far <i>a</i> reaches along <i>b</i>, so here it is the height of its tip:</p>
+<p>In the picture, <i>b</i> points straight up, and <i>a</i> turns away from it. Both are 1 long. Then the cosine is how far <i>a</i> reaches along <i>b</i>, and here that is the height of its tip:</p>
 
 <div data-widget="cosine"></div>
 
@@ -335,7 +335,7 @@
 
 <p>At 60° the two arrows and the gap between them make a triangle with three equal sides, so the distance is 1. At 90° it is √(1 + 1) ≈ 1.41.</p>
 
-<p>That is why search systems often store vectors already normalised. A store that is made for this kind of search is called a <strong>vector database</strong>. They can look for the smallest distance or for the largest dot product, whichever they do faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
+<p>Search systems often store vectors already normalised. Then a cosine is only a dot product, and there is nothing to divide. A store that is made for this kind of search is called a <strong>vector database</strong>. And because the order is the same, it can look for the smallest distance or for the largest dot product, whichever it does faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
 
 <h2>Nearest neighbours</h2>
 
@@ -425,7 +425,7 @@
   <li><strong>Go that far.</strong> 4.47 steps of length 1 along the road: [4.47 × 0.894, 4.47 × 0.447] ≈ [4, 2].</li>
 </ol>
 
-<p>The second step gives a number, how long the shadow is. The third turns it into a vector, where the shadow ends. A projection is the vector.</p>
+<p>The second step gives a number, how far along the road the shadow ends. It is below zero when the shadow falls behind. The third step turns it into a vector, the place where the shadow ends. A projection is the vector.</p>
 
 <h2>Finding it without a root</h2>
 
@@ -530,9 +530,9 @@
 <h2>Where you will meet it again</h2>
 
 <ul>
-  <li><strong>Fitting a model.</strong> Trying every slope in lesson 1.0 moved the vector of predictions along a straight line in six dimensions. The best slope is at the point of that line nearest to the real values. There, the step from the predictions to the real values is at a right angle to the line, like the way to the house. This is the idea behind <strong>least squares</strong>.</li>
+  <li><strong>Fitting a model.</strong> In lesson 1.0 you tried one slope after another, and left the height alone. One more of slope adds the same six numbers to the predictions every time. So the vector of predictions moves along a straight line, in six dimensions. The best slope is at the point of that line nearest to the real values. There, the step from the predictions to the real values is at a right angle to the line, like the way to the house. This is the idea behind <strong>least squares</strong>.</li>
   <li><strong>Making data smaller.</strong> PCA replaces many features by a few projections, and chooses the directions that leave the least behind.</li>
-  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. In 2016, people took a direction that stood for gender out of word embeddings, and the bias they measured fell. In 2019, others showed that the same words were still each other’s neighbours, so most of the bias was still there.</li>
+  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. In 2016, people took a direction that stood for gender out of word embeddings. The names of jobs then leaned less towards men or women. In 2019, others showed that the same words were still each other’s neighbours, so most of the leaning was still there.</li>
 </ul>
 
 <div class="part">In Python</div>
@@ -586,6 +586,8 @@ np.degrees(2.0944)       # 120.0002806121996              and in degrees
 np.cos(60)               # -0.9524129804151563    the cosine of 60 radians</code></pre>
 </div>
 
+<p>When you type such a line at the Python prompt, NumPy 2 shows <code>np.float64(2.0943951023931957)</code>. That is NumPy’s own kind of decimal number, and the number inside is what counts. The comments here show only that.</p>
+
 <p><code>np.clip</code> pushes numbers that are too low or too high back to the nearest allowed one. Here the allowed marks go from 0 to 100:</p>
 
 <div class="codeblock">
@@ -605,7 +607,7 @@ np.arccos(1.0000000000000002)     # nan
 # RuntimeWarning: invalid value encountered in arccos</code></pre>
 </div>
 
-<p>No angle has a cosine above 1, so the answer is <code>nan</code>, “not a number”. Two equal vectors are the easiest case there is, and it fails. You have seen the tool that brings a number back into its allowed range. Use it before you ask for the angle, because afterwards there is only the <code>nan</code>.</p>
+<p>No angle has a cosine above 1, so the answer is <code>nan</code>, “not a number”. Two equal vectors are the easiest case there is, and with [1, 1, 1] it fails. With [3, 4] it works, so one try that works proves nothing. You have seen the tool that brings a number back into its allowed range. Use it before you ask for the angle, because afterwards there is only the <code>nan</code>.</p>
 
 <p><strong>2. An angle that is almost 0.</strong> The angle between [2, 1] and [8, 4] is 0°. Python may say 0.0000012°. It depends on the order in which you divide. The cosine was off in its last digit, and near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in <a href="#1.2/2">Part 2</a>. Bringing the cosine back into its range does not help here. There are other formulas that are good near 0°, but with an arccosine, never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.</p>
 
@@ -615,7 +617,7 @@ np.arccos(1.0000000000000002)     # nan
 <pre><code class="language-python">np.dot([0.1, 0.3], [3, -1])     # 5.551115123125783e-17</code></pre>
 </div>
 
-<p>The <code>e-17</code> moves the point 17 places to the left: 0.00000000000000005551. That is 0 for every purpose, and <code>== 0</code> says <code>False</code>.</p>
+<p>The <code>e-17</code> moves the point 17 places to the left: 0.00000000000000005551. For vectors of this size that is 0 for every purpose, and <code>== 0</code> says <code>False</code>.</p>
 
 <h2>Close enough, on purpose</h2>
 
@@ -626,7 +628,7 @@ np.arccos(1.0000000000000002)     # nan
 
 <div class="tablewrap">
 <table>
-  <thead><tr><th>Tolerance</th><th>The right angle above, 0.00000000000000005551</th><th>[1, 0.05] and [0, 1], at about 87°</th></tr></thead>
+  <thead><tr><th>Tolerance</th><th>The right angle above. The dot product is 0.00000000000000005551</th><th>[1, 0.05] and [0, 1], at about 87°. The dot product is 0.05</th></tr></thead>
   <tbody>
     <tr><td class="num">1e-20</td><td>refused, and it is a right angle</td><td>refused</td></tr>
     <tr><td class="num">1e-9</td><td>accepted</td><td>refused</td></tr>
@@ -635,13 +637,15 @@ np.arccos(1.0000000000000002)     # nan
 </table>
 </div>
 
+<p>What is compared with the tolerance is the dot product, and not the degrees.</p>
+
 <p>“On either side” matters. −5 is less than 0.2, and it is a long way from 0. What has to be small is the size of the number without its sign, and <code>abs(-5)</code> gives 5.</p>
 
-<p><strong>One tolerance does not fit every size.</strong> [0.000001, 0.000001] and [0.000001, 0] are at 45°, and their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a right angle. When the vectors can be very long or very short, test the cosine, which has the lengths divided out.</p>
+<p><strong>One tolerance does not fit every size.</strong> [0.000001, 0.000001] and [0.000001, 0] are at 45°, and their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a right angle. When the vectors can be very long or very short, test the cosine, which has the lengths divided out. Exercise 6 is the simpler test, on the dot product itself. That one also has an answer for a vector of zeros, which has no cosine, because you would divide by 0.</p>
 
 <h2>True, and NumPy’s own True</h2>
 
-<p>Compare a number that came out of NumPy, and the answer is NumPy’s own kind of <code>True</code>. It prints almost the same, and <code>is True</code> says that it is something else:</p>
+<p>Compare a number that came out of NumPy, and the answer is NumPy’s own kind of <code>True</code>. It prints almost the same, and <code>is True</code> says that it is something else. <code>==</code> asks whether two things have the same value, and <code>is</code> asks whether they are the very same thing:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">warm = np.max(np.array([12.5, 20.1])) &gt; 15
@@ -726,7 +730,7 @@ bool(warm) is True    # True</code></pre>
 
 <h2>Next</h2>
 
-<p>The next step, <strong>Implement</strong>, has seven small functions for you to write. The last one searches a library by distance, and it can find something other than your search from lesson 1.1.</p>
+<p>The next step, <strong>Implement</strong>, has seven small functions for you to write. The last one searches a library by distance. On the same library, it can give another answer than the search you wrote in lesson 1.1.</p>
 
 <p>Then a question to take with you. All the way through, you compared one vector with one other. A library has a million of them, and a loop in Python would visit them one at a time. Can you write the sum once, for all of them? Lesson 1.3 puts the vectors into one table, and works on the whole table.</p>
 

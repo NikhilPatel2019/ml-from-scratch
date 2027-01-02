@@ -25,13 +25,15 @@ Choose before you read on. A guess is enough.
 
 **Practice**
 
-1. Which of the two is more like *a*? *b / c / It depends on what the numbers mean*
+1. Draw the three articles as points. Which of the two others is nearer to *a*, and which has the
+   same mix of words as *a*? *b is nearer, and c has the same mix / c is nearer, and b has the same
+   mix / b is nearer, and it has the same mix*
 
    <details><summary>Working</summary>
 
-   There are two questions here. “How far apart are they?” is about **distance**, and *c* wins. “Do
-   they point the same way?” is about the **angle**, and *b* wins. This lesson measures both, and [Part
-   3](#part-3-which-one-to-use) says how to choose.
+   There are two questions here, and they have different answers. “How far apart are they?” is about
+   **distance**, and *c* wins. “Do they point the same way?” is about the **angle**, and *b* wins. This
+   lesson measures both, and [Part 3](#part-3-which-one-to-use) says how to choose.
 
    </details>
 
@@ -179,8 +181,8 @@ Two flats are compared with yours, in square metres and rooms. Yours is [80, 3].
 
 Nothing about the flats changed, and another one is the nearest now. A distance adds up all the
 places as if one step in each meant the same. When the places have different units, put them on a
-similar scale first. That is **feature scaling**, and a lesson in phase 2 does it. Making each flat
-1 long is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.
+similar scale first. That is **feature scaling**, and a lesson in phase 2 does it. Normalising each
+flat is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.
 
 ## Part 2: angle
 
@@ -216,9 +218,7 @@ backwards: which angle has this cosine?
 **Why there is only one answer.** As two arrows open from 0° to 180°, the cosine falls all the way
 and never turns back. So each cosine belongs to one angle.
 
-And it does not fall evenly.
-
-One degree more does not always cost the same:
+And it does not fall evenly:
 
 | From | To | The cosine falls by |
 |---|---|---|
@@ -387,9 +387,10 @@ the other, the further apart the two tips are. Up to half a turn, nothing turns 
 At 60° the two arrows and the gap between them make a triangle with three equal sides, so the
 distance is 1. At 90° it is √(1 + 1) ≈ 1.41.
 
-That is why search systems often store vectors already normalised. A store that is made for this
-kind of search is called a **vector database**. They can look for the smallest distance or for the
-largest dot product, whichever they do faster, and get the same list. `stretch.py` has you check it
+Search systems often store vectors already normalised. Then a cosine is only a dot product, and
+there is nothing to divide. A store that is made for this kind of search is called a **vector
+database**. And because the order is the same, it can look for the smallest distance or for the
+largest dot product, whichever it does faster, and get the same list. `stretch.py` has you check it
 on 200 vectors, and then find the reason on paper.
 
 ### Nearest neighbours
@@ -518,8 +519,9 @@ its dot product is five times as big, too. That is all you need:
 2. **How far along the road?** That is the dot product of *a* with it: 3 × 0.894 + 4 × 0.447 ≈ 4.47.
 3. **Go that far.** 4.47 steps of length 1 along the road: [4.47 × 0.894, 4.47 × 0.447] ≈ [4, 2].
 
-The second step gives a number, how long the shadow is. The third turns it into a vector, where the
-shadow ends. A projection is the vector.
+The second step gives a number, how far along the road the shadow ends. It is below zero when the
+shadow falls behind. The third step turns it into a vector, the place where the shadow ends. A
+projection is the vector.
 
 ### Finding it without a root
 
@@ -648,16 +650,17 @@ most, and reports it as a share like this one.
 
 ### Where you will meet it again
 
-- **Fitting a model.** Trying every slope in lesson 1.0 moved the vector of predictions along a
-  straight line in six dimensions. The best slope is at the point of that line nearest to the real
-  values. There, the step from the predictions to the real values is at a right angle to the line,
-  like the way to the house. This is the idea behind **least squares**.
+- **Fitting a model.** In lesson 1.0 you tried one slope after another, and left the height alone.
+  One more of slope adds the same six numbers to the predictions every time. So the vector of
+  predictions moves along a straight line, in six dimensions. The best slope is at the point of that
+  line nearest to the real values. There, the step from the predictions to the real values is at a
+  right angle to the line, like the way to the house. This is the idea behind **least squares**.
 - **Making data smaller.** PCA replaces many features by a few projections, and chooses the
   directions that leave the least behind.
 - **Removing one direction.** Take the projection away and keep the rejection, and nothing along
   that direction is left. In 2016, people took a direction that stood for gender out of word
-  embeddings, and the bias they measured fell. In 2019, others showed that the same words were still
-  each other’s neighbours, so most of the bias was still there.
+  embeddings. The names of jobs then leaned less towards men or women. In 2019, others showed that
+  the same words were still each other’s neighbours, so most of the leaning was still there.
 
 ## Part 5: in Python
 
@@ -714,6 +717,10 @@ np.degrees(2.0944)       # 120.0002806121996              and in degrees
 np.cos(60)               # -0.9524129804151563    the cosine of 60 radians
 ```
 
+When you type such a line at the Python prompt, NumPy 2 shows `np.float64(2.0943951023931957)`. That
+is NumPy’s own kind of decimal number, and the number inside is what counts. The comments here show
+only that.
+
 `np.clip` pushes numbers that are too low or too high back to the nearest allowed one. Here the
 allowed marks go from 0 to 100:
 
@@ -737,8 +744,9 @@ np.arccos(1.0000000000000002)     # nan
 ```
 
 No angle has a cosine above 1, so the answer is `nan`, “not a number”. Two equal vectors are the
-easiest case there is, and it fails. You have seen the tool that brings a number back into its
-allowed range. Use it before you ask for the angle, because afterwards there is only the `nan`.
+easiest case there is, and with [1, 1, 1] it fails. With [3, 4] it works, so one try that works
+proves nothing. You have seen the tool that brings a number back into its allowed range. Use it
+before you ask for the angle, because afterwards there is only the `nan`.
 
 **2. An angle that is almost 0.** The angle between [2, 1] and [8, 4] is 0°. Python may say
 0.0000012°. It depends on the order in which you divide. The cosine was off in its last digit, and
@@ -753,8 +761,8 @@ Allow a little, or look at the cosine instead.
 np.dot([0.1, 0.3], [3, -1])     # 5.551115123125783e-17
 ```
 
-The `e-17` moves the point 17 places to the left: 0.00000000000000005551. That is 0 for every
-purpose, and `== 0` says `False`.
+The `e-17` moves the point 17 places to the left: 0.00000000000000005551. For vectors of this size
+that is 0 for every purpose, and `== 0` says `False`.
 
 ### Close enough, on purpose
 
@@ -763,11 +771,13 @@ purpose, and `== 0` says `False`.
 > A **tolerance** is how far from the exact answer you are willing to accept. Instead of “is it 0?”,
 > ask “is it less than the tolerance away from 0?”, on either side.
 
-| Tolerance | The right angle above, 0.00000000000000005551 | [1, 0.05] and [0, 1], at about 87° |
+| Tolerance | The right angle above. The dot product is 0.00000000000000005551 | [1, 0.05] and [0, 1], at about 87°. The dot product is 0.05 |
 |---|---|---|
 | 1e-20 | refused, and it is a right angle | refused |
 | 1e-9 | accepted | refused |
 | 0.2 | accepted | accepted, and it is not a right angle |
+
+What is compared with the tolerance is the dot product, and not the degrees.
 
 “On either side” matters. −5 is less than 0.2, and it is a long way from 0. What has to be small is
 the size of the number without its sign, and `abs(-5)` gives 5.
@@ -775,12 +785,14 @@ the size of the number without its sign, and `abs(-5)` gives 5.
 **One tolerance does not fit every size.** [0.000001, 0.000001] and [0.000001, 0] are at 45°, and
 their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a
 right angle. When the vectors can be very long or very short, test the cosine, which has the lengths
-divided out.
+divided out. Exercise 6 is the simpler test, on the dot product itself. That one also has an answer
+for a vector of zeros, which has no cosine, because you would divide by 0.
 
 ### True, and NumPy’s own True
 
 Compare a number that came out of NumPy, and the answer is NumPy’s own kind of `True`. It prints
-almost the same, and `is True` says that it is something else:
+almost the same, and `is True` says that it is something else. `==` asks whether two things have the
+same value, and `is` asks whether they are the very same thing:
 
 ```python
 warm = np.max(np.array([12.5, 20.1])) > 15

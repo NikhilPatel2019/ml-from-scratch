@@ -3564,11 +3564,11 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 <p>Choose before you read on. A guess is enough.</p>
 
 <ol class="practice">
-  <li data-choices="b|c|It depends on what the numbers mean" data-answer="3">
-    <p>Which of the two is more like <i>a</i>?</p>
-    <p data-if="1">It has the same mix: twice as much “match” as “vote”. But draw the three as points, and <i>b</i> is the far one. On a map, that would count.</p>
-    <p data-if="2">As a point it is the closer one. But <i>a</i> has more “match” than “vote”, and <i>c</i> has it the other way round.</p>
-    <details><summary>Working</summary><p>There are two questions here. “How far apart are they?” is about <strong>distance</strong>, and <i>c</i> wins. “Do they point the same way?” is about the <strong>angle</strong>, and <i>b</i> wins. This lesson measures both, and <a href="#1.2/3">Part 3</a> says how to choose.</p></details>
+  <li data-choices="b is nearer, and c has the same mix|c is nearer, and b has the same mix|b is nearer, and it has the same mix" data-answer="2">
+    <p>Draw the three articles as points. Which of the two others is nearer to <i>a</i>, and which has the same mix of words as <i>a</i>?</p>
+    <p data-if="1">It is the other way round. From [2, 1] it is a long way to [8, 4], and a short one to [1, 3].</p>
+    <p data-if="3">The mix is right: twice as much “match” as “vote”. But as a point, <i>b</i> is the far one.</p>
+    <details><summary>Working</summary><p>There are two questions here, and they have different answers. “How far apart are they?” is about <strong>distance</strong>, and <i>c</i> wins. “Do they point the same way?” is about the <strong>angle</strong>, and <i>b</i> wins. This lesson measures both, and <a href="#1.2/3">Part 3</a> says how to choose.</p></details>
   </li>
 </ol>
 
@@ -3700,7 +3700,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 </table>
 </div>
 
-<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it. Making each flat 1 long is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.</p>
+<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it. Normalising each flat is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.</p>
 
 <div class="part">Angle</div>
 
@@ -3731,7 +3731,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 
 <p><strong>Why there is only one answer.</strong> As two arrows open from 0° to 180°, the cosine falls all the way and never turns back. So each cosine belongs to one angle.</p>
 
-<p>In the picture, <i>b</i> points straight up, and <i>a</i> turns away from it. The cosine is how far <i>a</i> reaches along <i>b</i>, so here it is the height of its tip:</p>
+<p>In the picture, <i>b</i> points straight up, and <i>a</i> turns away from it. Both are 1 long. Then the cosine is how far <i>a</i> reaches along <i>b</i>, and here that is the height of its tip:</p>
 
 <div data-widget="cosine"></div>
 
@@ -3879,7 +3879,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 
 <p>At 60° the two arrows and the gap between them make a triangle with three equal sides, so the distance is 1. At 90° it is √(1 + 1) ≈ 1.41.</p>
 
-<p>That is why search systems often store vectors already normalised. A store that is made for this kind of search is called a <strong>vector database</strong>. They can look for the smallest distance or for the largest dot product, whichever they do faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
+<p>Search systems often store vectors already normalised. Then a cosine is only a dot product, and there is nothing to divide. A store that is made for this kind of search is called a <strong>vector database</strong>. And because the order is the same, it can look for the smallest distance or for the largest dot product, whichever it does faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
 
 <h2>Nearest neighbours</h2>
 
@@ -3969,7 +3969,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
   <li><strong>Go that far.</strong> 4.47 steps of length 1 along the road: [4.47 × 0.894, 4.47 × 0.447] ≈ [4, 2].</li>
 </ol>
 
-<p>The second step gives a number, how long the shadow is. The third turns it into a vector, where the shadow ends. A projection is the vector.</p>
+<p>The second step gives a number, how far along the road the shadow ends. It is below zero when the shadow falls behind. The third step turns it into a vector, the place where the shadow ends. A projection is the vector.</p>
 
 <h2>Finding it without a root</h2>
 
@@ -4074,9 +4074,9 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 <h2>Where you will meet it again</h2>
 
 <ul>
-  <li><strong>Fitting a model.</strong> Trying every slope in lesson 1.0 moved the vector of predictions along a straight line in six dimensions. The best slope is at the point of that line nearest to the real values. There, the step from the predictions to the real values is at a right angle to the line, like the way to the house. This is the idea behind <strong>least squares</strong>.</li>
+  <li><strong>Fitting a model.</strong> In lesson 1.0 you tried one slope after another, and left the height alone. One more of slope adds the same six numbers to the predictions every time. So the vector of predictions moves along a straight line, in six dimensions. The best slope is at the point of that line nearest to the real values. There, the step from the predictions to the real values is at a right angle to the line, like the way to the house. This is the idea behind <strong>least squares</strong>.</li>
   <li><strong>Making data smaller.</strong> PCA replaces many features by a few projections, and chooses the directions that leave the least behind.</li>
-  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. In 2016, people took a direction that stood for gender out of word embeddings, and the bias they measured fell. In 2019, others showed that the same words were still each other’s neighbours, so most of the bias was still there.</li>
+  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. In 2016, people took a direction that stood for gender out of word embeddings. The names of jobs then leaned less towards men or women. In 2019, others showed that the same words were still each other’s neighbours, so most of the leaning was still there.</li>
 </ul>
 
 <div class="part">In Python</div>
@@ -4130,6 +4130,8 @@ np.degrees(2.0944)       # 120.0002806121996              and in degrees
 np.cos(60)               # -0.9524129804151563    the cosine of 60 radians</code></pre>
 </div>
 
+<p>When you type such a line at the Python prompt, NumPy 2 shows <code>np.float64(2.0943951023931957)</code>. That is NumPy’s own kind of decimal number, and the number inside is what counts. The comments here show only that.</p>
+
 <p><code>np.clip</code> pushes numbers that are too low or too high back to the nearest allowed one. Here the allowed marks go from 0 to 100:</p>
 
 <div class="codeblock">
@@ -4149,7 +4151,7 @@ np.arccos(1.0000000000000002)     # nan
 # RuntimeWarning: invalid value encountered in arccos</code></pre>
 </div>
 
-<p>No angle has a cosine above 1, so the answer is <code>nan</code>, “not a number”. Two equal vectors are the easiest case there is, and it fails. You have seen the tool that brings a number back into its allowed range. Use it before you ask for the angle, because afterwards there is only the <code>nan</code>.</p>
+<p>No angle has a cosine above 1, so the answer is <code>nan</code>, “not a number”. Two equal vectors are the easiest case there is, and with [1, 1, 1] it fails. With [3, 4] it works, so one try that works proves nothing. You have seen the tool that brings a number back into its allowed range. Use it before you ask for the angle, because afterwards there is only the <code>nan</code>.</p>
 
 <p><strong>2. An angle that is almost 0.</strong> The angle between [2, 1] and [8, 4] is 0°. Python may say 0.0000012°. It depends on the order in which you divide. The cosine was off in its last digit, and near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in <a href="#1.2/2">Part 2</a>. Bringing the cosine back into its range does not help here. There are other formulas that are good near 0°, but with an arccosine, never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.</p>
 
@@ -4159,7 +4161,7 @@ np.arccos(1.0000000000000002)     # nan
 <pre><code class="language-python">np.dot([0.1, 0.3], [3, -1])     # 5.551115123125783e-17</code></pre>
 </div>
 
-<p>The <code>e-17</code> moves the point 17 places to the left: 0.00000000000000005551. That is 0 for every purpose, and <code>== 0</code> says <code>False</code>.</p>
+<p>The <code>e-17</code> moves the point 17 places to the left: 0.00000000000000005551. For vectors of this size that is 0 for every purpose, and <code>== 0</code> says <code>False</code>.</p>
 
 <h2>Close enough, on purpose</h2>
 
@@ -4170,7 +4172,7 @@ np.arccos(1.0000000000000002)     # nan
 
 <div class="tablewrap">
 <table>
-  <thead><tr><th>Tolerance</th><th>The right angle above, 0.00000000000000005551</th><th>[1, 0.05] and [0, 1], at about 87°</th></tr></thead>
+  <thead><tr><th>Tolerance</th><th>The right angle above. The dot product is 0.00000000000000005551</th><th>[1, 0.05] and [0, 1], at about 87°. The dot product is 0.05</th></tr></thead>
   <tbody>
     <tr><td class="num">1e-20</td><td>refused, and it is a right angle</td><td>refused</td></tr>
     <tr><td class="num">1e-9</td><td>accepted</td><td>refused</td></tr>
@@ -4179,13 +4181,15 @@ np.arccos(1.0000000000000002)     # nan
 </table>
 </div>
 
+<p>What is compared with the tolerance is the dot product, and not the degrees.</p>
+
 <p>“On either side” matters. −5 is less than 0.2, and it is a long way from 0. What has to be small is the size of the number without its sign, and <code>abs(-5)</code> gives 5.</p>
 
-<p><strong>One tolerance does not fit every size.</strong> [0.000001, 0.000001] and [0.000001, 0] are at 45°, and their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a right angle. When the vectors can be very long or very short, test the cosine, which has the lengths divided out.</p>
+<p><strong>One tolerance does not fit every size.</strong> [0.000001, 0.000001] and [0.000001, 0] are at 45°, and their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a right angle. When the vectors can be very long or very short, test the cosine, which has the lengths divided out. Exercise 6 is the simpler test, on the dot product itself. That one also has an answer for a vector of zeros, which has no cosine, because you would divide by 0.</p>
 
 <h2>True, and NumPy’s own True</h2>
 
-<p>Compare a number that came out of NumPy, and the answer is NumPy’s own kind of <code>True</code>. It prints almost the same, and <code>is True</code> says that it is something else:</p>
+<p>Compare a number that came out of NumPy, and the answer is NumPy’s own kind of <code>True</code>. It prints almost the same, and <code>is True</code> says that it is something else. <code>==</code> asks whether two things have the same value, and <code>is</code> asks whether they are the very same thing:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">warm = np.max(np.array([12.5, 20.1])) &gt; 15
@@ -4270,7 +4274,7 @@ bool(warm) is True    # True</code></pre>
 
 <h2>Next</h2>
 
-<p>The next step, <strong>Implement</strong>, has seven small functions for you to write. The last one searches a library by distance, and it can find something other than your search from lesson 1.1.</p>
+<p>The next step, <strong>Implement</strong>, has seven small functions for you to write. The last one searches a library by distance. On the same library, it can give another answer than the search you wrote in lesson 1.1.</p>
 
 <p>Then a question to take with you. All the way through, you compared one vector with one other. A library has a million of them, and a loop in Python would visit them one at a time. Can you write the sum once, for all of them? Lesson 1.3 puts the vectors into one table, and works on the whole table.</p>
 
@@ -4286,8 +4290,8 @@ bool(warm) is True    # True</code></pre>
 <ul hidden>
   <li data-for="distance_loop"><strong>Distance is symmetric.</strong> <code>distance(a, b)</code> must equal <code>distance(b, a)</code>. The other order changes the sign of every difference, and squaring takes the signs away again.</li>
   <li data-for="distance"><strong>Exercise 2 must agree with exercise 1.</strong> Two implementations of the same idea, checked against each other on the same input. If they disagree, one of them is wrong and you get to find out which.</li>
-  <li data-for="angle_between"><strong>Scaling must not change an angle.</strong> <code>angle_between([2,2], [10,10])</code> is zero. If your answer moves when a vector gets longer, you have not divided out the magnitudes.</li>
-  <li data-for="project"><strong>The projection must point along b.</strong> The test checks that the result and <code>b</code> lie on one line, with a little room for rounding.</li>
+  <li data-for="angle_between"><strong>Scaling must not change an angle.</strong> <code>angle_between([2,2], [10,10])</code> is zero, with a little room for rounding. If your answer moves when a vector gets longer, you have not divided out the magnitudes.</li>
+  <li data-for="project"><strong>The projection must lie on the line through b.</strong> The test checks that, with a little room for rounding. When the angle is more than 90°, the projection points the other way.</li>
   <li data-for="reject"><strong>project + reject must reconstruct a.</strong> The two pieces are a decomposition, so they must add back to what you started with. This is checked on random vectors in six dimensions, where you cannot eyeball it.</li>
   <li data-for="reject"><strong>The rejection must be perpendicular to b.</strong> Measured with a dot product, with a little room for rounding.</li>
 </ul>
@@ -4622,7 +4626,7 @@ bool(warm) is True    # True</code></pre>
 
 <div class="box">
   <span class="lbl">Example</span>
-  <p>A small bakery writes down what it sells. Each row is a day, and each column is a product.</p>
+  <p>A small bakery, made up for this lesson, writes down what it sells. Each row is a day, and each column is a product.</p>
   <div class="tablewrap">
   <table>
     <thead><tr><th></th><th>loaves</th><th>rolls</th><th>cakes</th></tr></thead>
@@ -4655,7 +4659,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div class="callout">
   <span class="lbl">Common mistake: <code>X[:][0]</code> for the first column</span>
-  <p><code>X[:]</code> is the whole table again, and then <code>[0]</code> takes its first <em>row</em>: [30, 12, 5]. Both answers go in one pair of brackets, with a comma: <code>X[:, 0]</code> is [30, 28, 35, 31].</p>
+  <p><code>X[:]</code> is the whole table again, and then <code>[0]</code> takes its first <em>row</em>: [30, 12, 5]. Say which rows and which columns in one pair of brackets, with a comma: <code>X[:, 0]</code> is [30, 28, 35, 31].</p>
 </div>
 
 <h2>Shape and axis</h2>
@@ -4733,7 +4737,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div class="box is-def">
   <span class="lbl">Rule</span>
-  <p><strong>The axis you name is the one that disappears.</strong> Write the shape down, strike out that number, and what is left is the shape of the result.</p>
+  <p><strong>The axis you name is the one that disappears.</strong> Write the shape down, strike out that number, and what is left is the shape of the result. Name no axis, and all of them disappear: one number is left.</p>
 </div>
 
 <div class="box">
@@ -4750,7 +4754,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div class="callout">
   <span class="lbl">Common mistake: “axis 0 is the rows, so I get one number for each row”</span>
-  <p>It is the other way round. Axis 0 is the direction you walk in while you add, and you walk down <em>through</em> the rows. At the end the rows have been used up. If you are not sure, do not try to remember it. Strike out the number.</p>
+  <p>The first half is true, and the second half does not follow. You get one number for each <em>column</em>. Axis 0 is the direction you walk in while you add, and you walk down <em>through</em> the rows. At the end the rows have been used up. If you are not sure, do not try to remember it. Strike out the number.</p>
 </div>
 
 <h2>Other ways to collapse</h2>
@@ -4825,7 +4829,7 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
   <ol>
     <li>Write the two shapes under each other, <strong>lined up from the right</strong>.</li>
     <li>If one shape is shorter, fill it up with 1s on the left.</li>
-    <li>In every place the two numbers must be <strong>equal</strong>, or <strong>one of them must be 1</strong>. A 1 is stretched to the other number. Anything else is an error.</li>
+    <li>In every place of the two shapes, the numbers must be <strong>equal</strong>, or <strong>one of them must be 1</strong>. A 1 is stretched to the other number. Anything else is an error.</li>
   </ol>
 </div>
 
@@ -4913,7 +4917,7 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
   <span class="lbl">The same bug, in the training of a model</span>
   <p>A model gives its predictions as a table with one column, [[1], [2], [3]], shape (3, 1). The real values are a run of numbers, [1, 2, 3], shape (3,). Every prediction is right, so the loss should be 0. But subtracting them gives a (3, 3) table, every prediction minus every real value:</p>
   <p>[[0, −1, −2], [1, 0, −1], [2, 1, 0]]</p>
-  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. PyTorch’s own loss prints a warning and goes on, and a loss you write yourself says nothing. Checking that both shapes are equal before you subtract takes one line.</p>
+  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse. Take a model that says 2 every time, the average of the real values. Its (3, 3) table has the row [1, 0, −1] three times, the squares add up to 6, and the loss is 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. PyTorch, a library for building networks, has a loss of its own, which prints a warning and goes on. A loss you write yourself says nothing. Checking that both shapes are equal before you subtract takes one line.</p>
 </div>
 
 <ol class="practice">
@@ -4928,13 +4932,13 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
     <p>A table has the rows [2, 4] and [5, 10]. Somebody divides it by [4, 10], the largest number of each row, and forgets <code>keepdims</code>. The second row should become [0.5, 1]. What does it become?</p>
     <p data-if="0.5, 1">That is what it should be. By the rule, the 4 goes to the first column, and the 10 to the second.</p>
     <p data-if="1.25, 2.5">You divided both by 4. The 4 goes to the first column only.</p>
-    <details><summary>Working</summary><p>5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right by luck. So finding some right numbers in a table proves nothing.</p></details>
+    <details><summary>Working</summary><p>5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. Where the row and the column have the same number, this bug always divides by the right one. So finding some right numbers in a table proves nothing.</p></details>
   </li>
   <li data-choices="When the table is square|When the table has more rows than columns|Always" data-answer="1">
-    <p>You forget <code>keepdims</code>, and divide a table by one number for each row. When is there <strong>no</strong> error?</p>
-    <p data-if="2">Then the two numbers differ, and neither is 1. NumPy stops, which is lucky for you.</p>
-    <p data-if="3">On most tables the two numbers differ, and NumPy stops.</p>
-    <details><summary>Working</summary><p>Only when the number of rows fits the number of columns. So test your code on a table that is not square. (A table with a single column also hides it, because a 1 is always stretched.)</p></details>
+    <p>A table has at least two rows and two columns. You forget <code>keepdims</code>, and divide it by one number for each row. When is there <strong>no</strong> error?</p>
+    <p data-if="2">Then the number of rows and the number of columns differ, and neither is 1. NumPy stops, which is lucky for you.</p>
+    <p data-if="3">On most tables the number of rows and the number of columns differ, and NumPy stops.</p>
+    <details><summary>Working</summary><p>Only when the number of rows equals the number of columns. So test your code on a table that is not square, and that has more than one column. (With a single column it always runs, because a 1 is stretched, and the result is wrong.)</p></details>
   </li>
 </ol>
 
@@ -5067,6 +5071,8 @@ start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)
 </table>
 </div>
 
+<p>In a table, <code>None</code> goes between the rows and the columns. Call the bakery’s table <code>sales</code>, with the shape (4, 3). Then <code>sales[:, None, :]</code> reads “all the rows, then a new axis, then all the columns”, and its shape is (4, 1, 3). The new axis does not use up one of the two that are there. And no number moves, so <code>sales.reshape(4, 1, 3)</code> gives the same. That is different from <a href="#1.3/4">reshaping where you need a transpose</a>, which mixes the columns up.</p>
+
 <div data-widget="pairs"></div>
 
 <p>A row minus itself leaves nothing. So there are zeros from the top left to the bottom right, and that line is called the <strong>diagonal</strong>.</p>
@@ -5100,7 +5106,7 @@ start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)
 
 <p>A model hardly ever gets one example at a time. It gets a <strong>batch</strong>, such as 64 of them, as a table with the shape (64, <i>d</i>). Every operation in this lesson then works on the whole batch: one <code>@</code> gives 64 predictions, and a mean along axis 0 gives the average of each feature.</p>
 
-<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch, a library for building networks, puts the colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
+<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch puts the colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
 
 <h2>A search in one line</h2>
 
@@ -5225,11 +5231,12 @@ print(doubled)    # [6, 10, 16]</code></pre>
     <p data-if="3">That is for after a reduction. Nothing is added up here.</p>
     <details><summary>Working</summary><p>Rows should become columns, and columns should become rows. That is the transpose.</p></details>
   </li>
-  <li data-answer="2">
-    <p><code>np.argsort</code> gives [3, 0, 2, 1] for four scores. At which place is the second-highest score?</p>
-    <p data-if="0">That is the second-lowest. It goes from small to large.</p>
+  <li data-answer="3">
+    <p><code>np.argsort</code> gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?</p>
+    <p data-if="0">That is the second-lowest. The numbers are places, from the lowest score to the highest, and not the rank of each score.</p>
     <p data-if="1">That is the place of the highest score.</p>
-    <details><summary>Working</summary><p>From small to large: place 3, place 0, place 2, place 1. The highest is at place 1, and the one before it is at place 2.</p></details>
+    <p data-if="2">That is the place of the lowest score. Or did you count where the answer stands in the list? The number that stands there is what you need.</p>
+    <details><summary>Working</summary><p>From small to large: place 2, place 0, place 3, place 1. The highest is at place 1, and the one before it is at place 3. The scores could be [30, 90, 10, 60].</p></details>
   </li>
 </ol>
 
@@ -5263,7 +5270,7 @@ print(doubled)    # [6, 10, 16]</code></pre>
   <li data-for="centre"><strong>Centring moves the data without changing its spread.</strong> Checked by confirming the differences between rows are identical before and after.</li>
   <li data-for="unit_rows"><strong>Directions survive normalisation.</strong> Every row of the result must be a positive multiple of the row it came from — scaling a row must not turn it.</li>
   <li data-for="gram"><strong>The Gram matrix equals its own transpose.</strong> Row <em>i</em> dotted with row <em>j</em> is the same number as row <em>j</em> dotted with row <em>i</em>, so anything else means the pairing went wrong.</li>
-  <li data-for="pairwise_distances"><strong>The distance matrix has a zero diagonal.</strong> A row is zero distance from itself. If your diagonal is not zero, your indices are crossed.</li>
+  <li data-for="pairwise_distances"><strong>The distance matrix has a zero diagonal.</strong> A row is zero distance from itself. If your diagonal is not zero, a row was not compared with itself. Print the shape of the differences, and check which axis was stretched and which one was added up.</li>
   <li data-for="rank_all"><strong>Scaling the library must not reorder a cosine ranking.</strong> Exercise 7 is tested with rows scaled by 90&#215;, because cosine is supposed to ignore exactly that.</li>
 </ul>
 
@@ -5797,7 +5804,7 @@ print(doubled)    # [6, 10, 16]</code></pre>
 
 <h2>A matrix times a vector, read as columns</h2>
 
-<p>Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf.</p>
+<p>Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf. (They are made up for easy sums. Do not bake from them.)</p>
 
 <div class="tablewrap">
 <table>
@@ -5841,7 +5848,7 @@ print(doubled)    # [6, 10, 16]</code></pre>
 
 <h3>What the shape says now</h3>
 
-<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first. That is for a vector on the right of the matrix, as in <code>M @ v</code>. In lesson 1.3 the days stood on the left of the price lists, and then the shape reads the other way round.</p>
+<p>The table of recipes has the shape (3, 2). Two columns, so two numbers go <strong>in</strong>. Three rows, so three numbers come <strong>out</strong>. The exercises call that <code>(d_out, d_in)</code>, and the one that comes out is written first. That is for a vector on the right of the matrix, as in <code>M @ v</code>. In lesson 1.3 the price lists had the shape (3, 2) as well, and there three numbers went in and two came out. The day stood on the left, and then the shape reads the other way round.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: mixing the rows</span>
@@ -5897,7 +5904,7 @@ print(doubled)    # [6, 10, 16]</code></pre>
 
 <div data-widget="basislab"></div>
 
-<p>Whatever you do, the lines stay straight, they stay parallel, and the gaps between them stay equal. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
+<p>Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between them stay equal. The one exception is when both arrows end on one line. Then the whole grid falls onto it. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
 
 <h3>Two ways to write the landing places down</h3>
 
@@ -5958,7 +5965,7 @@ print(doubled)    # [6, 10, 16]</code></pre>
 
 <div data-widget="straight"></div>
 
-<p><strong>One failure proves it, and one success does not.</strong> “Drop the minus” passes when both arrows point the same way, and fails on other pairs. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
+<p><strong>One failure proves that a function is not linear. One success does not prove that it is.</strong> “Drop the minus” fails when a place has one number above zero and one below, such as the 2 and the −1. On every other pair it passes. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
 
 <p><strong>And it takes both rules.</strong> The <strong>median</strong> of three numbers is the one in the middle when you sort them. Double all three, and the median doubles. That works for every <i>s</i>, so the second rule holds. But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the median 10. The median is not linear, and only the first rule shows it.</p>
 
@@ -6007,7 +6014,14 @@ rng.normal()            # 0.10490011715303971
 np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 </div>
 
-<p>Choose the number <i>s</i> with care. <i>s</i> = 0 finds a shift, as you saw with the delivery. But it finds nothing else: the function that squares every number passes it, and passes <i>s</i> = 1 as well. Try <i>s</i> = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.</p>
+<p>How much room? If you say nothing, about one part in a hundred thousand of the number. You can also set it yourself: <code>atol</code> is a fixed amount, and <code>rtol</code> is a share of the number. Here 7.001 is meant to be 7, and a thousandth is close enough:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.allclose([7.001], [7])                       # False
+np.allclose([7.001], [7], rtol=0, atol=0.01)    # True</code></pre>
+</div>
+
+<p>Choose the number <i>s</i> with care. <i>s</i> = 0 finds a shift, as you saw with the delivery. But it finds little else: the function that squares every number passes it, and passes <i>s</i> = 1 as well. Try <i>s</i> = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.</p>
 
 <ol class="practice">
   <li data-choices="f(x) = 3x|f(x) = 3x + 1|f(x) = x × x" data-answer="1">
@@ -6070,7 +6084,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <p>That gives you the first column of every rotation. For the second one, think about [0, 1]. It starts a quarter of a turn further along the same circle. Everything turns by the same angle, so it is still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° first, where every number is 0, 1 or −1, and then for any angle. That is exercise 5.</p>
 
-<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. Forget that, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is rounded:</p>
+<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. <code>np.radians</code> turns degrees into radians, so <code>np.radians(180)</code> gives 3.141592653589793. Forget to convert, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is rounded:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">np.cos(np.pi / 2)      # 6.123233995736766e-17</code></pre>
@@ -6086,7 +6100,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
     <details><summary>Working</summary><p>[1, 0] goes to [4, 0], and [0, 1] goes to [0, 0.5]. As columns, that is [[4, 0], [0, 0.5]].</p></details>
   </li>
   <li data-answer="0.5, 0.87">
-    <p>Turn [1, 0] counter-clockwise by 60°. Where does it land? Two decimals are enough.</p>
+    <p>Turn [1, 0] counter-clockwise by 60°. Where does it land? Use a calculator that is set to degrees. Two decimals are enough.</p>
     <p data-if="0.87, 0.5">That is 30°. At 60° it is higher than it is far across.</p>
     <p data-if="-0.95, -0.30">Your calculator took 60 for radians.</p>
     <details><summary>Working</summary><p>[cos 60°, sin 60°] = [0.5, 0.866].</p></details>
@@ -6129,11 +6143,11 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 </table>
 </div>
 
-<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down the products it allows: each of the two as it is or transposed, in both orders. Exactly one of them has the shape (n, d_out), and that is exercise 2.</p>
+<p><code>@</code> needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write down the products it allows: each of the two as it is or transposed, in both orders. With these numbers, exactly one of them has the shape (10, 3). That is exercise 2.</p>
 
 <div class="callout">
   <span class="lbl">Common mistake: trying until it runs</span>
-  <p>If <i>M</i> is square, more than one of them runs, and even the shape is right. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with a matrix that is not square, and with one row that you have worked out by hand.</p>
+  <p>With other numbers, more than one of them runs, and even the shape is right. It happens when <i>M</i> is square. It also happens when there are as many rows of data as numbers that come out, such as three orders with this matrix. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with three different sizes, such as four orders, and with one row that you have worked out by hand.</p>
 </div>
 
 <h2>One move after another</h2>
@@ -6159,7 +6173,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <div data-widget="order"></div>
 
-<p>You do not have to follow arrows each time. The single matrix is the matrix product of the two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the first move takes <code>d_in</code> numbers to <code>k</code> numbers, and the second takes those <code>k</code> to <code>d_out</code>. Then their shapes are <code>(k, d_in)</code> and <code>(d_out, k)</code>. Only one order puts the two <code>k</code>s beside each other. That is exercise 6, and you can check your answer against the example above.</p>
+<p>You do not have to follow arrows each time. The landing places after the first move are vectors, and the second move takes each of them further. So you need every column of one matrix moved by the other. A matrix product does that, all the columns at once. The single matrix is the product of the two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the first move takes <code>d_in</code> numbers to <code>k</code> numbers, and the second takes those <code>k</code> to <code>d_out</code>. Then their shapes are <code>(k, d_in)</code> and <code>(d_out, k)</code>. Only one order puts the two <code>k</code>s beside each other. That is exercise 6, and you can check your answer against the example above.</p>
 
 <p>Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it makes a difference.</p>
 
@@ -6259,7 +6273,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 <figcaption>Across is <i>x</i>, and up is the number after layer 2. The bend is where layer 1 gives zero.</figcaption>
 </figure>
 
-<p>No single straight line can do that. It stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is a common one. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
+<p>No single straight line can do that. With the cut, the line stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is a common one. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
 
 <ol class="practice">
   <li data-answer="48">
@@ -6354,7 +6368,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <p>The next step, <strong>Implement</strong>, has seven functions. The first mixes columns by hand, and the last runs a whole stack of layers. In between you build a rotation from two arrows.</p>
 
-<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For the flat picture in the last question, no. What makes the difference is the subject of the next lesson.</p>
+<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For a matrix that puts everything on one line, no. What makes the difference is the subject of the next lesson.</p>
 
 </div>
 </template>
@@ -6366,9 +6380,9 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <h3>The one that costs people an afternoon</h3>
 
-<p>Exercise 2 is the whole lesson's pinch point, and it is not about transformations at all &#8212; it is about two conventions meeting. A transformation matrix is written to act on a single vector standing up as a column. Your data, since 1.3, lies down: one thing per row.</p>
+<p>Take your time for exercise 2. It is not about transformations at all. It is about two conventions that meet. A transformation matrix is written to act on a single vector standing up as a column. Your data, since 1.3, lies down: one thing per row.</p>
 
-<p>Resist trying both orders until one stops raising. On a square matrix both orders run, and only one of them is right &#8212; that is the <code>keepdims</code> bug from 1.3 in a new costume, and the tests use a non-square matrix so it cannot hide.</p>
+<p>Do not try one version after another until one stops raising. With a square matrix, more than one of them runs, and only one is right. That is the <code>keepdims</code> bug from 1.3 again. The tests use a matrix that is not square, so that it shows.</p>
 
 <h3>Every answer is checked for its shape</h3>
 
@@ -6499,7 +6513,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <div class="callout">
   <span class="lbl">What this sets up</span>
-  <p>You can move space in any way you like. The next lesson asks the opposite question: if you know where something <em>landed</em>, can you find out where it started? Sometimes you can, and sometimes you cannot. Exercise 2 of this lesson, where a <code>(1, 2)</code> matrix squashes every row to a single number, is already an example of a transformation nobody can undo.</p>
+  <p>You can send the basis arrows wherever you like, and all of space goes with them. The next lesson asks the opposite question: if you know where something <em>landed</em>, can you find out where it started? Sometimes you can, and sometimes you cannot. Exercise 2 of this lesson, where a <code>(1, 2)</code> matrix squashes every row to a single number, is already an example of a transformation nobody can undo.</p>
 </div>
 
 </div>
@@ -7592,7 +7606,7 @@ var Widgets = (function () {
       line.appendChild(out);
 
       var words = op === "all"
-        ? "Both axes named, so both disappear."
+        ? "No axis named, so all of them disappear."
         : "axis " + op + " named, so the " + (op === 0 ? n : d) + " " +
           (keep ? "shrinks to 1 instead of disappearing." : "disappears.");
       line.appendChild(el("span", "why", words));
@@ -7965,7 +7979,7 @@ var Widgets = (function () {
     ctrls.appendChild(el("span", "ctrl-label", "send them to"));
     [
       ["start", START, "Three arrows, three columns. The cube is every point you can reach with between 0 and 1 of each arrow."],
-      ["stretch", [[1.5, 0, 0], [0, 1, 0], [0, 0, 2]], "Each arrow grew along its own direction, and the cube became a box."],
+      ["stretch", [[1.5, 0, 0], [0, 1, 0], [0, 0, 2]], "Two arrows grew, one stayed as it was, and the cube became a box."],
       ["turn", [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], "The third arrow stayed where it was. It is the axle everything else turned around.", true],
       ["lean", [[1, 0, 0], [0, 1, 0], [1, 0, 1]], "The floor did not move. Everything above it slid sideways, more the higher it was."],
       ["flatten", [[1, 0, 0], [0, 1, 0], [1, 1, 0]], "The third arrow landed on the floor, so the cube did too. All the height is gone, and no matrix can bring it back: many points landed on the same one."],
@@ -8749,7 +8763,7 @@ var Widgets = (function () {
     var lined = el("div", "lined"), work = el("div", "stretch-row"), say = el("p", "map-say");
     say.setAttribute("aria-live", "polite");
     [top, row, lined, work, say].forEach(function (n) { f.body.appendChild(n); });
-    foot(f.root, [b("Try this: "), "on the 2 × 3 table, find the one that fails, and say why before you read it. Then take the 3 × 3 table, and compare the first and the fourth. Both run."]);
+    foot(f.root, [b("Try this: "), "on the 2 × 3 table, find the two that fail, and say why before you read it. Then take the 3 × 3 table, and compare the first and the fourth. Both run."]);
     function draw() {
       var n = size + 2, o = others[on], shape = [n, 3], small = o[1], i, j;
       pressed(sizes, size); pressed(pills, on);

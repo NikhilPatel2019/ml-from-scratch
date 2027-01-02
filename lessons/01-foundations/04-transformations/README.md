@@ -31,7 +31,8 @@ Two numbers came out, how much flour and how much sugar. In lesson 1.3 a matrix 
 
 ### A matrix times a vector, read as columns
 
-Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf.
+Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf. (They are made up for
+easy sums. Do not bake from them.)
 
 |  | one cake | one loaf |
 |---|---|---|
@@ -57,10 +58,11 @@ Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf.
 >
 > 14 cups of flour, 3 cups of sugar and 11 eggs.
 
-**Draw it on squared paper,** for the columns [3, 1] and [1, 2]. Lay so much of the first column down, and
-then so much of the second from where it ends:
+**Draw it on squared paper,** for the columns [3, 1] and [1, 2]. The first number of *v* says how
+much of the first column to draw. The second says how much of the second, and you start that one where the
+first ends:
 
-| *v* | So much of each | Where it ends |
+| *v* | How much of each | Where it ends |
 |---|---|---|
 | [1, 0] | 1 × [3, 1] + 0 × [1, 2] | [3, 1] |
 | [0, 1] | 0 × [3, 1] + 1 × [1, 2] | [1, 2] |
@@ -83,7 +85,8 @@ This lesson needs the second one, because it explains what a matrix does.
 The table of recipes has the shape (3, 2). Two columns, so two numbers go **in**. Three rows, so
 three numbers come **out**. The exercises call that `(d_out, d_in)`, and the one that comes out is
 written first. That is for a vector on the right of the matrix, as in `M @ v`. In lesson 1.3 the
-days stood on the left of the price lists, and then the shape reads the other way round.
+price lists had the shape (3, 2) as well, and there three numbers went in and two came out. The day
+stood on the left, and then the shape reads the other way round.
 
 > **Common mistake: mixing the rows**
 >
@@ -160,8 +163,9 @@ Take the small square with the corners [0, 0], [1, 0], [1, 1] and [0, 1], and fo
 | [0, 1] | [−1, 0] | [−1, 1] | a quarter turn |
 | [2, 1] | [−1, −0.5] | [1, 0.5] | it is flat: both arrows lie on one line |
 
-Whatever you do, the lines stay straight, they stay parallel, and the gaps between them stay equal.
-And the point [0, 0], which is called the **origin**, does not move. [Part
+Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between
+them stay equal. The one exception is when both arrows end on one line. Then the whole grid falls
+onto it. And the point [0, 0], which is called the **origin**, does not move. [Part
 3](#part-3-what-linear-means) says why.
 
 #### Two ways to write the landing places down
@@ -256,9 +260,10 @@ Four functions, tried with *a* = [2, 1] and *b* = [−1, 2], so *a* + *b* = [1, 
 | add [1, 2] | [2, 5] | [3, 3] + [0, 4] = [3, 7] | different: the shift came in twice |
 | drop the minus | [1, 3] | [2, 1] + [1, 2] = [3, 3] | different |
 
-**One failure proves it, and one success does not.** “Drop the minus” passes when both arrows point
-the same way, and fails on other pairs. So a program that tries some vectors can show that a
-function is *not* linear. It can never show for certain that it is. Exercise 4 is such a program.
+**One failure proves that a function is not linear. One success does not prove that it is.** “Drop
+the minus” fails when a place has one number above zero and one below, such as the 2 and the −1. On
+every other pair it passes. So a program that tries some vectors can show that a function is *not*
+linear. It can never show for certain that it is. Exercise 4 is such a program.
 
 **And it takes both rules.** The **median** of three numbers is the one in the middle when you sort
 them. Double all three, and the median doubles. That works for every *s*, so the second rule holds.
@@ -328,8 +333,17 @@ rng.normal()            # 0.10490011715303971
 np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True
 ```
 
+How much room? If you say nothing, about one part in a hundred thousand of the number. You can also
+set it yourself: `atol` is a fixed amount, and `rtol` is a share of the number. Here 7.001 is meant
+to be 7, and a thousandth is close enough:
+
+```python
+np.allclose([7.001], [7])                       # False
+np.allclose([7.001], [7], rtol=0, atol=0.01)    # True
+```
+
 Choose the number *s* with care. *s* = 0 finds a shift, as you saw with the delivery. But it finds
-nothing else: the function that squares every number passes it, and passes *s* = 1 as well. Try
+little else: the function that squares every number passes it, and passes *s* = 1 as well. Try
 *s* = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.
 
 **Practice**
@@ -416,7 +430,8 @@ a quarter of a turn further along the same circle. Everything turns by the same 
 still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° first, where every
 number is 0, 1 or −1, and then for any angle. That is exercise 5.
 
-In NumPy, `np.cos` and `np.sin` want radians, as in lesson 1.2. Forget that, and `np.cos(60)` gives
+In NumPy, `np.cos` and `np.sin` want radians, as in lesson 1.2. `np.radians` turns degrees into
+radians, so `np.radians(180)` gives 3.141592653589793. Forget to convert, and `np.cos(60)` gives
 −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is
 rounded:
 
@@ -438,7 +453,8 @@ not look right on the screen.
 
    </details>
 
-2. Turn [1, 0] counter-clockwise by 60°. Where does it land? Two decimals are enough.
+2. Turn [1, 0] counter-clockwise by 60°. Where does it land? Use a calculator that is set to
+   degrees. Two decimals are enough.
 
    <details><summary>Working</summary>
 
@@ -483,14 +499,16 @@ do:
 
 `@` needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you
 know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write
-down the products it allows: each of the two as it is or transposed, in both orders. Exactly one of
-them has the shape (n, d_out), and that is exercise 2.
+down the products it allows: each of the two as it is or transposed, in both orders. With these
+numbers, exactly one of them has the shape (10, 3). That is exercise 2.
 
 > **Common mistake: trying until it runs**
 >
-> If *M* is square, more than one of them runs, and even the shape is right. The numbers are right in
-> only one. It is the `keepdims` bug again: a wrong answer and no message. So test with a matrix that
-> is not square, and with one row that you have worked out by hand.
+> With other numbers, more than one of them runs, and even the shape is right. It happens when *M* is
+> square. It also happens when there are as many rows of data as numbers that come out, such as three
+> orders with this matrix. The numbers are right in only one. It is the `keepdims` bug again: a wrong
+> answer and no message. So test with three different sizes, such as four orders, and with one row
+> that you have worked out by hand.
 
 ### One move after another
 
@@ -526,11 +544,13 @@ Here are the two arrows, in both orders:
 
 For the last two moves the order makes no difference. So a single example where it works proves nothing.
 
-You do not have to follow arrows each time. The single matrix is the matrix product of the two, and
-a product can be written in two orders. Which one is right? Use the shapes again. Say the first move
-takes `d_in` numbers to `k` numbers, and the second takes those `k` to `d_out`. Then their shapes
-are `(k, d_in)` and `(d_out, k)`. Only one order puts the two `k`s beside each other. That is
-exercise 6, and you can check your answer against the example above.
+You do not have to follow arrows each time. The landing places after the first move are vectors, and
+the second move takes each of them further. So you need every column of one matrix moved by the
+other. A matrix product does that, all the columns at once. The single matrix is the product of the
+two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the
+first move takes `d_in` numbers to `k` numbers, and the second takes those `k` to `d_out`. Then
+their shapes are `(k, d_in)` and `(d_out, k)`. Only one order puts the two `k`s beside each other.
+That is exercise 6, and you can check your answer against the example above.
 
 Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it
 makes a difference.
@@ -631,11 +651,11 @@ the end of the neuron in lesson 1.1.
 | After layer 1, and with everything below zero cut off | 0 | 0 | 1 | 3 | 5 |
 | **After layer 2, with the cut between** | **−4** | **−4** | **−1** | **5** | **11** |
 
-No single straight line can do that. It stays level at −4, and then it bends and climbs. With many
-such bends, a network can follow a curve. A step like this between the layers is called an
-**activation function**. This one is **ReLU**, and it is a common one. `stretch.py` tries another,
-`tanh`, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things,
-too.
+No single straight line can do that. With the cut, the line stays level at −4, and then it bends and
+climbs. With many such bends, a network can follow a curve. A step like this between the layers is
+called an **activation function**. This one is **ReLU**, and it is a common one. `stretch.py` tries
+another, `tanh`, on a real stack. It squeezes every number into the range from −1 to 1, and it bends
+things, too.
 
 **Practice**
 

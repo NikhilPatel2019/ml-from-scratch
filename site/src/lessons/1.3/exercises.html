@@ -18,7 +18,7 @@
   <li data-for="centre"><strong>Centring moves the data without changing its spread.</strong> Checked by confirming the differences between rows are identical before and after.</li>
   <li data-for="unit_rows"><strong>Directions survive normalisation.</strong> Every row of the result must be a positive multiple of the row it came from — scaling a row must not turn it.</li>
   <li data-for="gram"><strong>The Gram matrix equals its own transpose.</strong> Row <em>i</em> dotted with row <em>j</em> is the same number as row <em>j</em> dotted with row <em>i</em>, so anything else means the pairing went wrong.</li>
-  <li data-for="pairwise_distances"><strong>The distance matrix has a zero diagonal.</strong> A row is zero distance from itself. If your diagonal is not zero, your indices are crossed.</li>
+  <li data-for="pairwise_distances"><strong>The distance matrix has a zero diagonal.</strong> A row is zero distance from itself. If your diagonal is not zero, a row was not compared with itself. Print the shape of the differences, and check which axis was stretched and which one was added up.</li>
   <li data-for="rank_all"><strong>Scaling the library must not reorder a cosine ranking.</strong> Exercise 7 is tested with rows scaled by 90&#215;, because cosine is supposed to ignore exactly that.</li>
 </ul>
 

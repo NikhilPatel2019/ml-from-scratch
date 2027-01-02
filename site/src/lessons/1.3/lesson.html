@@ -28,7 +28,7 @@
 
 <div class="box">
   <span class="lbl">Example</span>
-  <p>A small bakery writes down what it sells. Each row is a day, and each column is a product.</p>
+  <p>A small bakery, made up for this lesson, writes down what it sells. Each row is a day, and each column is a product.</p>
   <div class="tablewrap">
   <table>
     <thead><tr><th></th><th>loaves</th><th>rolls</th><th>cakes</th></tr></thead>
@@ -61,7 +61,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div class="callout">
   <span class="lbl">Common mistake: <code>X[:][0]</code> for the first column</span>
-  <p><code>X[:]</code> is the whole table again, and then <code>[0]</code> takes its first <em>row</em>: [30, 12, 5]. Both answers go in one pair of brackets, with a comma: <code>X[:, 0]</code> is [30, 28, 35, 31].</p>
+  <p><code>X[:]</code> is the whole table again, and then <code>[0]</code> takes its first <em>row</em>: [30, 12, 5]. Say which rows and which columns in one pair of brackets, with a comma: <code>X[:, 0]</code> is [30, 28, 35, 31].</p>
 </div>
 
 <h2>Shape and axis</h2>
@@ -139,7 +139,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div class="box is-def">
   <span class="lbl">Rule</span>
-  <p><strong>The axis you name is the one that disappears.</strong> Write the shape down, strike out that number, and what is left is the shape of the result.</p>
+  <p><strong>The axis you name is the one that disappears.</strong> Write the shape down, strike out that number, and what is left is the shape of the result. Name no axis, and all of them disappear: one number is left.</p>
 </div>
 
 <div class="box">
@@ -156,7 +156,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div class="callout">
   <span class="lbl">Common mistake: “axis 0 is the rows, so I get one number for each row”</span>
-  <p>It is the other way round. Axis 0 is the direction you walk in while you add, and you walk down <em>through</em> the rows. At the end the rows have been used up. If you are not sure, do not try to remember it. Strike out the number.</p>
+  <p>The first half is true, and the second half does not follow. You get one number for each <em>column</em>. Axis 0 is the direction you walk in while you add, and you walk down <em>through</em> the rows. At the end the rows have been used up. If you are not sure, do not try to remember it. Strike out the number.</p>
 </div>
 
 <h2>Other ways to collapse</h2>
@@ -231,7 +231,7 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
   <ol>
     <li>Write the two shapes under each other, <strong>lined up from the right</strong>.</li>
     <li>If one shape is shorter, fill it up with 1s on the left.</li>
-    <li>In every place the two numbers must be <strong>equal</strong>, or <strong>one of them must be 1</strong>. A 1 is stretched to the other number. Anything else is an error.</li>
+    <li>In every place of the two shapes, the numbers must be <strong>equal</strong>, or <strong>one of them must be 1</strong>. A 1 is stretched to the other number. Anything else is an error.</li>
   </ol>
 </div>
 
@@ -319,7 +319,7 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
   <span class="lbl">The same bug, in the training of a model</span>
   <p>A model gives its predictions as a table with one column, [[1], [2], [3]], shape (3, 1). The real values are a run of numbers, [1, 2, 3], shape (3,). Every prediction is right, so the loss should be 0. But subtracting them gives a (3, 3) table, every prediction minus every real value:</p>
   <p>[[0, −1, −2], [1, 0, −1], [2, 1, 0]]</p>
-  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. PyTorch’s own loss prints a warning and goes on, and a loss you write yourself says nothing. Checking that both shapes are equal before you subtract takes one line.</p>
+  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse. Take a model that says 2 every time, the average of the real values. Its (3, 3) table has the row [1, 0, −1] three times, the squares add up to 6, and the loss is 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. PyTorch, a library for building networks, has a loss of its own, which prints a warning and goes on. A loss you write yourself says nothing. Checking that both shapes are equal before you subtract takes one line.</p>
 </div>
 
 <ol class="practice">
@@ -334,13 +334,13 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
     <p>A table has the rows [2, 4] and [5, 10]. Somebody divides it by [4, 10], the largest number of each row, and forgets <code>keepdims</code>. The second row should become [0.5, 1]. What does it become?</p>
     <p data-if="0.5, 1">That is what it should be. By the rule, the 4 goes to the first column, and the 10 to the second.</p>
     <p data-if="1.25, 2.5">You divided both by 4. The 4 goes to the first column only.</p>
-    <details><summary>Working</summary><p>5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right by luck. So finding some right numbers in a table proves nothing.</p></details>
+    <details><summary>Working</summary><p>5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. Where the row and the column have the same number, this bug always divides by the right one. So finding some right numbers in a table proves nothing.</p></details>
   </li>
   <li data-choices="When the table is square|When the table has more rows than columns|Always" data-answer="1">
-    <p>You forget <code>keepdims</code>, and divide a table by one number for each row. When is there <strong>no</strong> error?</p>
-    <p data-if="2">Then the two numbers differ, and neither is 1. NumPy stops, which is lucky for you.</p>
-    <p data-if="3">On most tables the two numbers differ, and NumPy stops.</p>
-    <details><summary>Working</summary><p>Only when the number of rows fits the number of columns. So test your code on a table that is not square. (A table with a single column also hides it, because a 1 is always stretched.)</p></details>
+    <p>A table has at least two rows and two columns. You forget <code>keepdims</code>, and divide it by one number for each row. When is there <strong>no</strong> error?</p>
+    <p data-if="2">Then the number of rows and the number of columns differ, and neither is 1. NumPy stops, which is lucky for you.</p>
+    <p data-if="3">On most tables the number of rows and the number of columns differ, and NumPy stops.</p>
+    <details><summary>Working</summary><p>Only when the number of rows equals the number of columns. So test your code on a table that is not square, and that has more than one column. (With a single column it always runs, because a 1 is stretched, and the result is wrong.)</p></details>
   </li>
 </ol>
 
@@ -473,6 +473,8 @@ start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)
 </table>
 </div>
 
+<p>In a table, <code>None</code> goes between the rows and the columns. Call the bakery’s table <code>sales</code>, with the shape (4, 3). Then <code>sales[:, None, :]</code> reads “all the rows, then a new axis, then all the columns”, and its shape is (4, 1, 3). The new axis does not use up one of the two that are there. And no number moves, so <code>sales.reshape(4, 1, 3)</code> gives the same. That is different from <a href="#1.3/4">reshaping where you need a transpose</a>, which mixes the columns up.</p>
+
 <div data-widget="pairs"></div>
 
 <p>A row minus itself leaves nothing. So there are zeros from the top left to the bottom right, and that line is called the <strong>diagonal</strong>.</p>
@@ -506,7 +508,7 @@ start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)
 
 <p>A model hardly ever gets one example at a time. It gets a <strong>batch</strong>, such as 64 of them, as a table with the shape (64, <i>d</i>). Every operation in this lesson then works on the whole batch: one <code>@</code> gives 64 predictions, and a mean along axis 0 gives the average of each feature.</p>
 
-<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch, a library for building networks, puts the colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
+<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch puts the colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
 
 <h2>A search in one line</h2>
 
@@ -631,11 +633,12 @@ print(doubled)    # [6, 10, 16]</code></pre>
     <p data-if="3">That is for after a reduction. Nothing is added up here.</p>
     <details><summary>Working</summary><p>Rows should become columns, and columns should become rows. That is the transpose.</p></details>
   </li>
-  <li data-answer="2">
-    <p><code>np.argsort</code> gives [3, 0, 2, 1] for four scores. At which place is the second-highest score?</p>
-    <p data-if="0">That is the second-lowest. It goes from small to large.</p>
+  <li data-answer="3">
+    <p><code>np.argsort</code> gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?</p>
+    <p data-if="0">That is the second-lowest. The numbers are places, from the lowest score to the highest, and not the rank of each score.</p>
     <p data-if="1">That is the place of the highest score.</p>
-    <details><summary>Working</summary><p>From small to large: place 3, place 0, place 2, place 1. The highest is at place 1, and the one before it is at place 2.</p></details>
+    <p data-if="2">That is the place of the lowest score. Or did you count where the answer stands in the list? The number that stands there is what you need.</p>
+    <details><summary>Working</summary><p>From small to large: place 2, place 0, place 3, place 1. The highest is at place 1, and the one before it is at place 3. The scores could be [30, 90, 10, 60].</p></details>
   </li>
 </ol>
 

@@ -48,7 +48,8 @@ Here is a case to guess yourself:
 
 > **Example**
 >
-> A small bakery writes down what it sells. Each row is a day, and each column is a product.
+> A small bakery, made up for this lesson, writes down what it sells. Each row is a day, and each
+> column is a product.
 >
 > |  | loaves | rolls | cakes |
 > |---|---|---|---|
@@ -93,8 +94,8 @@ them. Maths counts from 1, and NumPy counts from 0:
 
 > **Common mistake: `X[:][0]` for the first column**
 >
-> `X[:]` is the whole table again, and then `[0]` takes its first *row*: [30, 12, 5]. Both answers go
-> in one pair of brackets, with a comma: `X[:, 0]` is [30, 28, 35, 31].
+> `X[:]` is the whole table again, and then `[0]` takes its first *row*: [30, 12, 5]. Say which rows
+> and which columns in one pair of brackets, with a comma: `X[:, 0]` is [30, 28, 35, 31].
 
 ### Shape and axis
 
@@ -176,7 +177,8 @@ two sets to choose from, and `axis` says which:
 > **Rule**
 >
 > **The axis you name is the one that disappears.** Write the shape down, strike out that number, and
-> what is left is the shape of the result.
+> what is left is the shape of the result. Name no axis, and all of them disappear: one number is
+> left.
 
 > **Example**
 >
@@ -185,10 +187,8 @@ two sets to choose from, and `axis` says which:
 > - `axis=1`: strike out the 3. What is left is (4,). The products are gone, so each number is about
 >   one day: 30 + 12 + 5 = 47 things sold on Monday.
 
-Leave the two lines with `keepdims` for now. [Part 3](#part-3-arrays-of-different-shapes) needs
-them.
-
-The same for a small table, [[1, 2, 3], [4, 5, 6]], with the shape (2, 3):
+The same for a small table, `T`. It is [[1, 2, 3], [4, 5, 6]], with the shape (2, 3).
+Leave the last two lines for now. [Part 3](#part-3-arrays-of-different-shapes) needs them:
 
 | Code | Gives | Shape |
 |---|---|---|
@@ -200,9 +200,9 @@ The same for a small table, [[1, 2, 3], [4, 5, 6]], with the shape (2, 3):
 
 > **Common mistake: “axis 0 is the rows, so I get one number for each row”**
 >
-> It is the other way round. Axis 0 is the direction you walk in while you add, and you walk down
-> *through* the rows. At the end the rows have been used up. If you are not sure, do not try to
-> remember it. Strike out the number.
+> The first half is true, and the second half does not follow. You get one number for each *column*.
+> Axis 0 is the direction you walk in while you add, and you walk down *through* the rows. At the end
+> the rows have been used up. If you are not sure, do not try to remember it. Strike out the number.
 
 ### Other ways to collapse
 
@@ -298,8 +298,8 @@ zero is called **centring**. Lesson 1.1 used it to repair a cosine similarity.
 >
 > 1. Write the two shapes under each other, **lined up from the right**.
 > 2. If one shape is shorter, fill it up with 1s on the left.
-> 3. In every place the two numbers must be **equal**, or **one of them must be 1**. A 1 is stretched
->    to the other number. Anything else is an error.
+> 3. In every place of the two shapes, the numbers must be **equal**, or **one of them must be 1**. A
+>    1 is stretched to the other number. Anything else is an error.
 
 > **Example**
 >
@@ -408,10 +408,12 @@ table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
 > [[0, −1, −2], [1, 0, −1], [2, 1, 0]]
 >
 > The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It
-> gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is
+> gets worse. Take a model that says 2 every time, the average of the real values. Its (3, 3) table
+> has the row [1, 0, −1] three times, the squares add up to 6, and the loss is 6 ÷ 9 ≈ 0.67. That is
 > lower, so training would choose the model that always says the average over the one that is right.
-> PyTorch’s own loss prints a warning and goes on, and a loss you write yourself says nothing.
-> Checking that both shapes are equal before you subtract takes one line.
+> PyTorch, a library for building networks, has a loss of its own, which prints a warning and goes on.
+> A loss you write yourself says nothing. Checking that both shapes are equal before you subtract
+> takes one line.
 
 **Practice**
 
@@ -428,18 +430,21 @@ table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
 
    <details><summary>Working</summary>
 
-   5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right by luck. So finding some right numbers in
-   a table proves nothing.
+   5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. Where the row and
+   the column have the same number, this bug always divides by the right one. So finding some right
+   numbers in a table proves nothing.
 
    </details>
 
-3. You forget `keepdims`, and divide a table by one number for each row. When is there **no** error?
-   *When the table is square / When the table has more rows than columns / Always*
+3. A table has at least two rows and two columns. You forget `keepdims`, and divide it by one number
+   for each row. When is there **no** error? *When the table is square / When the table has more
+   rows than columns / Always*
 
    <details><summary>Working</summary>
 
-   Only when the number of rows fits the number of columns. So test your code on a table that is not
-   square. (A table with a single column also hides it, because a 1 is always stretched.)
+   Only when the number of rows equals the number of columns. So test your code on a table that is not
+   square, and that has more than one column. (With a single column it always runs, because a 1 is
+   stretched, and the result is wrong.)
 
    </details>
 
@@ -494,7 +499,7 @@ Four days with two price lists make eight dot products, and one sign asks for al
 > NumPy writes it `A @ B`, and people call it **matmul**. In the sum, *k* walks along the row of *A*
 > and down the column of *B* at the same time.
 
-Here is the day's work, one dot product for each entry. Do two of them yourself:
+Here are all eight, one dot product for each entry. Cover the table, and do two of them yourself first:
 
 | | The day's prices: 4, 1, 3 | The evening's prices: 2, 1, 1 |
 |---|---|---|
@@ -614,6 +619,12 @@ result needs three axes: which row, minus which row, and the two places.
 | the rows you take away. This is plain `X`: a missing place on the left counts as 1 | 1 | 3 | 2 |
 | the result, after stretching | 3 | 3 | 2 |
 
+In a table, `None` goes between the rows and the columns. Call the bakery’s table `sales`, with the
+shape (4, 3). Then `sales[:, None, :]` reads “all the rows, then a new axis, then all the columns”,
+and its shape is (4, 1, 3). The new axis does not use up one of the two that are there. And no
+number moves, so `sales.reshape(4, 1, 3)` gives the same. That is different from [reshaping where
+you need a transpose](#part-4-every-row-with-every-row), which mixes the columns up.
+
 All nine differences. In each one, the row on the left comes first, and the row at the top is taken away:
 
 | | minus row 0 | minus row 1 | minus row 2 |
@@ -670,10 +681,9 @@ with the shape (64, *d*). Every operation in this lesson then works on the whole
 gives 64 predictions, and a mean along axis 0 gives the average of each feature.
 
 Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with
-four: how many, colours, height and width. PyTorch, a library for building networks, puts the
-colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64,
-224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how
-to look for one.
+four: how many, colours, height and width. PyTorch puts the colours second: (64, 3, 224, 224).
+TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same
+9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.
 
 ### A search in one line
 
@@ -820,12 +830,12 @@ These come in no particular order, so you have to choose the tool yourself.
 
    </details>
 
-5. `np.argsort` gives [3, 0, 2, 1] for four scores. At which place is the second-highest score?
+5. `np.argsort` gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?
 
    <details><summary>Working</summary>
 
-   From small to large: place 3, place 0, place 2, place 1. The highest is at place 1, and the one
-   before it is at place 2.
+   From small to large: place 2, place 0, place 3, place 1. The highest is at place 1, and the one
+   before it is at place 3. The scores could be [30, 90, 10, 60].
 
    </details>
 
@@ -874,6 +884,6 @@ in [notes.md](notes.md), in your own words.
 
 ### A question for next time
 
-In this lesson, a matrix held your data. But the price list did something else: it took in a day with
-three numbers and gave back two. What else can a table of numbers do to a vector? Lesson 1.4 reads a
-matrix as a machine that moves space.
+In this lesson, a matrix held your data. But the two price lists did something else with a
+day: three numbers went in, and two came out, what the day earned at each price. What else can a table
+of numbers do to a vector? Lesson 1.4 reads a matrix as a machine that moves space.
