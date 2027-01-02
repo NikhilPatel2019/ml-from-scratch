@@ -28,7 +28,7 @@ little programming in any language, and lesson 1.0 shows the Python.
 | **The exercises** | About seven functions, each showing one of the lesson's goals. By hand, then with the library, then used for something. |
 | **Compare** | The worked answers, behind the gate. |
 | **The film** | The same goals as one story, in its own words and with its own examples. Complete without the page. |
-| **The fact sheet** | `docs/lessons/<id>.md`: goals, common mistakes, sources, checked claims. The page and the film are each written from it. Lessons 1.1 to 1.4 are older than this, and have none yet. |
+| **The fact sheet** | `docs/lessons/<id>.md`: goals, common mistakes, sources, checked claims. The page and the film are each written from it. Lesson 1.1 is older than this, and has none yet. |
 
 ## When a lesson is finished
 

@@ -95,6 +95,15 @@ def test_an_answer_in_the_lesson(repo):
         (repo / path).write_text(before, encoding="utf-8")
 
 
+def test_a_missing_guard_is_found(repo):
+    """Lesson 1.2, exercise 3: once, an answer with no guard against rounding passed its test."""
+    path = repo / "site/src/lessons/1.2/solutions.json"
+    text = path.read_text(encoding="utf-8")
+    assert "np.clip(" in text
+    path.write_text(text.replace("np.clip(", "(lambda x, low, high: x)("), encoding="utf-8")
+    assert any("angle_between" in p and "nan" in p for p in run("tests", "1.2"))
+
+
 def test_an_example_with_a_name_from_the_text(repo):
     """`M` is described in words. Such an example is left alone, also when `M` is inside a lambda."""
     known = "distance_loop([0, 0], [3, 4])  ->  5.0"

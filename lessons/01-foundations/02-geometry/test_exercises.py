@@ -107,6 +107,20 @@ def test_3_angle_between():
         "got nan — arccos was handed a cosine just outside [-1, 1]. See np.clip"
     assert close(got, 0.0, ANGLE_TOL), f"a vector against itself is 0 degrees, got {got}"
 
+    # rounding puts the cosine just above 1 for some vectors and not for others, so one
+    # vector that works proves nothing. [1, 1, 1] is one where it happens. The same goes
+    # for -1, with the vector that points the other way
+    rng = np.random.default_rng(0)
+    for v in (np.ones(3), *rng.normal(size=(200, 3))):
+        for other, degrees, what in ((v.copy(), 0.0, "itself"), (-v, 180.0, "its opposite")):
+            got = ex.angle_between(v, other)
+            assert not np.isnan(got), (
+                f"got nan for {v.tolist()} against {what} — rounding put the cosine just "
+                "outside [-1, 1], and arccos has no answer there. See np.clip"
+            )
+            assert close(got, degrees, ANGLE_TOL), \
+                f"{v.tolist()} against {what} is {degrees} degrees, got {got}"
+
     for pair in (([0.0, 0.0], [1.0, 0.0]), ([1.0, 0.0], [0.0, 0.0])):
         try:
             ex.angle_between(np.array(pair[0]), np.array(pair[1]))

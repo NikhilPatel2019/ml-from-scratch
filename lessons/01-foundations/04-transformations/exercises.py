@@ -138,8 +138,9 @@ def is_linear(f, d_in: int, tol: float = 1e-9) -> bool:
     Numpy, no loops, no comprehensions.
 
     Build your a, b and s with `rng = np.random.default_rng(0)` so the answer
-    does not change between runs. Pick a scalar that is neither 0 nor 1: both
-    of those pass for almost any function and prove nothing.
+    does not change between runs. Pick a scalar that is neither 0 nor 1. With 1,
+    every function passes. With 0, every function passes that gives zeros for
+    zeros, and `v * v` does that too.
 
     Compare with `tol`, never with `==`. An exactly equal comparison fails on
     functions that are perfectly linear, for the reason 1.2 exercise 6 gave

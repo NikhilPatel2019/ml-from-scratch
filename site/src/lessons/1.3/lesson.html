@@ -182,6 +182,8 @@ print((rain &gt; 10).any())    # True     at least one day was over 10
 print((rain &gt; 10).all())    # False    not every day was</code></pre>
 </div>
 
+<p>Like every reduction, they take an <code>axis</code>. On a table, <code>.any(axis=1)</code> gives one answer for each row.</p>
+
 <ol class="practice">
   <li data-answer="9, 12">
     <p>A table has the rows [1, 5], [2, 4] and [6, 3]. What is its sum along axis 0?</p>
@@ -205,6 +207,13 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
     <p data-if="2, 3">You struck out the 5. The axes are counted from 0.</p>
     <p data-if="5, 2">That is axis 2, the last one. The axes are counted from 0.</p>
     <details><summary>Working</summary><p>Axis 0 has 5 places, axis 1 has 2, and axis 2 has 3. Strike out the 2: (5, 3).</p></details>
+  </li>
+  <li data-choices="[False, True, False]|[True, True, True]|[False, False]|False" data-answer="1">
+    <p>Three students took two exams. Each row is a student: <code>marks</code> is [[4, 9], [8, 7], [6, 3]]. What does <code>(marks &gt; 5).all(axis=1)</code> give?</p>
+    <p data-if="2">That is <code>any</code>. Every student has at least one mark above 5.</p>
+    <p data-if="3">That is axis 0, one answer for each exam.</p>
+    <p data-if="4">That is without an <code>axis</code>, one answer for the whole table.</p>
+    <details><summary>Working</summary><p>Compare first: [[False, True], [True, True], [True, False]]. Then ask each row whether all of it is true. Only the second student has two marks above 5.</p></details>
   </li>
 </ol>
 
@@ -632,6 +641,12 @@ print(doubled)    # [6, 10, 16]</code></pre>
     <p data-if="2">That gives the right shape and mixes the customers up.</p>
     <p data-if="3">That is for after a reduction. Nothing is added up here.</p>
     <details><summary>Working</summary><p>Rows should become columns, and columns should become rows. That is the transpose.</p></details>
+  </li>
+  <li data-answer="0, 8">
+    <p><code>table</code> is [[5, 6], [7, 8]]. You write <code>row = table[1]</code>, and then <code>row[0] = 0</code>. Which two numbers are in <code>table[1]</code> now?</p>
+    <p data-if="7, 8">That is what a copy would leave. <code>row</code> is a view, a window onto the numbers of the table.</p>
+    <p data-if="0, 6">That is the first row. <code>table[1]</code> is the second one.</p>
+    <details><summary>Working</summary><p><code>row</code> is the second row, [7, 8], and not a copy of it. So writing 0 in its first place changes the table too: [0, 8]. With <code>row = table[1].copy()</code> the table would stay as it was.</p></details>
   </li>
   <li data-answer="3">
     <p><code>np.argsort</code> gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?</p>

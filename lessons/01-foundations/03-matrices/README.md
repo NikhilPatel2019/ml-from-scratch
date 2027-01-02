@@ -234,6 +234,8 @@ print((rain > 10).any())    # True     at least one day was over 10
 print((rain > 10).all())    # False    not every day was
 ```
 
+Like every reduction, they take an `axis`. On a table, `.any(axis=1)` gives one answer for each row.
+
 **Practice**
 
 1. A table has the rows [1, 5], [2, 4] and [6, 3]. What is its sum along axis 0?
@@ -268,6 +270,17 @@ print((rain > 10).all())    # False    not every day was
    <details><summary>Working</summary>
 
    Axis 0 has 5 places, axis 1 has 2, and axis 2 has 3. Strike out the 2: (5, 3).
+
+   </details>
+
+5. Three students took two exams. Each row is a student: `marks` is [[4, 9], [8, 7], [6, 3]]. What
+   does `(marks > 5).all(axis=1)` give? *[False, True, False] / [True, True, True] / [False, False]
+   / False*
+
+   <details><summary>Working</summary>
+
+   Compare first: [[False, True], [True, True], [True, False]]. Then ask each row whether all of it is
+   true. Only the second student has two marks above 5.
 
    </details>
 
@@ -830,7 +843,17 @@ These come in no particular order, so you have to choose the tool yourself.
 
    </details>
 
-5. `np.argsort` gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?
+5. `table` is [[5, 6], [7, 8]]. You write `row = table[1]`, and then `row[0] = 0`. Which two numbers
+   are in `table[1]` now?
+
+   <details><summary>Working</summary>
+
+   `row` is the second row, [7, 8], and not a copy of it. So writing 0 in its first place changes the
+   table too: [0, 8]. With `row = table[1].copy()` the table would stay as it was.
+
+   </details>
+
+6. `np.argsort` gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?
 
    <details><summary>Working</summary>
 

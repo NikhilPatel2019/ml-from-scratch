@@ -92,10 +92,10 @@
           "status": "available",
           "dir": "lessons/01-foundations/03-matrices",
           "goals": [
-            "Say the shape of a result before running the code",
-            "Choose the axis to collapse, and keep it when the next step needs it",
+            "Say the shape of a result before running the code, and whether it is a view of the table",
+            "Choose the axis to collapse, also with any and all, and keep it when the next step needs it",
             "Explain when broadcasting stretches an array, and when it refuses",
-            "Compare every row with every other row without a loop"
+            "Compare every row with every other row without a loop, and put the results in order"
           ],
           "teaches": [
             "matrix",
@@ -122,8 +122,8 @@
           "dir": "lessons/01-foundations/04-transformations",
           "goals": [
             "Read a matrix times a vector as a mix of the matrix's columns",
-            "Find a matrix from where it sends the basis vectors",
-            "Compose two transformations in the right order",
+            "Say whether a function is linear, and find its matrix from where it sends the basis vectors",
+            "Move a whole table of vectors at once, and compose two transformations in the right order",
             "Run a stack of linear layers, and say why it is only one"
           ],
           "teaches": [
