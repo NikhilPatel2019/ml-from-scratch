@@ -120,7 +120,7 @@
 
 <div data-widget="basislab"></div>
 
-<p>Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between them stay equal. The one exception is when both arrows end on one line. Then the whole grid falls onto it. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
+<p>Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between them stay equal. The one exception is when both arrows lie on one line through [0, 0]. Then the whole grid falls onto that line. And the point [0, 0], which is called the <strong>origin</strong>, does not move. <a href="#1.4/3">Part 3</a> says why.</p>
 
 <h3>Two ways to write the landing places down</h3>
 
@@ -181,7 +181,7 @@
 
 <div data-widget="straight"></div>
 
-<p><strong>One failure proves that a function is not linear. One success does not prove that it is.</strong> “Drop the minus” fails when a place has one number above zero and one below, such as the 2 and the −1. On every other pair it passes. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
+<p><strong>One failure proves that a function is not linear. One success does not prove that it is.</strong> “Drop the minus” breaks the first rule when a place has one number above zero and one below, such as the 2 and the −1. On every other pair it keeps that rule. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
 
 <p><strong>And it takes both rules.</strong> The <strong>median</strong> of three numbers is the one in the middle when you sort them. Double all three, and the median doubles. That works for every <i>s</i>, so the second rule holds. But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the median 10. The median is not linear, and only the first rule shows it.</p>
 
@@ -363,7 +363,7 @@ np.allclose([7.001], [7], rtol=0, atol=0.01)    # True</code></pre>
 
 <div class="callout">
   <span class="lbl">Common mistake: trying until it runs</span>
-  <p>With other numbers, more than one of them runs, and even the shape is right. It happens when <i>M</i> is square. It also happens when there are as many rows of data as numbers that come out, such as three orders with this matrix. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with three different sizes, such as four orders, and with one row that you have worked out by hand.</p>
+  <p>With other numbers, more than one of them runs, and even the shape is right. It happens when <i>M</i> is square. It also happens when the number of rows of data equals one of the two numbers in the shape of <i>M</i>, such as two or three orders with this matrix. The numbers are right in only one. It is the <code>keepdims</code> bug again: a wrong answer and no message. So test with three different sizes, such as four orders, and with one row that you have worked out by hand.</p>
 </div>
 
 <h2>One move after another</h2>
@@ -584,6 +584,6 @@ np.allclose([7.001], [7], rtol=0, atol=0.01)    # True</code></pre>
 
 <p>The next step, <strong>Implement</strong>, has seven functions. The first mixes columns by hand, and the last runs a whole stack of layers. In between you build a rotation from two arrows.</p>
 
-<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For a matrix that puts everything on one line, no. What makes the difference is the subject of the next lesson.</p>
+<p>Then a question to take with you. If you know where a point <em>landed</em>, can you find out where it started? For a turn, yes: turn it back. For a matrix that puts the whole plane on one line, no. What makes the difference is the subject of the next lesson.</p>
 
 </div>

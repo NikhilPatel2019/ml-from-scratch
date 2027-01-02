@@ -164,9 +164,9 @@ Take the small square with the corners [0, 0], [1, 0], [1, 1] and [0, 1], and fo
 | [2, 1] | [−1, −0.5] | [1, 0.5] | it is flat: both arrows lie on one line |
 
 Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between
-them stay equal. The one exception is when both arrows end on one line. Then the whole grid falls
-onto it. And the point [0, 0], which is called the **origin**, does not move. [Part
-3](#part-3-what-linear-means) says why.
+them stay equal. The one exception is when both arrows lie on one line through [0, 0]. Then the
+whole grid falls onto that line. And the point [0, 0], which is called the **origin**, does not
+move. [Part 3](#part-3-what-linear-means) says why.
 
 #### Two ways to write the landing places down
 
@@ -261,9 +261,10 @@ Four functions, tried with *a* = [2, 1] and *b* = [−1, 2], so *a* + *b* = [1, 
 | drop the minus | [1, 3] | [2, 1] + [1, 2] = [3, 3] | different |
 
 **One failure proves that a function is not linear. One success does not prove that it is.** “Drop
-the minus” fails when a place has one number above zero and one below, such as the 2 and the −1. On
-every other pair it passes. So a program that tries some vectors can show that a function is *not*
-linear. It can never show for certain that it is. Exercise 4 is such a program.
+the minus” breaks the first rule when a place has one number above zero and one below, such as the 2
+and the −1. On every other pair it keeps that rule. So a program that tries some vectors can show
+that a function is *not* linear. It can never show for certain that it is. Exercise 4 is such a
+program.
 
 **And it takes both rules.** The **median** of three numbers is the one in the middle when you sort
 them. Double all three, and the median doubles. That works for every *s*, so the second rule holds.
@@ -505,10 +506,10 @@ numbers, exactly one of them has the shape (10, 3). That is exercise 2.
 > **Common mistake: trying until it runs**
 >
 > With other numbers, more than one of them runs, and even the shape is right. It happens when *M* is
-> square. It also happens when there are as many rows of data as numbers that come out, such as three
-> orders with this matrix. The numbers are right in only one. It is the `keepdims` bug again: a wrong
-> answer and no message. So test with three different sizes, such as four orders, and with one row
-> that you have worked out by hand.
+> square. It also happens when the number of rows of data equals one of the two numbers in the shape
+> of *M*, such as two or three orders with this matrix. The numbers are right in only one. It is the
+> `keepdims` bug again: a wrong answer and no message. So test with three different sizes, such as
+> four orders, and with one row that you have worked out by hand.
 
 ### One move after another
 
@@ -805,5 +806,5 @@ in [notes.md](notes.md), in your own words.
 ### A question for next time
 
 If you know where a point landed, can you find out where it started? For a turn, yes: turn it back. For
-a matrix that puts everything on one line, no. What makes the difference is the subject of the next
+a matrix that puts the whole plane on one line, no. What makes the difference is the subject of the next
 lesson.

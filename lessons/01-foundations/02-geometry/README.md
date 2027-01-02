@@ -660,7 +660,8 @@ most, and reports it as a share like this one.
 - **Removing one direction.** Take the projection away and keep the rejection, and nothing along
   that direction is left. In 2016, people took a direction that stood for gender out of word
   embeddings. The names of jobs then leaned less towards men or women. In 2019, others showed that
-  the same words were still each other’s neighbours, so most of the leaning was still there.
+  the same words were still each other’s neighbours. One direction was gone, and the old groups were
+  still there.
 
 ## Part 5: in Python
 

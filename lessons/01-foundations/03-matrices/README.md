@@ -430,9 +430,9 @@ table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
 
    <details><summary>Working</summary>
 
-   5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. Where the row and
-   the column have the same number, this bug always divides by the right one. So finding some right
-   numbers in a table proves nothing.
+   5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. In the first row
+   the first number always comes out right, in the second row the second, and so on, because there this
+   bug divides by the right number. So finding some right numbers in a table proves nothing.
 
    </details>
 
@@ -443,8 +443,8 @@ table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
    <details><summary>Working</summary>
 
    Only when the number of rows equals the number of columns. So test your code on a table that is not
-   square, and that has more than one column. (With a single column it always runs, because a 1 is
-   stretched, and the result is wrong.)
+   square, and that has at least two rows and two columns. (With a single column it always runs,
+   because a 1 is stretched, and the result is wrong.)
 
    </details>
 
@@ -619,11 +619,11 @@ result needs three axes: which row, minus which row, and the two places.
 | the rows you take away. This is plain `X`: a missing place on the left counts as 1 | 1 | 3 | 2 |
 | the result, after stretching | 3 | 3 | 2 |
 
-In a table, `None` goes between the rows and the columns. Call the bakery’s table `sales`, with the
-shape (4, 3). Then `sales[:, None, :]` reads “all the rows, then a new axis, then all the columns”,
-and its shape is (4, 1, 3). The new axis does not use up one of the two that are there. And no
-number moves, so `sales.reshape(4, 1, 3)` gives the same. That is different from [reshaping where
-you need a transpose](#part-4-every-row-with-every-row), which mixes the columns up.
+Here, `None` goes between the rows and the columns. Call the bakery’s table `sales`, with the shape
+(4, 3). Then `sales[:, None, :]` reads “all the rows, then a new axis, then all the columns”, and
+its shape is (4, 1, 3). The new axis does not use up one of the two that are there. And no number
+moves, so `sales.reshape(4, 1, 3)` gives the same. That is different from [reshaping where you need
+a transpose](#part-4-every-row-with-every-row), which mixes the columns up.
 
 All nine differences. In each one, the row on the left comes first, and the row at the top is taken away:
 

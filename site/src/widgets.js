@@ -1050,7 +1050,7 @@ var Widgets = (function () {
       line.appendChild(out);
 
       var words = op === "all"
-        ? "No axis named, so all of them disappear."
+        ? "No axis named, so all of them " + (keep ? "shrink to 1 instead of disappearing." : "disappear.")
         : "axis " + op + " named, so the " + (op === 0 ? n : d) + " " +
           (keep ? "shrinks to 1 instead of disappearing." : "disappears.");
       line.appendChild(el("span", "why", words));
