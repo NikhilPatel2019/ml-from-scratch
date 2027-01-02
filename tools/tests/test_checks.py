@@ -83,8 +83,8 @@ def test_an_answer_in_the_lesson(repo):
     line = line.replace("X", "table")
     readme, stubs = M + "README.md", M + "exercises.py"
     for path, old, new in (
-        (readme, "## Check yourself", f"```python\n{line}\n```\n\n## Check yourself"),
-        (readme, "## Check yourself", f"> ~~~python\n> >>> {line}\n> ~~~\n\n## Check yourself"),
+        (readme, "### Check yourself", f"```python\n{line}\n```\n\n### Check yourself"),
+        (readme, "### Check yourself", f"> ~~~python\n> >>> {line}\n> ~~~\n\n### Check yourself"),
         (stubs, 'raise NotImplementedError("exercise 2', f'# {line}\n    raise NotImplementedError("exercise 2'),
         (stubs, 'raise NotImplementedError("exercise 2', f'raise NotImplementedError("{line} exercise 2'.replace(" exercise 2", "")),
         (stubs, '"""', f'"""Write `{line}` for it. '),
