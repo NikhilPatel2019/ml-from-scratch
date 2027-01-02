@@ -16,14 +16,17 @@
           "id": "1.0",
           "title": "Fit a line by hand",
           "summary": "Machine learning in one sitting: six points, a line you move until it fits, and a number that says how wrong it is.",
-          "status": "planned",
+          "status": "available",
+          "dir": "lessons/01-foundations/00-fit-a-line",
           "goals": [
             "Predict a number from a line, given its slope and its height at zero",
             "Work out how wrong a line is, its loss, as an average of squared errors",
-            "Improve the line by trying a slope on each side and keeping the better one"
+            "Improve the slope, with the height held still, by trying one on each side and keeping the better",
+            "Say what it means when that search stops, and what it does not mean"
           ],
           "teaches": [
             "model",
+            "slope of a line",
             "prediction",
             "squared error",
             "parameter",
@@ -171,7 +174,7 @@
           ],
           "teaches": [
             "function",
-            "slope",
+            "slope of a curve",
             "derivative",
             "step downhill"
           ],

@@ -927,7 +927,7 @@
   function buildSetup() {
     var wrap = el("div", "wrap is-setup");
     var next = nextLesson();
-    var id = next ? next.id : "1.1";
+    var id = next ? next.id : "1.0";
 
     wrap.appendChild(el("h1", "hero-h1", "Setup"));
     wrap.appendChild(el("p", "hero-lede setup-lede",
@@ -973,7 +973,7 @@
     wrap.appendChild(sectionKey("Your first exercise"));
     wrap.appendChild(sentence([
       "Exercises live in ",
-      { code: (next ? next.dir : "lessons/01-foundations/01-vectors") + "/exercises.py" },
+      { code: (next ? next.dir : "lessons/01-foundations/00-fit-a-line") + "/exercises.py" },
       ", the only file you edit. Every function starts empty, and the text under its name " +
       "says what it must do."
     ], "setup-note"));

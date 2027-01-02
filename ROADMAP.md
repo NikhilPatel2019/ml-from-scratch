@@ -2,7 +2,7 @@
 
 <!-- Written by site/build.py. Edit lessons/curriculum.json and lessons/reading-list.json instead. -->
 
-67 lessons in 5 phases. 4 are ready, and the rest are written in order. Each lesson assumes the ones before it and nothing else.
+67 lessons in 5 phases. 5 are ready, and the rest are written in order. Each lesson assumes the ones before it and nothing else.
 
 ## Phase 1: [Foundations](lessons/01-foundations)
 

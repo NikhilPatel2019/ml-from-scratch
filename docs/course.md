@@ -7,11 +7,11 @@ holds the lessons themselves. To change something here, change it in a pull requ
 
 Anyone with basic school maths and no machine learning experience. Basic means negative numbers,
 fractions, simple algebra, and points on a grid. Reading needs nothing else. The exercises need a
-little programming in any language, and lesson 1.1 shows the Python.
+little programming in any language, and lesson 1.0 shows the Python.
 
 ## What it promises
 
-- At the end you have written a working GPT, from the dot product up, and you can say what each part
+- At the end you have written a working GPT, from one straight line up, and you can say what each part
   is for.
 - Everything is built once by hand before a library does it.
 - Nothing is used before it is taught. The build checks the order of the ideas that each lesson lists,

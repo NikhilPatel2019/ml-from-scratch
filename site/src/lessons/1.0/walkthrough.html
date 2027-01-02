@@ -1,0 +1,41 @@
+<div class="prose">
+
+<!-- The reasoning about each function. The code itself belongs in solutions.json, which comes later. -->
+
+<h2>1 — the model is one line long</h2>
+
+<p>This function is the whole model. Everything else in the file is about choosing its two numbers. In a large language model that part is much longer, and the rest has the same job.</p>
+
+<p>The mistake that no error message catches is giving the slope and the height in the wrong order. Python is happy with any two numbers. You can also name them when you call a function, <code>predict(slope=2, height=3, x=4)</code>, and then the order no longer matters.</p>
+
+<h2>2 — use what you have</h2>
+
+<p>If you wrote the multiplication a second time here, it works, and there are now two places that say what the line is. Change one of them some day, and the other one is wrong without a word. Calling the first function keeps it in one place.</p>
+
+<h2>3 — why it checks the lengths</h2>
+
+<p>Six values of <i>x</i> and five of <i>y</i> mean that something went wrong earlier, perhaps a line that was missing from a file. Leaving one point out gives a loss that looks completely normal. Refusing costs two lines, and it tells you where to look.</p>
+
+<h2>4 — the order of the three steps</h2>
+
+<p>Square, add, divide. Take the steps in another order and you get another number. If you average first and square afterwards, the errors have already cancelled, and the flat line at the average gets a perfect score.</p>
+
+<p>Look at what you called. This function needs the errors and does not need to know how they were made.</p>
+
+<h2>5 — lower, and not “lower or equal”</h2>
+
+<p>The difference between <code>&lt;</code> and <code>&lt;=</code> is one sign, and it decides whether the next exercise ends. If two slopes have the same loss and equal counts as better, the search steps to the other one, finds the first one equal, and steps back.</p>
+
+<h2>6 — when to stop</h2>
+
+<p>There are two tempting ways to stop, and both fail. A fixed number of rounds is too few for a far start and a waste for a near one. Waiting for a loss of 0 never ends, because most points do not lie on a line. What is left is the question that the search itself can answer: did this move change anything?</p>
+
+<p>What you get back is the best slope to within half a step, for this height. It is not yet the best line.</p>
+
+<h2>7 — a loss needs something beside it</h2>
+
+<p>The guess that always says the average is a line as well: it is flat. So nothing new has to be worked out, and the function can be very short.</p>
+
+<p>People who build models do this first, before anything clever. It is called a <strong>baseline</strong>. A model that does not beat it has learned nothing worth keeping, however low its loss looks.</p>
+
+</div>

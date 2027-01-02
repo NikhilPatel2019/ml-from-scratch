@@ -54,8 +54,11 @@
       "kind": "video",
       "title": "StatQuest with Josh Starmer",
       "url": "https://www.youtube.com/@statquest",
-      "lessons": [],
+      "lessons": [
+        "1.0"
+      ],
       "phases": [
+        1,
         2
       ],
       "by": "Josh Starmer",
@@ -189,12 +192,14 @@
       "title": "MLU-Explain, Amazon's Machine Learning University",
       "url": "https://mlu-explain.github.io",
       "lessons": [
+        "1.0",
         "2.2",
         "2.4",
         "2.6",
         "2.8"
       ],
       "phases": [
+        1,
         2
       ],
       "by": "Amazon MLU",

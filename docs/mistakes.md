@@ -16,6 +16,10 @@ finishing a third physics course, 78% could work out a dot product from lengths 
 could say what it was. Tests check the sum. So each lesson needs a few questions that code cannot
 answer: predict it, draw it, or say what the number means.
 
+## 1.0 Fit a line by hand
+
+In [its fact sheet](lessons/1.0.md#mistakes-beginners-make), with the sources.
+
 ## 1.1 Vectors and the dot product
 
 | Wrong belief | What shows it | Source |

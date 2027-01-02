@@ -1,6 +1,6 @@
 # ML From Scratch
 
-A free machine learning curriculum for anyone with basic maths and no machine learning experience. It starts with what a vector is and ends with a GPT you wrote yourself.
+A free machine learning curriculum for anyone with basic maths and no machine learning experience. It starts with a straight line that learns from six points, and ends with a GPT you wrote yourself.
 
 [![CI](https://github.com/NikhilPatel2019/ml-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/NikhilPatel2019/ml-from-scratch/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
@@ -20,7 +20,7 @@ You build everything once by hand, and then learn the library that does it for y
 
 The tests check how you solved an exercise as well as the answer. Some do not allow NumPy, so that you build the idea yourself. Others do not allow loops, so that you learn to work with whole arrays.
 
-You need basic school maths: negative numbers, fractions, simple algebra, and points on a grid. Everything past that is taught here. For the exercises you also need to have programmed a little, in any language. Lesson 1.1 shows the Python.
+You need basic school maths: negative numbers, fractions, simple algebra, and points on a grid. Everything past that is taught here. For the exercises you also need to have programmed a little, in any language. Lesson 1.0 shows the Python.
 
 ## Quick start
 
@@ -36,10 +36,10 @@ Activate the environment, with `.venv\Scripts\activate` on Windows or `source .v
 
 ```bash
 pip install -e ".[dev]"
-progress 1.1
+progress 1.0
 ```
 
-Every test says `TODO`, because you have not written anything yet. Open `lessons/01-foundations/01-vectors/exercises.py`, write the first function, and run `progress 1.1` again. On its own, `progress` shows every lesson and what to do next.
+Every test says `TODO`, because you have not written anything yet. Read [the first lesson](lessons/01-foundations/00-fit-a-line/README.md), open `lessons/01-foundations/00-fit-a-line/exercises.py`, write the first function, and run `progress 1.0` again. On its own, `progress` shows every lesson and what to do next.
 
 ## The curriculum
 
@@ -59,7 +59,7 @@ The lessons are written in order, and each phase's page shows which are ready.
 lessons/                    the curriculum
   curriculum.json           every phase and lesson, in one file
   01-foundations/
-    01-vectors/
+    00-fit-a-line/
       README.md             the lesson in full
       exercises.py          the functions you write
       test_exercises.py     the tests

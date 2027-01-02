@@ -12,7 +12,7 @@ All of machine learning stands on four ideas: vectors, matrix multiplication, th
 
 | | Lesson | What it covers | |
 |---:|---|---|---|
-| `1.0` | Fit a line by hand | Machine learning in one sitting: six points, a line you move until it fits, and a number that says how wrong it is. | planned |
+| `1.0` | **[Fit a line by hand](00-fit-a-line/)** | Machine learning in one sitting: six points, a line you move until it fits, and a number that says how wrong it is. | ready |
 | `1.1` | **[Vectors and the dot product](01-vectors/)** | What a vector is, the dot product that everything else is built from, length, and cosine similarity. With the Python and NumPy you need. | ready |
 | `1.2` | **[Vector geometry](02-geometry/)** | Distance, angle and projection. Why two vectors can be close by one measure and far apart by another. | ready |
 | `1.3` | **[Matrices as data](03-matrices/)** | Shape, indexing, slicing, broadcasting, transpose. Thinking in two dimensions without loops. | ready |
