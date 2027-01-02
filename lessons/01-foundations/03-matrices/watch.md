@@ -35,8 +35,8 @@ Ordered. One idea, then code it. Do not binge.
       machine.
 
 - [ ] **3Blue1Brown — Ch 4, "Matrix multiplication as composition"** (~10 min)
-      Only once exercise 5 passes. You have just written `X @ X.T` as "every
-      pairwise dot product". This says what `@` means when neither side is
+      Only once exercise 5 passes. You have just written matrix multiplication
+      as "every pairwise dot product". This says what `@` means when neither side is
       data, and it is the bridge into 1.4.
 
 ## Deliberately NOT yet

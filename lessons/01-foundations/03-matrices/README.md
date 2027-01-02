@@ -21,16 +21,31 @@ X = [[8, 7, 0],      ← "cooking"      one row = one thing
 
 That is a **matrix**. It is not a new kind of object with new rules; it is a
 stack of the vectors you already understand. What is new is doing something to
-all of them at once, without a loop, and the whole lesson is about the two
-tools that let you.
+all of them at once, without a loop. Five tools let you, and each has its own
+section below: `axis`, broadcasting, `keepdims`, transpose with matrix
+multiplication, and a new axis.
 
-By the end you will write the search from 1.1 and 1.2 the way a real system
-writes it: **one operation for the whole library**, not one per item.
+By the end you will write the search from 1.1 the way a real system writes
+it: **one operation for the whole library**, not one per item.
 
 ## Shape is the thing you check
 
-Every numpy array has a `.shape` — a tuple saying how big it is along each
-axis. For a table it is `(rows, columns)`, and this curriculum will write it
+To follow along, make the table a numpy array. After this, tables are
+printed without `np.array`, because they are easier to read that way:
+
+```python
+import numpy as np
+
+X = np.array([[8, 7, 0], [7, 9, 0], [0, 0, 8], [1, 0, 9]])
+```
+
+Every numpy array has a `.shape`: a tuple with one number for each direction you
+can move in. A **tuple** is like a list that cannot be changed, and it is written
+with round brackets: `(4, 3)`. Such a direction is called an **axis**, and axes are counted from 0.
+In a table, axis 0 goes down the rows and axis 1 goes across the columns. Numpy
+also calls an axis a *dimension*, which is not the dimension of a vector from 1.1.
+
+For a table the shape is `(rows, columns)`, and this curriculum will write it
 `(n, d)`: **n** things, each with **d** numbers.
 
 ```
@@ -42,8 +57,8 @@ X[0, 2]       one number         shape ()
 
 Read `X[:, 0]` as "every row, column zero". The colon means *all of them*.
 
-**Print `.shape` when something is wrong, before you print the values.** Almost
-every numpy bug is a shape bug, and shapes are small enough to read at a glance
+**Print `.shape` when something is wrong, before you print the values.** Many
+numpy bugs are shape bugs, and shapes are small enough to read at a glance
 while a 4096-element array is not. Getting into this habit now will save you
 more time than anything else in this lesson.
 
@@ -55,8 +70,10 @@ shape (1, 3)    one row of three
 shape (3, 1)    three rows of one
 ```
 
-All three hold three numbers. They behave completely differently, and telling
-them apart is most of the lesson.
+All three hold three numbers, and they are not interchangeable. Divide a
+three by three table by the first or the second, and each *column* gets its own
+number. Divide it by the third, and each *row* does. The section on broadcasting
+shows why. Telling them apart is most of the lesson.
 
 ## `axis`: which direction do you collapse?
 
@@ -94,10 +111,24 @@ You start at `(2, 3)`. Naming `axis=0` removes the `2`, leaving `(3,)`. Naming
 `axis=1` removes the `3`, leaving `(2,)`. The shape arithmetic tells you the
 answer every time.
 
-`np.mean`, `np.max`, `np.linalg.norm` and most of the rest take the same
-argument and follow the same rule.
+An operation like this, which turns many numbers into fewer by collapsing an
+axis, is called a **reduction**. `np.mean`, `np.max` and `np.min` are reductions
+too. They take the same argument and follow the same rule.
 
-## Broadcasting: the rule, and then the reason
+Two more reductions answer a yes-or-no question about a whole array. Comparing an
+array gives one answer for each number, and `if` needs a single one, so numpy
+stops: `The truth value of an array with more than one element is ambiguous`.
+`any` and `all` turn the many answers into one:
+
+```python
+rain = np.array([3, 0, 12])    # millimetres, over three days
+
+print(rain > 10)            # [False False  True]
+print((rain > 10).any())    # True     at least one day was over 10
+print((rain > 10).all())    # False    not every day was
+```
+
+## Broadcasting: the rule, and why it helps
 
 You want to subtract the column averages from a table. The averages are three
 numbers, the table is `(2, 3)`. Different shapes — and numpy does it anyway:
@@ -133,31 +164,41 @@ mean    (1, 3)        ← the missing left dimension is treated as 1
 result  (2, 3)
 ```
 
-Now a case that fails, and this is the one you will hit:
+**Why from the right?** In a table, the last axis holds the numbers of one row.
+Lining up from the right means that a run of three numbers fits every row of
+three, however many rows there are. The same `mean` would work on a table of
+shape `(1000, 3)`, and on a stack of four tables, shape `(4, 2, 3)`.
+
+Now a case that fails, and this is the one you will hit. You want to divide each
+row by its own total. The row totals are `1+2+3 = 6` and `4+5+6 = 15`:
 
 ```
+totals = [6, 15]      one number per row
+
 X         (2, 3)
-lengths      (2)
-lengths   (1, 2)      ← lined up from the right
+totals       (2)
+totals    (1, 2)      ← lined up from the right
                       ← 3 vs 2: not equal, neither is 1
 ValueError: operands could not be broadcast together with shapes (2,3) (2,)
 ```
 
-You wanted those two numbers to go **down** the rows. Numpy lined them up
-against the columns, because lining up from the right is the only rule it has.
+You wanted the 6 to divide row 0 and the 15 to divide row 1, so the two numbers
+had to go **down** the rows. Numpy lined them up against the three columns, because lining up from the right is the only rule it has.
 
 ## `keepdims`, and the bug that says nothing
 
 This is the sharpest edge in the lesson, so here it is in full.
 
-You want every row of `X` scaled to length 1. You have `row_lengths` from
-exercise 2, which gives you one number per row:
+You want every row of `X` scaled to length 1, and you have the length of each row.
+Exercise 2 is where you work those out for any table. Here they are by hand:
 
 ```
 X       = [[3, 4],        shape (2, 2)
            [5, 12]]
 
 lengths = [5, 13]         shape (2,)
+           5  = √(3² + 4²)  = √(9 + 16)   = √25
+           13 = √(5² + 12²) = √(25 + 144) = √169
 ```
 
 Divide, and numpy lines `(2,)` up against the **columns**:
@@ -168,10 +209,26 @@ X / lengths  =  [[3/5,  4/13],      ← the 5 went to column 0,
 ```
 
 **No error. No warning.** Every number is a plausible-looking float. The rows
-of that result have lengths `0.674` and `1.361`, and you have to go and check
-to find out.
+of that result should have length 1, and they do not:
 
-The fix is to keep the axis you collapsed, as a dimension of size 1:
+```
+row 0  is [0.6, 0.3077]    0.36 + 0.0947 = 0.4547    √0.4547 = 0.674
+row 1  is [1, 0.9231]      1 + 0.8521 = 1.8521       √1.8521 = 1.361
+```
+
+You have to go and check to find that out.
+
+The fix is to keep the axis you collapsed, as a dimension of size 1. That is what
+`keepdims=True` does, and it goes in the brackets beside `axis`. On the table of
+1 to 6 from before:
+
+```
+X.sum(axis=1)                   [6, 15]        shape (2,)
+X.sum(axis=1, keepdims=True)    [[6],
+                                 [15]]         shape (2, 1)
+```
+
+The same numbers, in a different shape. For the two lengths it is:
 
 ```
 lengths without keepdims    shape (2,)      [5, 13]
@@ -194,17 +251,15 @@ arithmetic operation with the thing you reduced.
 
 **Why this bug is worth a whole section:** on a square table it is completely
 silent. Your matrix is `(2, 2)`, your divisor is `(2,)`, the shapes are
-compatible, the answer is wrong. The tests for exercise 4 deliberately use a
-non-square table so numpy raises instead — but a real dataset will not do you
-that favour.
+compatible, the answer is wrong. A table with one column hides the bug as well:
+`(3, 1)` divided by `(3,)` raises nothing and gives a `(3, 3)` table, because the
+1 stretches. The tests for exercise 4 start with a table of four rows and three
+columns, where numpy does raise. A real dataset may not do you that favour.
 
 ## Transpose, and every dot product at once
 
-`X.T` swaps rows and columns. `(4, 3)` becomes `(3, 4)`, and the entry that was
+`X.T` swaps rows and columns. In maths it is written with a small raised T, Xᵀ. `(4, 3)` becomes `(3, 4)`, and the entry that was
 at `[i, j]` is now at `[j, i]`.
-
-On its own, mildly interesting. Combined with `@`, it does something worth
-having.
 
 Here it is on a table, worked:
 
@@ -219,7 +274,8 @@ shape (3, 2)                 shape (2, 3)
 Row `[1, 2]` became column `[1, 2]`. Nothing was computed; the same six numbers
 are being read the other way round.
 
-Now the other half. `@` between two matrices pairs **every row of the left with
+Now the other half: **matrix multiplication**, which numpy writes as `@`. You will
+also see it called *matmul*. `@` between two matrices pairs **every row of the left with
 every column of the right**, and each such pairing is a dot product:
 
 ```
@@ -235,10 +291,23 @@ which is `1×0 + 2×2 = 4`.
 
 Read the shapes: the inner numbers `2` and `2` must match — they are the length
 of the vectors being dotted — and they vanish, leaving the outer numbers. That
-is how you predict a matmul's shape without thinking about the arithmetic, and
+is how you predict the shape of the result without thinking about the arithmetic, and
 it is worth doing every time before you write the line.
 
-**Now put the two together.** You want every row of `X` dotted with every row of
+The right-hand side can also be one vector, a plain run of numbers. Then every row
+of the table is dotted with that one vector, and you get one number per row:
+
+```
+A = [[1, 2],       v = [2, 1]        A @ v = [4, 10, 16]
+     [3, 4],
+     [5, 6]]
+
+    (3, 2)     @      (2,)       ->           (3,)
+
+    1×2 + 2×1 = 4        3×2 + 4×1 = 10        5×2 + 6×1 = 16
+```
+
+**Now put transpose and `@` together.** You want every row of `X` dotted with every row of
 `X`. `@` pairs rows on the left with *columns* on the right. So what does the
 right-hand side need to be? That question is exercise 5, and the answer is one
 operation where a loop would have been `n²` of them.
@@ -249,8 +318,9 @@ square, and it must equal its own transpose — because row `i` dotted with row
 
 ## A new axis out of nothing
 
-The last tool. Sometimes you need every pair of rows, not every pair of dot
-products — for instance every *difference*, so you can take every distance.
+The last tool. The section above ends with the *dot product* of every pair of
+rows. Sometimes you need something else from every pair, such as the *difference*, so that you can
+take the distance.
 
 `X[:, None, :]` inserts a new axis of size 1 in the middle. Read it as "every
 row, a new empty axis, every column":
@@ -274,24 +344,53 @@ Apply the rule from earlier to those two shapes, lining up from the right:
 ```
 
 So an operation between those two shapes produces every row paired with every
-row — nine results, each a 2-component vector. If the operation is subtraction,
-entry `[i, j]` is the vector from one row to another.
+row — nine results, each a 2-component vector. Take subtraction, with these
+three rows:
+
+```
+X = [[1, 2],       entry [0, 1]  =  row 0 - row 1
+     [4, 6],                     =  [1 - 4, 2 - 6]
+     [0, 5]]                     =  [-3, -4]
+```
+
+As in 1.2, a difference is an arrow that starts at the vector you take away. So
+this one runs from row 1 to row 0, and its length is `√(9 + 16) = 5`.
 
 That gets you the differences. **Exercise 6 wants distances**, which means
-turning each of those 9 little vectors into a single length. You did exactly
-that to rows in exercise 2 with `axis=1`; here the components live on the last
-axis, and `axis=-1` means "the last one" whatever the rank happens to be.
+turning each of those 9 little vectors into a single length. Exercise 2
+does that to the rows of a table. Here the components live on the last axis, and `axis=-1` means "the last one", however many axes there are.
 
 This is the thing `stretch.py` in 1.2 asked you to reach for.
 
 At `n = 2000` this builds a `2000 × 2000 × d` array, which is worth knowing
-about before you point it at a million rows. `stretch.py` measures both the
-speed and the memory so the trade-off is a number rather than a warning.
+about before you point it at a million rows. With `d = 128` and 8 bytes a number
+it is `2000 × 2000 × 128 × 8` bytes, about 4.1 gigabytes, on the way to an answer
+of 32 megabytes. `stretch.py` asks you to work this out for other sizes.
+
+When a table is too big for that, take it in blocks: compare a few rows with the
+rest, keep the closest ones for each, throw the block away and go on. The blocks
+have to be small. A single row against a million rows is already
+`1,000,000 × 128 × 8` bytes, about 1 gigabyte. This saves memory and not work:
+every pair is still compared.
+
+## One piece of Python for exercise 7
+
+A **comprehension** builds a new list from an old one, in one line:
+
+```python
+prices = [3, 5, 8]
+doubled = [p * 2 for p in prices]
+print(doubled)    # [6, 10, 16]
+```
+
+Read it from the middle: for each `p` in `prices`, put `p * 2` in the new list. It
+is a loop, so exercises 2 to 6 do not allow it. Exercise 7 does, for its last step,
+where the numbers are done and you are making a list of names.
 
 ## Your work
 
-Seven functions in `exercises.py`. Every one is checked for its output **shape**
-as well as its values, because a right answer in the wrong shape is this
+Seven functions in `exercises.py`. Every one that returns an array is checked for
+its **shape** as well as its values, because a right answer in the wrong shape is this
 lesson's characteristic bug.
 
 | # | Function | What is new |
@@ -314,9 +413,9 @@ Once all seven pass, run the file directly to watch the shapes move:
 python lessons/01-foundations/03-matrices/exercises.py
 ```
 
-`stretch.py` is optional and not scored. It times your `rank_all` against the
-one-at-a-time version from 1.1 and measures what the `(n, n, d)` array costs in
-memory — the two numbers that decide whether this approach survives contact
+`stretch.py` is optional and not scored. In it you time your `rank_all` against
+the one-at-a-time version from 1.1, and work out what the `(n, n, d)` array costs
+in memory — the two numbers that decide whether this approach survives contact
 with real data.
 
 ## Check yourself
