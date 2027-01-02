@@ -95,6 +95,17 @@ def test_an_answer_in_the_lesson(repo):
         (repo / path).write_text(before, encoding="utf-8")
 
 
+def test_an_example_with_a_name_from_the_text(repo):
+    """`M` is described in words. Such an example is left alone, also when `M` is inside a lambda."""
+    known = "distance_loop([0, 0], [3, 4])  ->  5.0"
+    for call in ("distance_loop(M, [3, 4])", "distance_loop((lambda v: M)(0), [3, 4])"):
+        change(repo, G + "exercises.py", known, f"{known}\n        {call}  ->  7.0")
+    assert run("examples", "1.2") == []
+    # A name that the lambda brings along itself is no reason to leave it alone.
+    change(repo, G + "exercises.py", known, f"{known}\n        distance_loop((lambda v: v)([0, 0]), [3, 4])  ->  7.0")
+    assert len(run("examples", "1.2")) == 1
+
+
 @pytest.mark.parametrize("text, found", [
     ("- 3 × [4, 3] = [12, 9]", 1),          # a bullet is not a minus
     ("| copy | 32 + 18 = **50** |", 1),     # the edge of a cell is not a length

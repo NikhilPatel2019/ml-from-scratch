@@ -140,7 +140,7 @@ def tests(les: dict, code: dict) -> list[str]:
 def examples(les: dict, code: dict) -> list[str]:
     """Each `call(...)  ->  value` in a docstring is what the function really gives."""
     found = docstring_examples((ROOT / les["dir"] / "exercises.py").read_text(encoding="utf-8"))
-    wanted = [(name, call, says) for name, call, says in found if name in code]
+    wanted = [(name, call, says, sorted(names_needed(call))) for name, call, says in found if name in code]
     if not wanted:
         return []
     script = f"""
@@ -154,8 +154,8 @@ def same(a, b):
     a, b = np.asarray(a, float), np.asarray(b, float)
     return a.shape == b.shape and np.allclose(a, b, atol=6e-3, rtol=0)
 out = []
-for name, call, says in {wanted!r}:
-    if set(compile(call, "x", "eval").co_names) - set(globals()) - set(dir(__builtins__)) - set(dir(np)):
+for name, call, says, needed in {wanted!r}:
+    if set(needed) - set(globals()) - set(dir(__builtins__)):
         continue        # it uses something the docstring describes in words
     try:
         got = eval(call)
@@ -167,6 +167,14 @@ for name, call, says in {wanted!r}:
 print(json.dumps(out))
 """
     return json.loads(run_in_copy(les, code, script))
+
+
+def names_needed(code: str) -> set[str]:
+    """The names an expression takes from outside, also from inside a lambda or a comprehension."""
+    tree = list(ast.walk(ast.parse(code, mode="eval")))
+    used = {n.id for n in tree if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    made = {n.id for n in tree if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    return used - made - {n.arg for n in tree if isinstance(n, ast.arg)}
 
 
 def docstring_examples(source: str) -> list[tuple[str, str, str]]:
