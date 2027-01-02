@@ -8,8 +8,8 @@
     },
     {
       "title": "NumPy docs — Broadcasting",
-      "length": "~15 min read",
-      "why": "Save it until you have read the broadcasting section here, so that you are checking your understanding rather than forming it. “General Broadcasting Rules” is the whole thing in six lines.",
+      "length": "~10 min read",
+      "why": "Read Part 3 first, so that you check what you understood. Stop before the last section, “A practical example”: it ends with the last step of exercise 6.",
       "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
     }
   ],

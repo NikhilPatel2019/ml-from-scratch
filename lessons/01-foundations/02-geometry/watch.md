@@ -6,7 +6,7 @@ Ordered. One idea, then code it. Do not binge.
 
 - [ ] **3Blue1Brown, Essence of Linear Algebra — Ch 9, "Dot products and duality"** (~14 min)
       https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab
-      This is the one I told you to save until after 1.1 passed. Now is the time.
+      Lesson 1.1 asked you to save this one until its exercises passed.
       The **first half** is exactly this lesson: why the dot product measures
       alignment, and where the projection picture comes from. Watch that.
       The second half, on duality, is genuinely hard and you do not need it yet.
@@ -19,10 +19,9 @@ Ordered. One idea, then code it. Do not binge.
 
 ## After the exercises pass
 
-- [ ] **Read your own `stretch.py` output.** The claim in the README — that
-      normalised vectors rank the same by distance and by cosine — is the kind
-      of thing you should not believe because I wrote it. The stretch file makes
-      you check.
+- [ ] **Read your own `stretch.py` output.** The README says that vectors of
+      length 1 rank the same by distance and by cosine, and proves it. The
+      stretch file checks it on 200 random vectors.
 
 ## Reference, not viewing
 

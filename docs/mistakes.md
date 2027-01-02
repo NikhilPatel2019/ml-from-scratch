@@ -52,7 +52,15 @@ In [its fact sheet](lessons/1.0.md#mistakes-beginners-make), with the sources.
 | Row means subtract row by row | [[1,2],[3,4]] minus its row means gives [[−0.5,−1.5],[1.5,0.5]]. With `keepdims` it is [[−0.5,0.5],[−0.5,0.5]]. On a 2×3 matrix it raises an error, so a square test hides the bug | NUMPY |
 | `.T` turns a 1-D array into a column | Shape (3,) stays (3,) | NUMPY |
 | Reshape and transpose are the same | The 2×3 above: reshape(3,2) = [[1,2],[3,4],[5,6]]; transpose = [[1,4],[2,5],[3,6]] | Judgement |
-| `*` is matrix multiplication | [[1,2],[3,4]]: `*` gives [[1,4],[9,16]]; `@` gives [[7,10],[15,22]] | Judgement |
+| `*` is matrix multiplication | [[1,2],[3,4]]: `*` gives [[1,4],[9,16]]; `@` gives [[7,10],[15,22]] | CS231N, QUICKSTART |
+| The first axis is as long as a row | [[1,2,3],[4,5,6]] has shape (2,3). Axis 0 has two places, because it counts the rows | TUTOR |
+| A slice is a copy, as with a list | Take row 0, put 99 in it, and the table has the 99 too | LIST, INDEXING |
+| `X[:][0]` is the first column | It is the first row, because `X[:]` is the whole table again | Judgement |
+| `argsort` gives each number its rank | 40, 10, 30 gives [1,2,0], the places to pick from. The ranks are [2,0,1] | RANKS |
+| The array version does less arithmetic | 10,000 rows of 100 times one vector are 1,000,000 multiplications in both | FAST |
+
+Names in the last column that are not in the list below are sources in
+[its fact sheet](lessons/1.3.md#sources).
 
 ## 1.4 Matrices as transformations
 

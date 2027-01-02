@@ -13,12 +13,14 @@ Ordered. One idea, then code it. Do not binge.
       want the table. Watch it anyway, because 1.4 is entirely the other view
       and seeing it early makes that lesson land faster.
 
-- [ ] **NumPy docs — Broadcasting** (~15 min read, not a video)
+- [ ] **NumPy docs — Broadcasting** (~10 min read, not a video)
       https://numpy.org/doc/stable/user/basics.broadcasting.html
       Short, official, and the diagrams are good. Read it after you have read
       the broadcasting section of the README, so you are checking your
-      understanding rather than forming it. The "General Broadcasting Rules"
-      section is the whole thing in six lines.
+      understanding rather than forming it. The "General broadcasting rules"
+      section is the whole thing in a few lines. **Stop before the last
+      section, "A practical example".** It ends with the last step of
+      exercise 6, so keep it for afterwards.
 
 ## While you work
 

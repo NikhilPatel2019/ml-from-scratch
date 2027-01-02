@@ -59,6 +59,11 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <div data-widget="pick"></div>
 
+<div class="callout">
+  <span class="lbl">Common mistake: <code>X[:][0]</code> for the first column</span>
+  <p><code>X[:]</code> is the whole table again, and then <code>[0]</code> takes its first <em>row</em>: [30, 12, 5]. Both answers go in one pair of brackets, with a comma: <code>X[:, 0]</code> is [30, 28, 35, 31].</p>
+</div>
+
 <h2>Shape and axis</h2>
 
 <div class="box is-def">
@@ -67,7 +72,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
   <p>Each of those directions is an <strong>axis</strong>, and they are counted from 0. In a table, axis 0 goes down the rows, and axis 1 goes across the columns.</p>
 </div>
 
-<p>The round brackets make a <strong>tuple</strong>, which is a list that cannot be changed. NumPy also says “dimension” for an axis. A table has two dimensions in that sense, and each of its rows is a vector of dimension 3. The same word has two meanings, so this lesson says axis.</p>
+<p>The round brackets make a <strong>tuple</strong>, which is a list that cannot be changed. NumPy also says “dimension” for an axis. A table has two dimensions in that sense, and each of its rows is a vector of dimension 3. The same word has more than one meaning, so this lesson says axis.</p>
 
 <p>Shapes matter because the same three numbers can have three of them:</p>
 
@@ -167,7 +172,7 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
 
 <h3>Yes or no, for a whole array</h3>
 
-<p>Compare an array with a number, and you get an answer for each place. An <code>if</code> needs one answer. So NumPy stops: <code>The truth value of an array with more than one element is ambiguous</code>. Two reductions turn many answers into one:</p>
+<p>Compare an array with a number, and you get an answer for each place. An <code>if</code> needs one answer. So NumPy stops: <code>The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()</code>. Those two reductions turn many answers into one:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">rain = np.array([3, 0, 12])    # millimetres, over three days
@@ -222,7 +227,7 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
-  <p><strong>Broadcasting</strong> is what NumPy does with two arrays of different shapes: it repeats the smaller one until they fit, if the rule allows it.</p>
+  <p><strong>Broadcasting</strong> is what NumPy does with two arrays of different shapes: it works as if one of them, or both, were repeated until they fit, if the rule allows it.</p>
   <ol>
     <li>Write the two shapes under each other, <strong>lined up from the right</strong>.</li>
     <li>If one shape is shorter, fill it up with 1s on the left.</li>
@@ -292,7 +297,7 @@ totals = [4, 10]        shape (2,)        1 + 3 = 4     6 + 4 = 10</code></pre>
 </table>
 </div>
 
-<p>No error and no warning. Here you might notice that a share of 1.5 cannot be right. With a hundred columns, nobody would.</p>
+<p>No error and no warning. Here you might notice that a share of 1.5 cannot be right. With a hundred columns, nobody would. So look for something that has to be true. The shares of a day add up to 1, and here the rows add up to 0.55 and 1.9.</p>
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
@@ -302,8 +307,8 @@ totals = [4, 10]        shape (2,)        1 + 3 = 4     6 + 4 = 10</code></pre>
 <div class="codeblock">
 <pre><code class="language-python">S = np.array([[1, 3], [6, 4]])
 
-S.sum(axis=1)                   # [4, 10]          shape (2,)
-S.sum(axis=1, keepdims=True)    # [[4], [10]]      shape (2, 1)</code></pre>
+S.sum(axis=1)                   # array([4, 10])          shape (2,)
+S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></pre>
 </div>
 
 <p>Line up (2, 2) and (2, 1). The last places are 2 and 1, so the 1 is stretched <em>across</em>. Now the 4 divides all of the first row, and the 10 all of the second.</p>
@@ -314,7 +319,7 @@ S.sum(axis=1, keepdims=True)    # [[4], [10]]      shape (2, 1)</code></pre>
   <span class="lbl">The same bug, in the training of a model</span>
   <p>A model gives its predictions as a table with one column, [[1], [2], [3]], shape (3, 1). The real values are a run of numbers, [1, 2, 3], shape (3,). Every prediction is right, so the loss should be 0. But subtracting them gives a (3, 3) table, every prediction minus every real value:</p>
   <p>[[0, −1, −2], [1, 0, −1], [2, 1, 0]]</p>
-  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, the number looks like a loss, and the model is pushed in the wrong direction. Checking that both shapes are equal before you subtract takes one line.</p>
+  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. Checking that both shapes are equal before you subtract takes one line.</p>
 </div>
 
 <ol class="practice">
@@ -386,7 +391,7 @@ shape (2, 3)         shape (3, 2)</code></pre>
 <pre><code>(4, 3) @ (3, 2)   gives   (4, 2)</code></pre>
 </div>
 
-<p>Write that line before you write the code. If the inner numbers differ, NumPy stops and names both of them: <code>size 2 is different from 3</code>.</p>
+<p>Write that line before you write the code. If the inner numbers differ, NumPy stops, and its message ends with both of them, such as <code>size 2 is different from 3</code>. It does not show you the two shapes, so print them.</p>
 
 <p><strong>With a single vector on the right,</strong> every row is dotted with it, and you get one number for each row. With <code>prices = np.array([4, 1, 3])</code>:</p>
 
@@ -445,9 +450,8 @@ shape (2, 3)         shape (3, 2)</code></pre>
 <pre><code class="language-python">start = np.array([9, 12])       # shape (2,)
 hours = np.array([1, 2, 3])     # shape (3,)
 
-start[:, None]                  # [[9], [12]]      shape (2, 1)
-start[:, None] + hours          # [[10, 11, 12],
-                                #  [13, 14, 15]]   shape (2, 3)</code></pre>
+start[:, None]            # array([[9], [12]])                      shape (2, 1)
+start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)</code></pre>
 </div>
 
 <p>Read <code>[:, None]</code> as “all of them, and then a new, empty axis”. Line the shapes up: (2, 1) and (1, 3). Both 1s are stretched, so every start meets every trip.</p>
@@ -471,7 +475,7 @@ start[:, None] + hours          # [[10, 11, 12],
 
 <p>Press “distances”, and each little vector becomes one number. That collapses the last axis, and <code>axis=-1</code> is the name for it. How to get a length out of the numbers along an axis is exercise 2, and exercise 6 puts the two together.</p>
 
-<p><strong>What it costs.</strong> The table in the middle is much bigger than the one you want. For 2,000 rows with 128 places it holds 2,000 × 2,000 × 128 = 512,000,000 numbers, and at 8 bytes each that is about 4.1 gigabytes. The distances themselves take 32 megabytes. For bigger tables people work in blocks, a few hundred rows at a time, or use a formula that gets by with the dot products. <code>stretch.py</code> looks at both sides of this.</p>
+<p><strong>What it costs.</strong> The table in the middle is much bigger than the one you want. For 2,000 rows with 128 places it holds 2,000 × 2,000 × 128 = 512,000,000 numbers, and at 8 bytes each that is about 4.1 gigabytes. Squaring them needs as much again. The distances themselves take 32 megabytes. For bigger tables people work in blocks, a few hundred rows at a time, or use a formula that gets by with the dot products. <code>stretch.py</code> looks at both sides of this.</p>
 
 <ol class="practice">
   <li data-answer="6, 1">
@@ -498,7 +502,7 @@ start[:, None] + hours          # [[10, 11, 12],
 
 <p>A model hardly ever gets one example at a time. It gets a <strong>batch</strong>, such as 64 of them, as a table with the shape (64, <i>d</i>). Every operation in this lesson then works on the whole batch: one <code>@</code> gives 64 predictions, and a mean along axis 0 gives the average of each feature.</p>
 
-<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch, a library for building networks, puts the colours second: (64, 3, 224, 224). TensorFlow puts them last: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
+<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch, a library for building networks, puts the colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
 
 <h2>A search in one line</h2>
 
@@ -508,14 +512,14 @@ start[:, None] + hours          # [[10, 11, 12],
 <pre><code class="language-python">pages = np.array([[0.6, 0.8], [1.0, 0.0], [0.8, 0.6]])
 question = np.array([0.6, 0.8])
 
-pages @ question      # [1.  , 0.6 , 0.96]</code></pre>
+pages @ question      # array([1.  , 0.6 , 0.96])</code></pre>
 </div>
 
 <p>Three scores from one <code>@</code>, and it would be the same line for a million pages. For unit vectors the dot product is the cosine, so the first page fits best. When the rows are not 1 long yet, that has to happen first, and it is exercise 4.</p>
 
 <h2>Why not use a loop?</h2>
 
-<p>A loop over the rows gives the same numbers. It asks Python to do a little work for each row: find it, check what it is, call a function, and keep the result. The array version asks once. For ten thousand rows with a hundred numbers each, that is usually the difference between some milliseconds and a fraction of one.</p>
+<p>A loop over the rows gives the same numbers. It asks Python to do a little work for each row: find it, check what it is, call a function, and keep the result. The array version asks once, and the rest runs in code that was compiled beforehand. It does not do less arithmetic. For ten thousand rows with a hundred numbers each, times one vector, a small laptop needed about 17 thousandths of a second with a loop over the rows, and about 0.6 with one <code>@</code>.</p>
 
 <p>The other reason is that it reads like the maths. <code>X @ w</code> is how the formula is written, too.</p>
 
@@ -535,7 +539,7 @@ table[0, 0]                  # 99     the table changed too
 safe = table[0].copy()       # its own numbers</code></pre>
 </div>
 
-<p>That saves time and memory, and it surprises everybody once. Work such as <code>table - 1</code> or <code>table / 2</code> makes a new array and leaves the old one alone. In the exercises, give back a new array, and do not write into the one you were given.</p>
+<p>That saves time and memory, and it surprises everybody once. Work such as <code>table - 1</code> or <code>table / 2</code> makes a new array and leaves the old one alone. So does picking rows with a list, as in <code>table[[0, 1]]</code>. In the exercises, give back a new array, and do not write into the one you were given.</p>
 
 <h2>Putting things in order</h2>
 
@@ -544,11 +548,11 @@ safe = table[0].copy()       # its own numbers</code></pre>
 <div class="codeblock">
 <pre><code class="language-python">minutes = np.array([40, 10, 30])
 
-np.sort(minutes)       # [10, 30, 40]
-np.argsort(minutes)    # [1, 2, 0]</code></pre>
+np.sort(minutes)       # array([10, 30, 40])
+np.argsort(minutes)    # array([1, 2, 0])</code></pre>
 </div>
 
-<p>Read the second line as: the smallest is at place 1, the next at place 2, and the biggest at place 0. It always goes from small to large. A search wants the best score first, so think about what to do with that.</p>
+<p>Read the second line as: the smallest is at place 1, the next at place 2, and the biggest at place 0. These are places to pick from, and not the rank of each number: the 40 comes first in the array, and it is the biggest. The order goes from small to large. A search wants the best score first, so think about what to do with that.</p>
 
 <h2>One loop that is allowed</h2>
 
@@ -572,7 +576,7 @@ print(doubled)    # [6, 10, 16]</code></pre>
   <tbody>
     <tr><td><strong>A reduction</strong></td><td>turns an axis into one number</td><td>the axis you name disappears</td><td class="num keep">axis=0: (3,)</td></tr>
     <tr><td><strong><code>keepdims</code></strong></td><td>keeps the place of that axis</td><td>it becomes a 1</td><td class="num keep">axis=1: (4, 1)</td></tr>
-    <tr><td><strong>Broadcasting</strong></td><td>repeats the smaller array</td><td>from the right: equal, or one is 1</td><td class="num keep">with (3,): (4, 3)</td></tr>
+    <tr><td><strong>Broadcasting</strong></td><td>stretches arrays until they fit</td><td>from the right: equal, or one is 1</td><td class="num keep">with (3,): (4, 3)</td></tr>
     <tr><td><strong><code>@</code></strong></td><td>rows of the left with columns of the right</td><td>the inner numbers disappear</td><td class="num keep">with (3, 2): (4, 2)</td></tr>
     <tr><td><strong><code>None</code></strong></td><td>adds an empty axis</td><td>a 1 appears where you put it</td><td class="num keep">[:, None, :]: (4, 1, 3)</td></tr>
   </tbody>

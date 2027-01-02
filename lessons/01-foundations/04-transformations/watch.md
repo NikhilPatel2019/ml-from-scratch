@@ -51,7 +51,7 @@ that 3Blue1Brown was describing something else — this is the something else.
 ## Deliberately NOT yet
 
 - **Determinants, eigenvectors, change of basis.** All three are about what a
-  transformation does that a picture of the basis cannot show you. 1.5 and 3.x.
+  transformation does that a picture of the basis cannot show you.
   Chapters 5 to 14 of the 3B1B series are excellent and they are not this week.
 - **Backpropagation.** You now have the forward pass. Going backwards needs
   calculus, which comes later in this phase, and so does the chain rule.

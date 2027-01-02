@@ -103,6 +103,7 @@
             "axis",
             "broadcasting",
             "transpose",
+            "matrix product",
             "centring"
           ],
           "needs": [
@@ -128,11 +129,11 @@
           "teaches": [
             "linear map",
             "basis vector",
-            "matrix product",
             "layer"
           ],
           "needs": [
             "matrix",
+            "matrix product",
             "shape",
             "transpose",
             "linear combination"
