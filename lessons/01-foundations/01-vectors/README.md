@@ -639,7 +639,7 @@ every list. Sometimes you want that, and sometimes it hides everything else.
 2. **Units.** Two houses are [150, 3] and [140, 1], in square metres and bedrooms. Their score is
    0.9999, because 150 × 140 = 21,000 drowns out 3 × 1 = 3. Write the size in another unit, and
    the score changes, although the houses do not. The cure is **feature scaling**: put every
-   feature on a similar scale first. Lesson 2.3 does it.
+   feature on a similar scale first. A lesson in phase 2 does it.
 
 **What counts as a high score depends on the dimension.** Two random vectors with 2 components can
 easily score 0.7. With 768 components they almost always score between −0.1 and 0.1, because there
