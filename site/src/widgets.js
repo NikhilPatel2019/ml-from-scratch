@@ -616,11 +616,11 @@ var Widgets = (function () {
   }
 
   /* A slider with its name and value above it. */
-  function slider(name, from, to, value, onChange) {
+  function slider(name, from, to, value, onChange, step) {
     var row = el("div", "slider-row"), top = el("div", "top"), shown = el("span", "vl", signed(value));
     top.appendChild(el("span", "nm", name)); top.appendChild(shown);
     var input = document.createElement("input");
-    input.type = "range"; input.min = String(from); input.max = String(to); input.step = "1"; input.value = String(value);
+    input.type = "range"; input.min = String(from); input.max = String(to); input.step = String(step || 1); input.value = String(value);
     input.setAttribute("aria-label", name);
     input.addEventListener("input", function () { shown.textContent = signed(+input.value); onChange(+input.value); });
     row.appendChild(top); row.appendChild(input);
@@ -888,7 +888,7 @@ var Widgets = (function () {
     var timers = [];
     var X = [], cells = [], res = [];
 
-    var f = frame("Name an axis, watch it disappear", "X.sum(axis=…) on the table above");
+    var f = frame("Name an axis, watch it disappear", "a table with the numbers from 1 to 6");
 
     var scroller = el("div", "ax-wrap");
     var stage = el("div", "ax-stage");
@@ -1426,7 +1426,7 @@ var Widgets = (function () {
       ["stretch", [[1.5, 0, 0], [0, 1, 0], [0, 0, 2]], "Each arrow grew along its own direction, and the cube became a box."],
       ["turn", [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], "The third arrow stayed where it was. It is the axle everything else turned around.", true],
       ["lean", [[1, 0, 0], [0, 1, 0], [1, 0, 1]], "The floor did not move. Everything above it slid sideways, more the higher it was."],
-      ["flatten", [[1, 0, 0], [0, 1, 0], [1, 1, 0]], "The third arrow landed on the floor, so the cube did too. All the height is gone, and 1.5 asks whether you could get it back."],
+      ["flatten", [[1, 0, 0], [0, 1, 0], [1, 1, 0]], "The third arrow landed on the floor, so the cube did too. All the height is gone, and no matrix can bring it back: many points landed on the same one."],
       ["a (3, 2)", [[1.5, 0, 1], [0, 1.5, 0.5], [0, 0, 0]], "Two columns, so two numbers go in. Three rows, so three come out: a flat sheet, standing in space.", false, true]
     ].forEach(function (row) {
       var btn = el("button", "pill", row[0]);
@@ -1912,6 +1912,567 @@ var Widgets = (function () {
   }
 
   /* ==========================================================
+     1.2: distance, angle and projection
+     ========================================================== */
+
+  /* A sheet of squared paper from (x0, y0) to (x1, y1), with u pixels to a square. */
+  function paper(label, x0, x1, y0, y1, u) {
+    var PAD = 13, W = (x1 - x0) * u + 2 * PAD, H = (y1 - y0) * u + 2 * PAD, n;
+    var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": label });
+    var p = {
+      root: root, W: W, H: H, u: u,
+      x: function (x) { return PAD + (x - x0) * u; },
+      y: function (y) { return PAD + (y1 - y) * u; },
+      /* The nearest place on the paper where the lines cross. */
+      snap: function (px, py) { return p.keep([(px - PAD) / u + x0, y1 - (py - PAD) / u]); },
+      keep: function (v) { return [Math.max(x0, Math.min(x1, Math.round(v[0]))), Math.max(y0, Math.min(y1, Math.round(v[1])))]; },
+      arrow: function (g, from, to) { pointArrow(g, p.x(from[0]), p.y(from[1]), p.x(to[0]), p.y(to[1])); },
+      /* A name beside a place, on the side that points away from `from`. */
+      tag: function (node, at, from) {
+        var dx = at[0] - from[0], dy = at[1] - from[1], l = Math.hypot(dx, dy) || 1;
+        node.setAttribute("text-anchor", "middle");
+        node.setAttribute("x", Math.max(16, Math.min(W - 16, p.x(at[0]) + dx / l * 20)));
+        node.setAttribute("y", Math.max(14, Math.min(H - 4, p.y(at[1]) - dy / l * 20 + 5)));
+      },
+      /* A dot that can be dragged, or moved with the arrow keys. */
+      hold: function (cls, label, get, set) {
+        var g = gripOn(root, cls, label + " Use the arrow keys to move it.");
+        dragOn(root, g, W, function (px, py) { set(p.snap(px, py)); }, function (dx, dy) { var v = get(); set(p.keep([v[0] + dx, v[1] + dy])); });
+        return g;
+      },
+      grip: function (g, v) { placeGrip(g, p.x(v[0]), p.y(v[1])); }
+    };
+    for (n = x0; n <= x1; n++) root.appendChild(svg("line", { x1: p.x(n), x2: p.x(n), y1: p.y(y0), y2: p.y(y1), class: n ? "g-line" : "g-axis" }));
+    for (n = y0; n <= y1; n++) root.appendChild(svg("line", { x1: p.x(x0), x2: p.x(x1), y1: p.y(n), y2: p.y(n), class: n ? "g-line" : "g-axis" }));
+    return p;
+  }
+  function minus(u, v) { return [u[0] - v[0], u[1] - v[1]]; }
+  function degreesOf(c) { return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI; }
+  function polyline(node, points) { node.setAttribute("points", points.map(function (q) { return q.map(function (n) { return n.toFixed(1); }).join(","); }).join(" ")); }
+  function textOn(plot, x, y, text, anchor) {
+    var t = svg("text", { x: x, y: y, class: "g-name", "text-anchor": anchor || "middle" });
+    t.textContent = text;
+    plot.appendChild(t);
+    return t;
+  }
+
+  /* ---- a minus b is an arrow, and the distance is its length ---- */
+  function gapLab(mount) {
+    var start = [[2, 5], [7, 3]], a = start[0], bb = start[1], slid = 0, stop = null;
+    var f = frame("The arrow between two points", "drag a and b");
+    var p = paper("Two vectors a and b, and the arrow that goes from the tip of b to the tip of a.", -8, 8, -6, 6, 20);
+    var legs = svg("polyline", { class: "g-arc" }), va, vb, gap;
+    p.root.appendChild(legs);
+    va = arrowOn(p.root, "a", "a"); vb = arrowOn(p.root, "b", "b"); gap = arrowOn(p.root, "c", "a − b");
+    var ga = p.hold("a", "The tip of a.", function () { return a; }, function (v) { a = [Math.max(0, v[0]), Math.max(0, v[1])]; draw(); });
+    var gb = p.hold("b", "The tip of b.", function () { return bb; }, function (v) { bb = [Math.max(0, v[0]), Math.max(0, v[1])]; draw(); });
+    var side = el("div", "readouts"), roA = readoutIn(side, "a"), roB = readoutIn(side, "b"), roGap = readoutIn(side, "a − b");
+    var roSum = readoutIn(side, "its squares, added"), roFar = readoutIn(side, "the distance", true), say = sayIn(side);
+    twoColumns(f, p.root, side);
+    var row = el("div", "ctrls"), slide = pillIn(row, "", function () {
+      var from = slid, to = slid > 0.5 ? 0 : 1;
+      if (stop) stop();
+      slide.textContent = to ? "Put it back" : "Start it at the middle";
+      stop = glide(500, function (u) { slid = from + (to - from) * u; draw(); });
+    });
+    slide.textContent = "Start it at the middle";
+    pillIn(row, "Swap a and b", function () { var t = a; a = bb; bb = t; draw(); });
+    pillIn(row, "Start again", function () { a = start[0]; bb = start[1]; draw(); });
+    f.body.appendChild(row);
+    foot(f.root, [b("Try this: "), "swap a and b, and look at what changes sign and what stays. Then find two points that are exactly 5 apart without being level or straight above each other."]);
+    function draw() {
+      var d = minus(a, bb), from = [bb[0] * (1 - slid), bb[1] * (1 - slid)], to = [from[0] + d[0], from[1] + d[1]], sq = d[0] * d[0] + d[1] * d[1];
+      p.arrow(va, [0, 0], a); p.arrow(vb, [0, 0], bb); p.arrow(gap, from, to);
+      p.tag(va.tag, a, [0, 0]); p.tag(vb.tag, bb, [0, 0]);
+      gap.tag.style.display = sq ? "" : "none";
+      gap.tag.setAttribute("text-anchor", "middle");
+      gap.tag.setAttribute("x", Math.max(30, Math.min(p.W - 30, p.x((from[0] + to[0]) / 2) - 6))); gap.tag.setAttribute("y", p.y((from[1] + to[1]) / 2) - 12);
+      polyline(legs, [[p.x(from[0]), p.y(from[1])], [p.x(to[0]), p.y(from[1])], [p.x(to[0]), p.y(to[1])]]);
+      p.grip(ga, a); p.grip(gb, bb);
+      roA.textContent = list(a); roB.textContent = list(bb); roGap.textContent = list(d);
+      roSum.textContent = d[0] * d[0] + " + " + d[1] * d[1] + " = " + sq;
+      roFar.textContent = "√" + sq + (Number.isInteger(Math.sqrt(sq)) ? " = " : " ≈ ") + tidy(Math.sqrt(sq));
+      say.textContent = !sq ? "The same point twice. The difference is [0, 0], and the distance is 0."
+        : "From b to a is " + steps(d[0], "right", "left") + " and " + steps(d[1], "up", "down") + ".";
+    }
+    function steps(n, more, less) { return n ? Math.abs(n) + (n > 0 ? " to the " + more : " to the " + less).replace("to the up", "up").replace("to the down", "down") : "0 " + (more === "up" ? "up" : "across"); }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- the angle on one side, and its cosine on the other ---- */
+  function cosineLab(mount) {
+    var turn = 30, R = 62, CX = 72, CY = 92, X0 = 174, X1 = 340, H = 190;
+    var f = frame("An angle and its cosine", "turn the arrow");
+    var plot = svg("svg", { viewBox: "0 0 352 " + H, role: "img", "aria-label": "On the left an arrow turns away from straight up. On the right a curve shows how high its tip is, for every angle from 0 to 180 degrees." });
+    function cx(t) { return X0 + t / 180 * (X1 - X0); }
+    function cy(t) { return CY - R * Math.cos(t * Math.PI / 180); }
+    [[1, "1"], [0.5, "0.5"], [0, "0"], [-0.5, ""], [-1, "−1"]].forEach(function (q) {
+      plot.appendChild(svg("line", { x1: X0, x2: X1, y1: CY - R * q[0], y2: CY - R * q[0], class: q[0] ? "g-line" : "g-axis" }));
+      textOn(plot, X0 - 6, CY - R * q[0] + 4, q[1], "end");
+    });
+    [0, 45, 90, 135, 180].forEach(function (t) {
+      plot.appendChild(svg("line", { x1: cx(t), x2: cx(t), y1: CY - R, y2: CY + R, class: t ? "g-line" : "g-axis" }));
+      textOn(plot, cx(t), CY + R + 20, t + "°");
+    });
+    plot.appendChild(svg("circle", { cx: CX, cy: CY, r: R, class: "g-arc" }));
+    var curve = svg("polyline", { class: "ln-c", fill: "none" }), pts = [], t;
+    for (t = 0; t <= 180; t += 3) pts.push([cx(t), cy(t)]);
+    polyline(curve, pts);
+    plot.appendChild(curve);
+    var level = svg("line", { class: "g-arc" }), up = arrowOn(plot, "b", "b"), arm = arrowOn(plot, "a", "a"), dot = svg("circle", { r: 6, class: "fl-a grip" });
+    plot.insertBefore(level, curve);
+    plot.appendChild(dot);
+    pointArrow(up, CX, CY, CX, CY - R);
+    up.tag.setAttribute("x", CX - 16); up.tag.setAttribute("y", CY - R + 12);
+    var side = el("div", "readouts"), ro = readoutIn(side, "cos θ", true), more = readoutIn(side, "one degree more changes it by");
+    side.appendChild(slider("the angle θ, in degrees", 0, 180, turn, function (n) { turn = n; draw(); }).root);
+    var say = sayIn(side);
+    twoColumns(f, plot, side);
+    foot(f.root, [b("Try this: "), "find the angle whose cosine is 0.5. Then compare how much one degree changes the cosine near 0° and near 90°."]);
+    function draw() {
+      var r = turn * Math.PI / 180, c = Math.cos(r), x = CX + R * Math.sin(r), y = CY - R * c;
+      pointArrow(arm, CX, CY, x, y);
+      arm.tag.setAttribute("x", CX + (R + 15) * Math.sin(r) - 4); arm.tag.setAttribute("y", y + (turn < 20 ? -8 : turn > 160 ? 18 : 5));
+      line(level, [x, y], [cx(turn), y]);
+      dot.setAttribute("cx", cx(turn)); dot.setAttribute("cy", y);
+      ro.textContent = fmt(c).replace("-", "−");
+      more.textContent = turn === 180 ? "the end" : fmt(Math.cos(r + Math.PI / 180) - c, 4).replace("-", "−");
+      say.textContent = turn === 0 ? "The same direction."
+        : turn === 60 ? "Half of the highest cosine, and it is at 60°, not at 45°."
+        : turn < 90 ? "Roughly the same way: the cosine is above zero."
+        : turn === 90 ? "A right angle."
+        : turn < 180 ? "More than a right angle: the cosine is below zero."
+        : "Opposite directions.";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- the same numbers with two meanings, and two answers ---- */
+  function nearestLab(mount) {
+    var a = [2, 1], places = false;
+    var items = [[8, 4], [1, 3]], names = [["the long article", "the mixed article"], ["Harbour café", "Station café"]];
+    var f = frame("Two ways to be nearest", "drag a");
+    var p = paper("A point a that can be dragged, and two others that stay. A dashed line joins a to the one that is nearer.", 0, 9, 0, 6, 34);
+    var near = svg("line", { class: "g-arc" });
+    p.root.appendChild(near);
+    var rays = items.map(function (v, i) { var g = arrowOn(p.root, i ? "c" : "b", i ? "c" : "b"); p.arrow(g, [0, 0], v); p.tag(g.tag, v, [0, 0]); return g; });
+    var va = arrowOn(p.root, "a", "a"), ga = p.hold("a", "The tip of a.", function () { return a; }, function (v) { if (v[0] || v[1]) { a = v; draw(); } });
+    var side = el("div", "readouts"), row = el("div", "ctrls is-top"), say;
+    var pills = ["They are articles", "They are cafés"].map(function (t, i) { return pillIn(row, t, function () { places = !!i; draw(); }); });
+    var body = tableIn(side, ["", "distance", "angle"]), cells = items.map(function () { return cellsIn(body, 3); });
+    say = sayIn(side);
+    f.body.appendChild(row);
+    twoColumns(f, p.root, side);
+    foot(f.root, [b("Try this: "), "drag a to a place where the distance and the angle choose the same one. Then look for the line where they start to disagree."]);
+    function draw() {
+      var far = items.map(function (v) { return lengthOf(minus(a, v)); }), turn = items.map(function (v) { return degreesOf(fairScore(a, v)); });
+      var d = Math.abs(far[0] - far[1]) < 1e-9 ? -1 : far[0] < far[1] ? 0 : 1, t = Math.abs(turn[0] - turn[1]) < 1e-9 ? -1 : turn[0] < turn[1] ? 0 : 1;
+      p.arrow(va, [0, 0], a); p.tag(va.tag, a, [0, 0]); p.grip(ga, a);
+      near.style.display = d < 0 ? "none" : "";
+      if (d >= 0) line(near, [p.x(a[0]), p.y(a[1])], [p.x(items[d][0]), p.y(items[d][1])]);
+      pills.forEach(function (n, i) { n.classList.toggle("on", places === !!i); n.setAttribute("aria-pressed", String(places === !!i)); });
+      items.forEach(function (v, i) {
+        cells[i][0].textContent = (i ? "c, " : "b, ") + names[+places][i];
+        cells[i][1].textContent = fmt(far[i]); cells[i][2].textContent = fmt(turn[i], 1) + "°";
+        cells[i][1].classList.toggle("best", d === i); cells[i][2].classList.toggle("best", t === i);
+      });
+      var first = function (i) { return i < 0 ? "a draw" : names[+places][i]; };
+      say.textContent = "By distance: " + first(d) + ". By angle: " + first(t) + ". " + (places
+        ? "You are standing at a, so the distance is the one to trust."
+        : "The places count words, and a longer text has more of every word. So the angle is the one to trust.");
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- the road: how far along b is the nearest point to a? ---- */
+  function splitLab(mount) {
+    var a = [3, 4], bb = [2, 1], c = 0.5, stop = null;
+    var f = frame("The nearest point on the road", "drag the house a, or the arrow b that sets the road");
+    var p = paper("A road through the middle, along the arrow b, and a house at a. A dot on the road can be moved, and a line joins it to the house.", -6, 8, -4, 6, 24);
+    var road = svg("line", { class: "g-road" }), rest = arrowOn(p.root, "d", ""), corner = svg("polyline", { class: "g-corner" });
+    p.root.insertBefore(road, rest.line); p.root.appendChild(corner);
+    var part = svg("line", { class: "ln-b wide" }), vb = arrowOn(p.root, "b", "b"), va = arrowOn(p.root, "a", "a"), dot = svg("circle", { r: 6, class: "g-dot" });
+    p.root.insertBefore(part, vb.line); p.root.appendChild(dot);
+    var ga = p.hold("a", "The house, a.", function () { return a; }, function (v) { a = v; draw(); });
+    var gb = p.hold("b", "The tip of b.", function () { return bb; }, function (v) { if (v[0] || v[1]) { bb = v; draw(); } });
+    var side = el("div", "readouts"), roPart = readoutIn(side, "the dot: c × b"), roRest = readoutIn(side, "from the dot to a");
+    var roLen = readoutIn(side, "how long that is", true), roDot = readoutIn(side, "its dot product with b");
+    var knob = slider("c, how many times b", -3, 3, c, function (n) { if (stop) stop(); c = n; draw(); }, 0.1);
+    side.appendChild(knob.root);
+    var say = sayIn(side);
+    twoColumns(f, p.root, side);
+    var row = el("div", "ctrls");
+    pillIn(row, "Go to the nearest point", function () {
+      var from = c, to = best();
+      if (stop) stop();
+      stop = glide(600, function (u) { c = u === 1 ? to : from + (to - from) * u; knob.set(Math.round(c * 100) / 100); draw(); });
+    });
+    pillIn(row, "b = [2, 1]", function () { bb = [2, 1]; draw(); });
+    pillIn(row, "b = [4, 2], twice as long", function () { bb = [4, 2]; draw(); });
+    f.body.appendChild(row);
+    foot(f.root, [b("Try this: "), "move the dot until the red arrow is as short as you can make it, and look at its dot product with b. Then make b twice as long, and find the same place again."]);
+    function best() { return dotOf(a, bb) / dotOf(bb, bb); }
+    function draw() {
+      var at = [c * bb[0], c * bb[1]], left = minus(a, at), turned = dotOf(left, bb), l = lengthOf(bb), ux = bb[0] / l, uy = bb[1] / l;
+      line(road, [p.x(-20 * ux), p.y(-20 * uy)], [p.x(20 * ux), p.y(20 * uy)]);
+      line(part, [p.x(0), p.y(0)], [p.x(at[0]), p.y(at[1])]);
+      p.arrow(vb, [0, 0], bb); p.arrow(va, [0, 0], a); p.arrow(rest, at, a);
+      p.tag(vb.tag, [bb[0] + uy * 0.55, bb[1] - ux * 0.55], bb); p.tag(va.tag, a, [0, 0]);
+      dot.setAttribute("cx", p.x(at[0])); dot.setAttribute("cy", p.y(at[1]));
+      p.grip(ga, a); p.grip(gb, bb);
+      var far = lengthOf(left), square = Math.abs(turned) < 1e-9 && far > 1e-9;
+      corner.style.display = square && far > 0.6 ? "" : "none";
+      if (square) {
+        var vx = left[0] / far, vy = left[1] / far, k = 0.42;
+        polyline(corner, [[at[0] - k * ux, at[1] - k * uy], [at[0] + k * (vx - ux), at[1] + k * (vy - uy)], [at[0] + k * vx, at[1] + k * vy]].map(function (q) { return [p.x(q[0]), p.y(q[1])]; }));
+      }
+      roPart.textContent = vec(at); roRest.textContent = vec(left); roLen.textContent = fmt(far); roDot.textContent = tidy(turned);
+      say.textContent = far < 1e-9 ? "The house is on the road, so nothing is left over."
+        : square ? "A right angle, and no other point on the road is nearer."
+        : turned > 0 ? "Not the nearest yet. Go further along b." : "Too far along b. Come back a little.";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     1.3: a table of numbers
+     ========================================================== */
+  var SALES = [[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]];
+  var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday"], GOODS = ["loaves", "rolls", "cakes"];
+
+  /* A table made of boxes. `act` makes every box a button. */
+  function boxes(rows, act) {
+    var root = el("div", "boxes"), at = rows.map(function (row, i) {
+      return row.map(function (v, j) {
+        var n = el(act ? "button" : "span", "bx", typeof v === "number" ? signed(v) : v);
+        if (act) { n.type = "button"; n.addEventListener("click", function () { act(i, j); }); }
+        root.appendChild(n);
+        return n;
+      });
+    });
+    root.style.gridTemplateColumns = "repeat(" + rows[0].length + ", auto)";
+    return { root: root, at: at, each: function (fn) { at.forEach(function (row, i) { row.forEach(function (n, j) { fn(n, i, j); }); }); } };
+  }
+  function shapeText(s) { return "(" + s.join(", ") + (s.length === 1 ? ",)" : ")"); }
+  function pressed(pills, n) { pills.forEach(function (p, i) { p.classList.toggle("on", i === n); p.setAttribute("aria-pressed", String(i === n)); }); }
+
+  /* ---- what an index picks out of a table ---- */
+  function pickLab(mount) {
+    var f = frame("Pick something out of the table", "press a line of code");
+    var rows = SALES.map(function (r) { return r.slice(); }), grid = boxes(rows), named = el("div", "boxes-named");
+    named.appendChild(el("span", "bn"));
+    GOODS.forEach(function (g) { named.appendChild(el("span", "bn", g)); });
+    grid.at.forEach(function (row, i) { named.appendChild(el("span", "bn is-row", DAYS[i])); row.forEach(function (n) { named.appendChild(n); }); });
+    var side = el("div", "readouts"), roCode = readoutIn(side, "the code", true), roGives = readoutIn(side, "gives"), roShape = readoutIn(side, "its shape"), say = sayIn(side);
+    var all = function () { return true; };
+    var picks = [
+      ["X[2]", function (i) { return i === 2; }, "[35, 9, 7]", [3], "One number picks a row, and the row arrives as a plain run of three numbers. Counting starts at 0, so this is Wednesday."],
+      ["X[:, 1]", function (i, j) { return j === 1; }, "[12, 15, 9, 12]", [4], "The colon means “all of them”. So: every row, column 1. It also arrives as a plain run of numbers, and not standing up."],
+      ["X[2, 0]", function (i, j) { return i === 2 && j === 0; }, "35", [], "A row and a column pick one number. It has no axis left, so its shape is empty."],
+      ["X[0:2]", function (i) { return i < 2; }, "[[30, 12, 5], [28, 15, 0]]", [2, 3], "From row 0 up to row 2, and row 2 is not in it. A range keeps its axis, so the result is still a table."],
+      ["X[2:3]", function (i) { return i === 2; }, "[[35, 9, 7]]", [1, 3], "The same numbers as X[2], and another shape: a table with one row."],
+      ["X[:, 1:]", function (i, j) { return j > 0; }, "the last two columns", [4, 2], "Every row, and from column 1 to the end."],
+      ["X", all, "the whole table", [4, 3], "Four rows, one for each day, and three columns, one for each product."]
+    ], on = 6;
+    var row = el("div", "ctrls is-top"), pills = picks.map(function (p, n) { var b = pillIn(row, p[0], function () { on = n; draw(); }); b.classList.add("is-code"); return b; });
+    f.body.appendChild(row);
+    twoColumns(f, named, side);
+    foot(f.root, [b("Try this: "), "say the shape before you press. Then compare X[2] with X[2:3]."]);
+    function draw() {
+      var p = picks[on];
+      pressed(pills, on);
+      grid.each(function (n, i, j) { n.classList.toggle("on", p[1](i, j)); n.classList.toggle("off", !p[1](i, j)); });
+      roCode.textContent = p[0]; roGives.textContent = p[2]; roShape.textContent = shapeText(p[3]); say.textContent = p[4];
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- two shapes, lined up from the right ---- */
+  function broadcastLab(mount) {
+    var f = frame("Will it stretch?", "choose what is added to the table"), size = 0, on = 0;
+    var others = [
+      ["[10, 20, 30]", [3], [[10, 20, 30]]], ["[10, 20]", [2], [[10, 20]]], ["[[10], [20]]", [2, 1], [[10], [20]]],
+      ["[[10], [20], [30]]", [3, 1], [[10], [20], [30]]], ["10", [], [[10]]]
+    ];
+    var top = el("div", "ctrls is-top"), sizes, row = el("div", "ctrls is-top"), pills;
+    top.appendChild(el("span", "ctrl-label", "the table"));
+    sizes = [2, 3].map(function (n, i) { return pillIn(top, n + " × 3", function () { size = i; draw(); }); });
+    row.appendChild(el("span", "ctrl-label", "plus"));
+    pills = others.map(function (o, i) { var n = pillIn(row, o[0], function () { on = i; draw(); }); n.classList.add("is-code"); return n; });
+    var lined = el("div", "lined"), work = el("div", "stretch-row"), say = el("p", "map-say");
+    say.setAttribute("aria-live", "polite");
+    [top, row, lined, work, say].forEach(function (n) { f.body.appendChild(n); });
+    foot(f.root, [b("Try this: "), "on the 2 × 3 table, find the one that fails, and say why before you read it. Then take the 3 × 3 table, and compare the first and the fourth. Both run."]);
+    function draw() {
+      var n = size + 2, o = others[on], shape = [n, 3], small = o[1], i, j;
+      pressed(sizes, size); pressed(pills, on);
+      var full = [1, 1].map(function (one, k) { var at = k - (2 - small.length); return at < 0 ? null : small[at]; });
+      var fits = full.map(function (v, k) { return v === null || v === 1 || v === shape[k]; }), ok = fits[0] && fits[1];
+      lined.textContent = "";
+      [["the table", shape], ["the other", full]].forEach(function (r) {
+        lined.appendChild(el("span", "ln-name", r[0]));
+        r[1].forEach(function (v, k) { lined.appendChild(el("span", "ln-num" + (fits[k] ? "" : " bad") + (v === null ? " missing" : ""), v === null ? "1" : String(v))); });
+      });
+      lined.appendChild(el("span", "ln-name", ""));
+      full.forEach(function (v, k) {
+        lined.appendChild(el("span", "ln-why" + (fits[k] ? "" : " bad"), !fits[k] ? "different, and neither is 1" : v === shape[k] ? "equal" : v === null ? "missing, so it counts as 1" : "1, so it stretches"));
+      });
+      work.textContent = "";
+      var table = [], wide = [], sum = [];
+      for (i = 0; i < n; i++) {
+        table.push([]); wide.push([]); sum.push([]);
+        for (j = 0; j < 3; j++) {
+          var v = o[2][Math.min(i, o[2].length - 1)][Math.min(j, o[2][0].length - 1)];
+          table[i].push(i * 3 + j + 1); wide[i].push(v); sum[i].push(i * 3 + j + 1 + v);
+        }
+      }
+      var left = boxes(table), other = boxes(ok ? wide : o[2]), out;
+      if (ok) other.each(function (b, r, c) { if (r >= o[2].length || c >= o[2][0].length) b.classList.add("copy"); });
+      else other.each(function (b) { b.classList.add("bad"); });
+      [left.root, el("span", "op", "+"), other.root].forEach(function (q) { work.appendChild(q); });
+      if (ok) {
+        out = boxes(sum);
+        out.each(function (b) { b.classList.add("on"); });
+        work.appendChild(el("span", "op", "=")); work.appendChild(out.root);
+      }
+      say.textContent = !ok ? "ValueError: operands could not be broadcast together with shapes " + shapeText(shape).replace(/ /g, "") + " " + shapeText(small).replace(/ /g, "")
+        : on === 4 ? "One number is stretched over the whole table."
+        : on === 0 ? "The run of three is used for every row, so the 10 goes to the first column." + (size ? " You may have wanted it in the first row, and nothing warns you." : "")
+        : "One number for each row, standing up, and stretched across. So the 10 goes to the first row.";
+      say.classList.toggle("is-error", !ok);
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- each entry of a matrix product is a row with a column ---- */
+  function matmulLab(mount) {
+    var f = frame("Rows with columns", "press an entry of the result");
+    var P = [[4, 2], [1, 1], [3, 1]], seen = {}, at = [0, 0];
+    var left = boxes(SALES), right = boxes(P), out = boxes(SALES.map(function () { return ["?", "?"]; }), function (i, j) { at = [i, j]; draw(); });
+    out.each(function (n, i, j) { n.setAttribute("aria-label", "Entry " + i + ", " + j); });
+    var work = el("div", "stretch-row");
+    function named(box, name, shape) { var w = el("div", "box-of"); w.appendChild(box.root); w.appendChild(el("span", "ln-name", name + "  " + shape)); return w; }
+    [named(left, "X", "(4, 3)"), el("span", "op", "@"), named(right, "P", "(3, 2)"), el("span", "op", "="), named(out, "X @ P", "(4, 2)")].forEach(function (n) { work.appendChild(n); });
+    var ro = el("div", "ro hero-ro"), name = el("span", "k"), value = el("span", "v");
+    ro.appendChild(name); ro.appendChild(value); ro.setAttribute("aria-live", "polite");
+    var row = el("div", "ctrls");
+    pillIn(row, "Next entry", function () { at = at[1] ? [(at[0] + 1) % 4, 0] : [at[0], 1]; draw(); });
+    pillIn(row, "Show them all", function () { out.each(function (n, i, j) { seen[i + "," + j] = 1; }); draw(); });
+    [work, ro, row].forEach(function (n) { f.body.appendChild(n); });
+    foot(f.root, [b("Try this: "), "before you press an entry, say which row and which column it needs. Then read the sum as money: loaves times their price, rolls times theirs, and cakes times theirs."]);
+    function entry(i, j) { return SALES[i].reduce(function (s, v, k) { return s + v * P[k][j]; }, 0); }
+    function draw() {
+      seen[at.join()] = 1;
+      left.each(function (n, i) { n.classList.toggle("on", i === at[0]); });
+      right.each(function (n, i, j) { n.classList.toggle("on-b", j === at[1]); });
+      out.each(function (n, i, j) { n.textContent = seen[i + "," + j] ? String(entry(i, j)) : "?"; n.classList.toggle("on", i === at[0] && j === at[1]); });
+      name.textContent = "entry [" + at.join(", ") + "], row " + at[0] + " with column " + at[1];
+      value.textContent = SALES[at[0]].map(function (v, k) { return v + " × " + P[k][at[1]]; }).join(" + ") + " = " + entry(at[0], at[1]);
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- every row minus every row ---- */
+  function pairsLab(mount) {
+    var R = [[1, 5], [5, 2], [6, 6]], at = [0, 1], far = false;
+    var f = frame("Every pair at once", "press one of the nine");
+    var p = paper("Three points, one for each row of the table, and an arrow from one of them to another.", 0, 7, 0, 7, 40);
+    var gap = arrowOn(p.root, "c", "");
+    R.forEach(function (v, i) {
+      p.root.appendChild(svg("circle", { cx: p.x(v[0]), cy: p.y(v[1]), r: 6, class: "g-dot" }));
+      textOn(p.root, p.x(v[0]), p.y(v[1]) + (i === 1 ? 24 : -14), "row " + i);
+    });
+    var side = el("div", "readouts"), grid = boxes(R.map(function () { return R.map(function () { return ""; }); }), function (i, j) { at = [i, j]; draw(); });
+    grid.root.classList.add("is-wide");
+    var row = el("div", "ctrls is-top"), pills = ["differences", "distances"].map(function (t, i) { return pillIn(row, t, function () { far = !!i; draw(); }); });
+    side.appendChild(row); side.appendChild(grid.root);
+    var roShape = readoutIn(side, "shape of all nine"), ro = readoutIn(side, "", true), say = sayIn(side);
+    twoColumns(f, p.root, side);
+    foot(f.root, [b("Try this: "), "press [0, 1] and then [1, 0]. Then press the three on the diagonal, from the top left to the bottom right."]);
+    function draw() {
+      var i = at[0], j = at[1], d = minus(R[i], R[j]);
+      pressed(pills, far ? 1 : 0);
+      grid.each(function (n, r, c) {
+        var v = minus(R[r], R[c]);
+        n.textContent = far ? fmt(lengthOf(v)) : list(v);
+        n.classList.toggle("on", r === i && c === j);
+        n.setAttribute("aria-label", "Entry " + r + ", " + c + ": " + n.textContent);
+      });
+      p.arrow(gap, R[j], R[i]);
+      ro.previousSibling.textContent = "entry [" + i + ", " + j + "]";
+      roShape.textContent = far ? "(3, 3)" : "(3, 3, 2)";
+      ro.textContent = far ? fmt(lengthOf(d)) : list(d);
+      say.textContent = i === j ? "A row minus itself. Nothing is left, so the diagonal is all zeros."
+        : "Row " + i + " minus row " + j + ": " + list(R[i]) + " − " + list(R[j]) + " = " + list(d) + ". The arrow goes from row " + j + " to row " + i + "." + (far ? " Its length is √" + dotOf(d, d) + "." : "");
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
+     1.4: a matrix moves space
+     ========================================================== */
+  function mapBy(M, v) { return [M[0][0] * v[0] + M[1][0] * v[1], M[0][1] * v[0] + M[1][1] * v[1]]; }   // M is two columns
+
+  /* ---- so much of one column, and so much of the other ---- */
+  function columnsLab(mount) {
+    var C = [[3, 1], [1, 2]], v = [1, 2];
+    var f = frame("So much of each column", "change the two numbers of v");
+    var p = paper("The two columns of a matrix, laid one after the other, and the arrow to where they end.", -4, 10, -4, 9, 25);
+    var path = ["a", "b"].map(function (k) { return arrowOn(p.root, k, ""); }), total = arrowOn(p.root, "c", "");
+    var side = el("div", "readouts"), box = el("div", "ro ro-mat"), mat = matrixView();
+    box.appendChild(el("span", "k", "M")); box.appendChild(mat.root); side.appendChild(box);
+    mat.show(C);
+    var sliders = [0, 1].map(function (k) {
+      var s = slider(k ? "second number: how much of column [1, 2]" : "first number: how much of column [3, 1]", -1, 2, v[k], function (n) { v[k] = n; draw(); });
+      side.appendChild(s.root);
+      return s;
+    });
+    var roA = readoutIn(side, ""), roB = readoutIn(side, ""), roT = readoutIn(side, "M @ v", true);
+    twoColumns(f, p.root, side);
+    var row = el("div", "ctrls");
+    [["v = [1, 0]", [1, 0]], ["v = [0, 1]", [0, 1]], ["v = [1, 2]", [1, 2]]].forEach(function (q) {
+      pillIn(row, q[0], function () { v = q[1].slice(); sliders.forEach(function (s, k) { s.set(v[k]); }); draw(); });
+    });
+    f.body.appendChild(row);
+    foot(f.root, [b("Try this: "), "make the green arrow end at [5, 0]. Then set v to [1, 0], and look for the result in M."]);
+    function draw() {
+      var one = [v[0] * C[0][0] || 0, v[0] * C[0][1] || 0], two = [v[1] * C[1][0] || 0, v[1] * C[1][1] || 0], sum = [one[0] + two[0], one[1] + two[1]];
+      p.arrow(path[0], [0, 0], one); p.arrow(path[1], one, sum); p.arrow(total, [0, 0], sum);
+      roA.previousSibling.textContent = signed(v[0]) + " × [3, 1]"; roA.textContent = list(one);
+      roB.previousSibling.textContent = signed(v[1]) + " × [1, 2]"; roB.textContent = list(two);
+      roT.textContent = list(sum);
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- is adding first the same as adding after? ---- */
+  function straightLab(mount) {
+    var kinds = [
+      ["swap the two", function (v) { return [v[1], v[0]]; }, "It is a mirror along the slanted line, and it passes everywhere."],
+      ["double the first", function (v) { return [2 * v[0], v[1]]; }, "A stretch. It passes everywhere."],
+      ["add [1, 2]", function (v) { return [v[0] + 1, v[1] + 2]; }, "On the right the [1, 2] was added twice, once for each arrow. On the left, only once. So it fails everywhere."],
+      ["drop the minus", function (v) { return [Math.abs(v[0]), Math.abs(v[1])]; }, ""]
+    ], on = 0, a = [2, 1], c = [-1, 2];
+    var f = frame("Add first, or add after?", "drag a and b");
+    var p = paper("Two vectors a and b, and two answers: one from adding them first, and one from adding them after.", -8, 8, -8, 8, 21);
+    var one = arrowOn(p.root, "a", "a"), two = arrowOn(p.root, "b", "b"), after = arrowOn(p.root, "d", ""), before = arrowOn(p.root, "c", "");
+    after.line.classList.add("under");
+    var gripA = p.hold("a", "Vector a.", function () { return a; }, function (v) { a = tight(v); draw(); });
+    var gripB = p.hold("b", "Vector b.", function () { return c; }, function (v) { c = tight(v); draw(); });
+    var side = el("div", "readouts"), row = el("div", "ctrls is-top");
+    var pills = kinds.map(function (k, i) { return pillIn(row, k[0], function () { on = i; draw(); }); });
+    f.body.appendChild(row);
+    var roF = readoutIn(side, "f(a + b), the green arrow"), roG = readoutIn(side, "f(a) + f(b), the red arrow"), roS = readoutIn(side, "so", true), say = sayIn(side);
+    twoColumns(f, p.root, side);
+    foot(f.root, [b("Try this: "), "take “drop the minus”, and find an a and a b where both answers agree. Then find a pair where they do not. Which of the two tells you more?"]);
+    function tight(v) { return v.map(function (n) { return Math.max(-2, Math.min(2, n)); }); }
+    function draw() {
+      var fn = kinds[on][1], left = fn([a[0] + c[0], a[1] + c[1]]), fa = fn(a), fb = fn(c), right = [fa[0] + fb[0], fa[1] + fb[1]];
+      var same = left[0] === right[0] && left[1] === right[1];
+      pressed(pills, on);
+      p.arrow(one, [0, 0], a); p.arrow(two, [0, 0], c); p.grip(gripA, a); p.grip(gripB, c);
+      p.tag(one.tag, a, [0, 0]); p.tag(two.tag, c, [0, 0]);
+      p.arrow(after, [0, 0], right); p.arrow(before, [0, 0], left);
+      roF.textContent = "f(" + list([a[0] + c[0], a[1] + c[1]]) + ") = " + list(left);
+      roG.textContent = list(fa) + " + " + list(fb) + " = " + list(right);
+      roS.textContent = same ? "the same" : "not the same";
+      say.textContent = kinds[on][2] || (same ? "The same for this pair. That does not prove that it always is." : "One pair is enough: this function is not linear.");
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- cosine and sine are the two places of a point on a circle ---- */
+  function circleLab(mount) {
+    var turn = 30, R = 120, C = 160;
+    var f = frame("Walk around the circle", "choose how far to turn");
+    var plot = svg("svg", { viewBox: "0 0 320 320", role: "img", "aria-label": "A circle with radius 1. An arrow starts at one, zero and turns to the left." });
+    [[16, C, 304, C], [C, 16, C, 304]].forEach(function (q) { plot.appendChild(svg("line", { x1: q[0], y1: q[1], x2: q[2], y2: q[3], class: "g-axis" })); });
+    plot.appendChild(svg("circle", { cx: C, cy: C, r: R, class: "g-arc" }));
+    textOn(plot, C + R + 6, C + 18, "1"); textOn(plot, C - R - 8, C + 18, "−1"); textOn(plot, C + 12, C - R - 6, "1"); textOn(plot, C + 14, C + R + 16, "−1");
+    var across = svg("line", { class: "ln-b" }), up = svg("line", { class: "ln-c" }), arc = svg("path", { class: "ln-a thin", fill: "none" });
+    [across, up, arc].forEach(function (n) { plot.appendChild(n); });
+    var arm = arrowOn(plot, "a", "");
+    var side = el("div", "readouts"), roX = readoutIn(side, "across: cos θ"), roY = readoutIn(side, "up: sin θ"), roP = readoutIn(side, "[1, 0] is now at", true);
+    var s = slider("the angle θ, in degrees", 0, 360, turn, function (n) { turn = n; draw(); });
+    side.appendChild(s.root);
+    var say = sayIn(side);
+    twoColumns(f, plot, side);
+    var row = el("div", "ctrls");
+    [0, 45, 90, 180, 270].forEach(function (t) { pillIn(row, t + "°", function () { turn = t; s.set(t); draw(); }); });
+    f.body.appendChild(row);
+    foot(f.root, [b("Try this: "), "before you press 180°, say both numbers. Then find the two angles where cosine and sine are equal."]);
+    function draw() {
+      var r = turn * Math.PI / 180, x = Math.cos(r), y = Math.sin(r), px = C + R * x, py = C - R * y, small = 30;
+      pointArrow(arm, C, C, px, py);
+      line(across, [C, C], [px, C]); line(up, [px, C], [px, py]);
+      arc.setAttribute("d", turn === 360 ? "M " + (C + small) + " " + C + " a " + small + " " + small + " 0 1 0 -" + 2 * small + " 0 a " + small + " " + small + " 0 1 0 " + 2 * small + " 0"
+        : "M " + (C + small) + " " + C + " A " + small + " " + small + " 0 " + (turn > 180 ? 1 : 0) + " 0 " + (C + small * x).toFixed(1) + " " + (C - small * y).toFixed(1));
+      roX.textContent = fmt(x).replace("-", "−"); roY.textContent = fmt(y).replace("-", "−");
+      roP.textContent = "[" + fmt(x).replace("-", "−") + ", " + fmt(y).replace("-", "−") + "]";
+      say.textContent = turn === 0 || turn === 360 ? "Where it started." : turn === 90 ? "Straight up." : turn === 180 ? "Straight to the left." : turn === 270 ? "Straight down."
+        : turn < 90 ? "Both are above zero." : turn < 180 ? "Left of the middle, so the cosine is below zero." : turn < 270 ? "Left and below: both are below zero." : "Below the middle, so the sine is below zero.";
+    }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ---- two moves, in one order and in the other ---- */
+  function orderLab(mount) {
+    var moves = [["quarter turn", [[0, 1], [-1, 0]]], ["mirror left and right", [[-1, 0], [0, 1]]], ["lean", [[1, 0], [1, 1]]], ["stretch across", [[2, 0], [0, 1]]]];
+    var FLAG = [[0, 0], [0, 1.6], [0.8, 1.6], [0.8, 1.25], [0.35, 1.25], [0.35, 0.95], [0.65, 0.95], [0.65, 0.6], [0.35, 0.6], [0.35, 0]];
+    var pick = [0, 1];
+    var f = frame("One after another", "choose two moves, and swap them");
+    var rows = [0, 1].map(function (k) {
+      var row = el("div", "ctrls is-top");
+      row.appendChild(el("span", "ctrl-label", k ? "then" : "first"));
+      var pills = moves.map(function (m, i) { return pillIn(row, m[0], function () { pick[k] = i; draw(); }); });
+      f.body.appendChild(row);
+      return pills;
+    });
+    var strip = el("div", "veclab strip"), panes = ["the start", "", ""].map(function (name) {
+      var box = el("div", "pane"), p = paper("The letter F, after the moves so far.", -4, 5, -2, 3, 24);
+      var shape = svg("polygon", { class: "g-square" }), one = arrowOn(p.root, "a", ""), two = arrowOn(p.root, "b", ""), title = el("span", "ln-name", name), at = el("span", "pane-at");
+      p.root.insertBefore(shape, one.line);
+      box.appendChild(title); box.appendChild(p.root); box.appendChild(at); strip.appendChild(box);
+      return { p: p, shape: shape, one: one, two: two, title: title, at: at };
+    });
+    f.body.appendChild(strip);
+    var say = el("p", "map-say");
+    say.setAttribute("aria-live", "polite");
+    f.body.appendChild(say);
+    var ctrls = el("div", "ctrls");
+    pillIn(ctrls, "Swap the order", function () { pick.reverse(); draw(); });
+    f.body.appendChild(ctrls);
+    foot(f.root, [b("Try this: "), "look at where the two arrows end, and swap the order. Then find two moves where the order makes no difference."]);
+    function ends(first, second) { return [[1, 0], [0, 1]].map(function (e) { return mapBy(second, mapBy(first, e)); }); }
+    function draw() {
+      rows.forEach(function (pills, k) { pressed(pills, pick[k]); });
+      var A = moves[pick[0]][1], B = moves[pick[1]][1];
+      panes.forEach(function (q, n) {
+        var go = function (v) { return n === 0 ? v : n === 1 ? mapBy(A, v) : mapBy(B, mapBy(A, v)); }, e = [go([1, 0]), go([0, 1])];
+        polyline(q.shape, FLAG.map(function (v) { var w = go(v); return [q.p.x(w[0]), q.p.y(w[1])]; }));
+        q.p.arrow(q.one, [0, 0], e[0]); q.p.arrow(q.two, [0, 0], e[1]);
+        q.at.textContent = list(e[0].map(zero)) + "  " + list(e[1].map(zero));
+        if (n) q.title.textContent = (n === 1 ? "after the " : "then the ") + moves[pick[n - 1]][0].replace("mirror left and right", "mirror").replace("stretch across", "stretch");
+      });
+      say.textContent = String(ends(A, B)) === String(ends(B, A)) ? "For these two, the other order ends at the same place." : "In the other order, these two end somewhere else.";
+    }
+    function zero(n) { return n || 0; }
+    draw();
+    mount.appendChild(f.root);
+  }
+
+  /* ==========================================================
      practice: questions answered on the page
 
        <ol class="practice">
@@ -1993,6 +2554,18 @@ var Widgets = (function () {
     lineloss: function (mount) { lineLab(mount, true); },
     linesearch: lineSearch,
     linemap: lineMap,
+    gap: gapLab,
+    cosine: cosineLab,
+    nearest: nearestLab,
+    split: splitLab,
+    pick: pickLab,
+    broadcast: broadcastLab,
+    matmul: matmulLab,
+    pairs: pairsLab,
+    columns: columnsLab,
+    straight: straightLab,
+    circle: circleLab,
+    order: orderLab,
     rank: rankLab,
     mix: mixLab,
     vectorlab: vectorLab,
