@@ -76,8 +76,7 @@ Names in the last column that are not in the list below are sources in
 
 | Wrong belief | What shows it | Source |
 |---|---|---|
-| RD means do R first | R turns 90° left, D doubles x. On (1,0): RD gives (0,2), DR gives (0,1) | Judgement |
-| Order does not matter | Same numbers as above | Judgement |
+| Order does not matter | R is a quarter turn, [[0,−1],[1,0]]. D makes x twice as big, [[2,0],[0,1]]. (3,1) becomes (−2,3) if it is turned first, and (−1,6) if it is stretched first | Judgement |
 | Any tidy rule is linear | f(x)=2x+1: f(1)+f(1)=6 but f(2)=5. So Wx+b is not linear when b≠0 | Judgement |
 | Columns are data, not landing places | The columns of R, (0,1) and (−1,0), are where (1,0) and (0,1) land | Judgement |
 | Transpose always undoes a matrix | True for R. For D, the transpose is D, and D twice gives (4,0), not (1,0) | Judgement |
@@ -91,6 +90,9 @@ Names in the last column that are not in the list below are sources in
 | Trying orders until the picture looks right is a method | Two mistakes can cancel, and a later change breaks it | CAIRO |
 
 Names that are not in the list below are in [its fact sheet](lessons/1.4.md#sources).
+
+One belief is left out on purpose, because exercise 6 asks the learner to find it out: how the order of two moves is
+written.
 
 ## 1.5 Systems, inverses, and rank
 
