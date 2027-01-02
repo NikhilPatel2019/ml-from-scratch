@@ -365,7 +365,8 @@
     row.appendChild(button("btn", "Load results", function () {
       var parsed;
       try {
-        parsed = JSON.parse(ta.value);
+        /* The command says one more line after the results, and people copy that too. */
+        parsed = JSON.parse(ta.value.slice(ta.value.indexOf("{"), ta.value.lastIndexOf("}") + 1));
       } catch (e) {
         msg.textContent = "That is not valid JSON.";
         msg.className = "paste-msg bad";
@@ -908,6 +909,7 @@
       (win ? "python" : "python3") + " -m venv .venv",
       win ? ".venv\\Scripts\\activate" : "source .venv/bin/activate",
       "pip install -e \".[dev]\"",
+      "git switch -c my-answers",
       "progress"
     ].join("\n");
   }
@@ -983,9 +985,9 @@
     var lead = el("p");
     lead.appendChild(sentence([
       "Ticks are stored in this browser only, so export before you switch machines. " +
-      "When the runner writes ",
-      { code: "progress " + id + " --json > site/progress.json" },
-      ", real test results will take over from the hand ticks."
+      "Run ",
+      { code: "progress --json" },
+      " and paste what it prints below, and real test results take over from the hand ticks."
     ]));
     card.appendChild(lead);
 

@@ -94,7 +94,7 @@ videos/                    the films, drawn in code; see videos/README.md
 pip install -e ".[dev]"      # once
 progress                     # every lesson, at a glance
 progress 1.1                 # one lesson, exercise by exercise
-progress 1.1 --json > site/progress.json   # feed real results to the site
+progress --json              # write site/progress.json, real results for the site
 pytest lessons               # the same tests, raw
 python tools/status.py       # what is written, filmed and learned, read from the files
 python tools/check.py 1.1    # sums, examples, printed results, worked answers, leaks

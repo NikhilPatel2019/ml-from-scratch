@@ -2,7 +2,8 @@
 
 These files are checked in on purpose. They make an AI assistant behave as a
 mentor in this repository rather than as a solution vending machine, and they do
-it the same way for everyone who clones it.
+it the same way for everyone who clones it. How a learner uses them is in
+[the learning guide](../docs/learning-guide.md).
 
 | File | What it does |
 |---|---|

@@ -8,6 +8,7 @@ film's video.json, and what is learned by running the tests against the learner'
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -19,6 +20,7 @@ sys.path[:0] = [str(ROOT / "src")]
 from mlfs.harness import PASS, TODO, run_lesson  # noqa: E402
 
 LEARNER = "my-solutions"
+CAN_RUN = importlib.util.find_spec("numpy") is not None
 
 
 def git(*args: str) -> str:
@@ -26,13 +28,20 @@ def git(*args: str) -> str:
 
 
 def learner_folder() -> Path | None:
-    """The checkout that has the learner's branch in it, if there is one on this computer."""
+    """Where the answers are: the checkout of the learner's branch, or this copy if it has no such branch.
+
+    Only the author has that branch. Somebody who cloned the course works in the copy itself.
+    """
     for block in git("worktree", "list", "--porcelain").split("\n\n"):
         fields = dict(line.partition(" ")[::2] for line in block.splitlines())
         if fields.get("branch") == f"refs/heads/{LEARNER}":
             folder = Path(fields["worktree"])
             return folder if folder.exists() else None
-    return None
+    return None if is_author() else ROOT
+
+
+def is_author() -> bool:
+    return bool(git("branch", "--list", LEARNER).strip())
 
 
 def films() -> dict[str, list[tuple[str, bool]]]:
@@ -46,8 +55,10 @@ def films() -> dict[str, list[tuple[str, bool]]]:
 
 
 def learned(folder: Path | None, les: dict) -> str:
-    if folder is None:
+    if folder is None or not CAN_RUN:
         return "?"
+    if not (folder / les["dir"]).is_dir():
+        return "not there yet"
     got = [r.status for r in run_lesson(folder / les["dir"])]
     if not got or all(s == TODO for s in got):
         return "not started"
@@ -63,22 +74,32 @@ def main() -> int:
 
     print(f"{len(written)} of {len(all_lessons)} lessons are written.\n")
     print(f"{'':6}{'Lesson':36}{'Answers':10}{'Film':14}{'Learner'}")
-    todo = []
+    todo, upcoming = [], None
     for les in written:
         has_answers = (ROOT / "site/src/lessons" / les["id"] / "solutions.json").exists()
         mine = film.get(les["id"], [])
         state = "none" if not mine else "on YouTube" if any(up for _, up in mine) else "not public"
         how = learned(folder, les)
         print(f"{les['id']:6}{les['title'][:34]:36}{'written' if has_answers else 'none':10}{state:14}{how}")
+        if how != "done" and upcoming is None:
+            upcoming = f"{les['id']}, {les['title']} ({how})"
         if how == "done" and not has_answers:
             todo.append(f"{les['id']}: the learner has finished, so its worked answers can be written")
         if state != "on YouTube":
             todo.append(f"{les['id']}: {'a film is made and waits for approval' if mine else 'no film yet'}")
-    if folder is None:
+    if not CAN_RUN:
+        print("\nThis Python has no NumPy, so the exercises cannot run and the last column is unknown."
+              "\nActivate the environment first: see part 1 of docs/learning-guide.md.")
+    elif folder is None:
         print(f"\nNo checkout here has the branch {LEARNER}, so the last column is unknown.")
+    else:
+        print(f"\nThe learner's answers are in {folder}")
+        print(f"Next for the learner: {upcoming or 'nothing, every written lesson is done'}")
+    if not is_author():
+        return 0
 
     planned = next((les for les in all_lessons if les["status"] != "available"), None)
-    print("\nOpen:")
+    print("\nOpen, for the author:")
     for line in todo:
         print(f"  {line}")
     if planned:

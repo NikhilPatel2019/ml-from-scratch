@@ -11,16 +11,28 @@ Study: $ARGUMENTS (if that is empty, the first lesson that is not done).
 
 ## 1. Look
 
-Run `python tools/status.py`. Work in the checkout that has the branch `my-solutions`. Read
-`learner/record.md` there, and create it from `record.md` beside this file if it is missing. It is
-private. Before you write it, run `git check-ignore learner/record.md` there. If that prints nothing,
-say that `main` has to be merged into `my-solutions` first, and keep the notes in the chat until then.
+Run `python tools/status.py`. It says which folder has the learner's answers, and which lesson is
+next. Work in that folder. If it says that NumPy is missing, help them with part 1 of
+`docs/learning-guide.md` first: without it no exercise can be checked. If it says "not there yet" for
+the lesson, that folder has an older course. Say that `main` has to be merged into its branch, and stop.
 
-Match the session to the time the learner has. With five minutes, do part 2 alone.
+If that folder is on `main`, offer once to make a branch for the answers, `git switch -c my-answers`, so
+that later changes to the course do not mix with them. The branch `my-solutions` on GitHub has the
+author's answers. In a copy that is not the author's, never open it.
+
+Read `learner/record.md` there. If it is missing, this is the first session. Say in three sentences how
+it goes: you teach one part, they write the code, and the tests decide. Then create the record from
+`record.md` beside this file. It is private. Before you write it, run `git check-ignore
+learner/record.md` there. If that prints nothing, say that `main` has to be merged into their branch
+first, and keep the notes in the chat until then.
+
+Match the session to the time the learner has. With five minutes, do part 2 alone,
+or one small example from part 3 if nothing is due.
 
 ## 2. Review what is due
 
-If the record has no questions yet, make some from `docs/mistakes.md`, for lessons that are done.
+If the record has no questions yet, make some from `docs/mistakes.md`, for lessons that are done. They
+are due today.
 
 Ask the questions that are due today, **one at a time, and at most five**, never two in a row on the
 same idea. Say once that mixed review feels harder than it should, and that this is how it works.
