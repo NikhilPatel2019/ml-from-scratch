@@ -42,6 +42,16 @@ In [its fact sheet](lessons/1.0.md#mistakes-beginners-make), with the sources.
 | The angle of (−3,4) is 90° + 53.13° = 143.13° | It is 126.87° | TUV item 17 (15%) |
 | Opposing arrows always fight, whatever the operation | On a line, 3 − (−2) = 5, not 1 | CARLESCHI |
 | `cos` takes degrees | `np.cos(60)` = −0.952, not 0.5 | Judgement |
+| A cosine of 0.98 means almost the same direction | The arrows are 11.5° apart | Judgement |
+| The part of a along b is b itself | (3,4) along (2,1) is (4,2), and not (2,1) | CRAIG |
+| A projection is the dot product, or a length | For the same two, 10 is the dot product and 4.47 the length. The projection is the vector (4,2) | CRAIG |
+| (−3,3) − (−2,−2) is (−1,1) | It is (−1,5) | TUV item 13 (26%) |
+| A distance is the two sides added, or one length minus the other | From (2,1) to (8,4): 6 and 3 are 9 steps, and 6.71 straight. (6,0) and (0,6) are equally long, and 8.49 apart | Judgement |
+| Units do not matter for a distance | From (80,3), (80,1) is nearer than (85,3). In tens of m² it is the other way round | VMLS |
+| A wrong cosine would stop the program | `nan` goes on, and `sorted` leaves [0.4, nan, 0.1] as it is | Worked out |
+| The smaller the tolerance, the safer | 1e−20 refuses a right angle that came out as 5.6e−17 | DAWSON |
+
+CRAIG, VMLS and DAWSON are in [its fact sheet](lessons/1.2.md#sources).
 
 ## 1.3 Matrices as data
 

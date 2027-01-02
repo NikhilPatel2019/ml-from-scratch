@@ -156,7 +156,7 @@
 </table>
 </div>
 
-<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it.</p>
+<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it. Making each flat 1 long is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.</p>
 
 <div class="part">Angle</div>
 
@@ -335,7 +335,7 @@
 
 <p>At 60° the two arrows and the gap between them make a triangle with three equal sides, so the distance is 1. At 90° it is √(1 + 1) ≈ 1.41.</p>
 
-<p>That is why search systems often store vectors already normalised. They can look for the smallest distance or for the largest dot product, whichever they do faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
+<p>That is why search systems often store vectors already normalised. A store that is made for this kind of search is called a <strong>vector database</strong>. They can look for the smallest distance or for the largest dot product, whichever they do faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
 
 <h2>Nearest neighbours</h2>
 
@@ -485,7 +485,7 @@
 
 <p>So 20 ÷ 25 = 0.8 of <i>a</i> lies along the road, measured in squares, and 0.2 lies across it. The 0.8 is the cosine squared: the cosine is 10 ÷ (5 × 2.236) ≈ 0.894, and 0.894 × 0.894 ≈ 0.8.</p>
 
-<p>“How much does one direction explain?” comes back in phase 2. A method called <strong>PCA</strong> looks for the direction that explains the most about a whole table of data, and reports it as a share like this one.</p>
+<p>“How much does one direction explain?” comes back in phase 2. A method called <strong>PCA</strong> moves a whole table of data so that its average is at [0, 0]. Then it looks for the direction that explains the most, and reports it as a share like this one.</p>
 
 <ol class="practice">
   <li data-answer="3, 6">
@@ -532,7 +532,7 @@
 <ul>
   <li><strong>Fitting a model.</strong> Trying every slope in lesson 1.0 moved the vector of predictions along a straight line in six dimensions. The best slope is at the point of that line nearest to the real values. There, the step from the predictions to the real values is at a right angle to the line, like the way to the house. This is the idea behind <strong>least squares</strong>.</li>
   <li><strong>Making data smaller.</strong> PCA replaces many features by a few projections, and chooses the directions that leave the least behind.</li>
-  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. People have used this on word embeddings, to take out a direction that stood for gender. Later work found that much of the bias was still there, spread over other directions.</li>
+  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. In 2016, people took a direction that stood for gender out of word embeddings, and the bias they measured fell. In 2019, others showed that the same words were still each other’s neighbours, so most of the bias was still there.</li>
 </ul>
 
 <div class="part">In Python</div>
@@ -607,12 +607,12 @@ np.arccos(1.0000000000000002)     # nan
 
 <p>No angle has a cosine above 1, so the answer is <code>nan</code>, “not a number”. Two equal vectors are the easiest case there is, and it fails. You have seen the tool that brings a number back into its allowed range. Use it before you ask for the angle, because afterwards there is only the <code>nan</code>.</p>
 
-<p><strong>2. An angle that is almost 0.</strong> The angle between [2, 1] and [8, 4] is 0°. Python says 0.0000012°. The cosine was wrong in its last digit, and near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in <a href="#1.2/2">Part 2</a>. Nothing cures this one. So never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.</p>
+<p><strong>2. An angle that is almost 0.</strong> The angle between [2, 1] and [8, 4] is 0°. Python may say 0.0000012°. It depends on the order in which you divide. The cosine was off in its last digit, and near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in <a href="#1.2/2">Part 2</a>. Bringing the cosine back into its range does not help here. There are other formulas that are good near 0°, but with an arccosine, never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.</p>
 
-<p><strong>3. A right angle that is almost one.</strong> By hand, [0.1, 0.2, 0.3] · [3, 0, −1] = 0.3 + 0 − 0.3 = 0. Python says:</p>
+<p><strong>3. A right angle that is almost one.</strong> By hand, [0.1, 0.3] · [3, −1] = 0.3 − 0.3 = 0. Python says:</p>
 
 <div class="codeblock">
-<pre><code class="language-python">np.dot([0.1, 0.2, 0.3], [3, 0, -1])     # 5.551115123125783e-17</code></pre>
+<pre><code class="language-python">np.dot([0.1, 0.3], [3, -1])     # 5.551115123125783e-17</code></pre>
 </div>
 
 <p>The <code>e-17</code> moves the point 17 places to the left: 0.00000000000000005551. That is 0 for every purpose, and <code>== 0</code> says <code>False</code>.</p>
@@ -628,14 +628,14 @@ np.arccos(1.0000000000000002)     # nan
 <table>
   <thead><tr><th>Tolerance</th><th>The right angle above, 0.00000000000000005551</th><th>[1, 0.05] and [0, 1], at about 87°</th></tr></thead>
   <tbody>
-    <tr><td class="num">1e-30</td><td>refused, and it is a right angle</td><td>refused</td></tr>
+    <tr><td class="num">1e-20</td><td>refused, and it is a right angle</td><td>refused</td></tr>
     <tr><td class="num">1e-9</td><td>accepted</td><td>refused</td></tr>
-    <tr><td class="num">0.1</td><td>accepted</td><td>accepted, and it is not a right angle</td></tr>
+    <tr><td class="num">0.2</td><td>accepted</td><td>accepted, and it is not a right angle</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>“On either side” matters. −5 is less than 0.1, and it is a long way from 0. What has to be small is the size of the number without its sign, and <code>abs(-5)</code> gives 5.</p>
+<p>“On either side” matters. −5 is less than 0.2, and it is a long way from 0. What has to be small is the size of the number without its sign, and <code>abs(-5)</code> gives 5.</p>
 
 <p><strong>One tolerance does not fit every size.</strong> [0.000001, 0.000001] and [0.000001, 0] are at 45°, and their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a right angle. When the vectors can be very long or very short, test the cosine, which has the lengths divided out.</p>
 

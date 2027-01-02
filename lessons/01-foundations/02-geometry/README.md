@@ -179,7 +179,8 @@ Two flats are compared with yours, in square metres and rooms. Yours is [80, 3].
 
 Nothing about the flats changed, and another one is the nearest now. A distance adds up all the
 places as if one step in each meant the same. When the places have different units, put them on a
-similar scale first. That is **feature scaling**, and a lesson in phase 2 does it.
+similar scale first. That is **feature scaling**, and a lesson in phase 2 does it. Making each flat
+1 long is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.
 
 ## Part 2: angle
 
@@ -386,9 +387,10 @@ the other, the further apart the two tips are. Up to half a turn, nothing turns 
 At 60° the two arrows and the gap between them make a triangle with three equal sides, so the
 distance is 1. At 90° it is √(1 + 1) ≈ 1.41.
 
-That is why search systems often store vectors already normalised. They can look for the smallest
-distance or for the largest dot product, whichever they do faster, and get the same list.
-`stretch.py` has you check it on 200 vectors, and then find the reason on paper.
+That is why search systems often store vectors already normalised. A store that is made for this
+kind of search is called a **vector database**. They can look for the smallest distance or for the
+largest dot product, whichever they do faster, and get the same list. `stretch.py` has you check it
+on 200 vectors, and then find the reason on paper.
 
 ### Nearest neighbours
 
@@ -587,9 +589,9 @@ And 20 + 5 = 25.
 So 20 ÷ 25 = 0.8 of *a* lies along the road, measured in squares, and 0.2 lies across it. The 0.8 is
 the cosine squared: the cosine is 10 ÷ (5 × 2.236) ≈ 0.894, and 0.894 × 0.894 ≈ 0.8.
 
-“How much does one direction explain?” comes back in phase 2. A method called **PCA** looks for the
-direction that explains the most about a whole table of data, and reports it as a share like this
-one.
+“How much does one direction explain?” comes back in phase 2. A method called **PCA** moves a whole
+table of data so that its average is at [0, 0]. Then it looks for the direction that explains the
+most, and reports it as a share like this one.
 
 **Practice**
 
@@ -653,9 +655,9 @@ one.
 - **Making data smaller.** PCA replaces many features by a few projections, and chooses the
   directions that leave the least behind.
 - **Removing one direction.** Take the projection away and keep the rejection, and nothing along
-  that direction is left. People have used this on word embeddings, to take out a direction that
-  stood for gender. Later work found that much of the bias was still there, spread over other
-  directions.
+  that direction is left. In 2016, people took a direction that stood for gender out of word
+  embeddings, and the bias they measured fell. In 2019, others showed that the same words were still
+  each other’s neighbours, so most of the bias was still there.
 
 ## Part 5: in Python
 
@@ -738,16 +740,17 @@ No angle has a cosine above 1, so the answer is `nan`, “not a number”. Two e
 easiest case there is, and it fails. You have seen the tool that brings a number back into its
 allowed range. Use it before you ask for the angle, because afterwards there is only the `nan`.
 
-**2. An angle that is almost 0.** The angle between [2, 1] and [8, 4] is 0°. Python says 0.0000012°.
-The cosine was wrong in its last digit, and near 0° a tiny step in the cosine is a much bigger step
-in the angle, as you saw in [Part 2](#part-2-angle). Nothing cures this one. So never ask whether an
-angle is exactly 0. Allow a little, or look at the cosine instead.
+**2. An angle that is almost 0.** The angle between [2, 1] and [8, 4] is 0°. Python may say
+0.0000012°. It depends on the order in which you divide. The cosine was off in its last digit, and
+near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in [Part
+2](#part-2-angle). Bringing the cosine back into its range does not help here. There are other
+formulas that are good near 0°, but with an arccosine, never ask whether an angle is exactly 0.
+Allow a little, or look at the cosine instead.
 
-**3. A right angle that is almost one.** By hand, [0.1, 0.2, 0.3] · [3, 0, −1] = 0.3 + 0 − 0.3 = 0.
-Python says:
+**3. A right angle that is almost one.** By hand, [0.1, 0.3] · [3, −1] = 0.3 − 0.3 = 0. Python says:
 
 ```python
-np.dot([0.1, 0.2, 0.3], [3, 0, -1])     # 5.551115123125783e-17
+np.dot([0.1, 0.3], [3, -1])     # 5.551115123125783e-17
 ```
 
 The `e-17` moves the point 17 places to the left: 0.00000000000000005551. That is 0 for every
@@ -762,11 +765,11 @@ purpose, and `== 0` says `False`.
 
 | Tolerance | The right angle above, 0.00000000000000005551 | [1, 0.05] and [0, 1], at about 87° |
 |---|---|---|
-| 1e-30 | refused, and it is a right angle | refused |
+| 1e-20 | refused, and it is a right angle | refused |
 | 1e-9 | accepted | refused |
-| 0.1 | accepted | accepted, and it is not a right angle |
+| 0.2 | accepted | accepted, and it is not a right angle |
 
-“On either side” matters. −5 is less than 0.1, and it is a long way from 0. What has to be small is
+“On either side” matters. −5 is less than 0.2, and it is a long way from 0. What has to be small is
 the size of the number without its sign, and `abs(-5)` gives 5.
 
 **One tolerance does not fit every size.** [0.000001, 0.000001] and [0.000001, 0] are at 45°, and

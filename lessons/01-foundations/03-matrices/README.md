@@ -376,8 +376,9 @@ first row. By the rule, it goes to the first column:
 | Day 2 | 6 ÷ 10 = 0.6 and 4 ÷ 10 = 0.4 | 6 ÷ 4 = 1.5 and 4 ÷ 10 = 0.4 |
 
 No error and no warning. Here you might notice that a share of 1.5 cannot be right. With a hundred
-columns, nobody would. So look for something that has to be true. The shares of a day add up to 1,
-and here the rows add up to 0.55 and 1.9.
+columns, nobody would. The shape of the answer does not help either, because it is right. So print
+the shape of what you divide by, and look for something that has to be true. The shares of a day add
+up to 1, and here the rows add up to 0.55 and 1.9.
 
 > **Definition**
 >
@@ -409,6 +410,7 @@ table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
 > The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It
 > gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is
 > lower, so training would choose the model that always says the average over the one that is right.
+> PyTorch’s own loss prints a warning and goes on, and a loss you write yourself says nothing.
 > Checking that both shapes are equal before you subtract takes one line.
 
 **Practice**
@@ -529,8 +531,8 @@ product. In NumPy a vector is a run of numbers, and `a @ b` needs no transpose.
 
 > **Common mistake: `*` instead of `@`**
 >
-> `*` multiplies place by place. For [[1, 2], [3, 4]] with itself it gives [[1, 4], [9, 16]], and `@`
-> gives [[7, 10], [15, 22]]. Both have the same shape, so nothing warns you.
+> `*` multiplies place by place. For [[2, 1], [3, 4]] and [[5, 4], [1, 6]] it gives [[10, 4], [3,
+> 24]], and `@` gives [[11, 14], [19, 36]]. Both have the same shape, so nothing warns you.
 
 **What it costs.** Shapes (*n*, *k*) and (*k*, *d*) give *n* × *d* dot products with *k*
 multiplications each. For the bakery that is 4 × 2 × 3 = 24.
@@ -595,7 +597,9 @@ start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)
 ```
 
 Read `[:, None]` as “all of them, and then a new, empty axis”. Line the shapes up: (2, 1) and (1,
-3). Both 1s are stretched, so every start meets every trip.
+3). Both 1s are stretched, so every start meets every trip. In [Part
+3](#part-3-arrays-of-different-shapes), every prediction met every real value, and nobody had asked
+for it. Here you do it on purpose.
 
 #### The same with rows
 

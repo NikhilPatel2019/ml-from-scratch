@@ -3700,7 +3700,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 </table>
 </div>
 
-<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it.</p>
+<p>Nothing about the flats changed, and another one is the nearest now. A distance adds up all the places as if one step in each meant the same. When the places have different units, put them on a similar scale first. That is <strong>feature scaling</strong>, and a lesson in phase 2 does it. Making each flat 1 long is something else, and it does not help: [80, 3] and [160, 6] would become the same flat.</p>
 
 <div class="part">Angle</div>
 
@@ -3879,7 +3879,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 
 <p>At 60° the two arrows and the gap between them make a triangle with three equal sides, so the distance is 1. At 90° it is √(1 + 1) ≈ 1.41.</p>
 
-<p>That is why search systems often store vectors already normalised. They can look for the smallest distance or for the largest dot product, whichever they do faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
+<p>That is why search systems often store vectors already normalised. A store that is made for this kind of search is called a <strong>vector database</strong>. They can look for the smallest distance or for the largest dot product, whichever they do faster, and get the same list. <code>stretch.py</code> has you check it on 200 vectors, and then find the reason on paper.</p>
 
 <h2>Nearest neighbours</h2>
 
@@ -4029,7 +4029,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 
 <p>So 20 ÷ 25 = 0.8 of <i>a</i> lies along the road, measured in squares, and 0.2 lies across it. The 0.8 is the cosine squared: the cosine is 10 ÷ (5 × 2.236) ≈ 0.894, and 0.894 × 0.894 ≈ 0.8.</p>
 
-<p>“How much does one direction explain?” comes back in phase 2. A method called <strong>PCA</strong> looks for the direction that explains the most about a whole table of data, and reports it as a share like this one.</p>
+<p>“How much does one direction explain?” comes back in phase 2. A method called <strong>PCA</strong> moves a whole table of data so that its average is at [0, 0]. Then it looks for the direction that explains the most, and reports it as a share like this one.</p>
 
 <ol class="practice">
   <li data-answer="3, 6">
@@ -4076,7 +4076,7 @@ np.isclose(0.1 + 0.2, 0.3)    # True: equal, apart from rounding</code></pre>
 <ul>
   <li><strong>Fitting a model.</strong> Trying every slope in lesson 1.0 moved the vector of predictions along a straight line in six dimensions. The best slope is at the point of that line nearest to the real values. There, the step from the predictions to the real values is at a right angle to the line, like the way to the house. This is the idea behind <strong>least squares</strong>.</li>
   <li><strong>Making data smaller.</strong> PCA replaces many features by a few projections, and chooses the directions that leave the least behind.</li>
-  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. People have used this on word embeddings, to take out a direction that stood for gender. Later work found that much of the bias was still there, spread over other directions.</li>
+  <li><strong>Removing one direction.</strong> Take the projection away and keep the rejection, and nothing along that direction is left. In 2016, people took a direction that stood for gender out of word embeddings, and the bias they measured fell. In 2019, others showed that the same words were still each other’s neighbours, so most of the bias was still there.</li>
 </ul>
 
 <div class="part">In Python</div>
@@ -4151,12 +4151,12 @@ np.arccos(1.0000000000000002)     # nan
 
 <p>No angle has a cosine above 1, so the answer is <code>nan</code>, “not a number”. Two equal vectors are the easiest case there is, and it fails. You have seen the tool that brings a number back into its allowed range. Use it before you ask for the angle, because afterwards there is only the <code>nan</code>.</p>
 
-<p><strong>2. An angle that is almost 0.</strong> The angle between [2, 1] and [8, 4] is 0°. Python says 0.0000012°. The cosine was wrong in its last digit, and near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in <a href="#1.2/2">Part 2</a>. Nothing cures this one. So never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.</p>
+<p><strong>2. An angle that is almost 0.</strong> The angle between [2, 1] and [8, 4] is 0°. Python may say 0.0000012°. It depends on the order in which you divide. The cosine was off in its last digit, and near 0° a tiny step in the cosine is a much bigger step in the angle, as you saw in <a href="#1.2/2">Part 2</a>. Bringing the cosine back into its range does not help here. There are other formulas that are good near 0°, but with an arccosine, never ask whether an angle is exactly 0. Allow a little, or look at the cosine instead.</p>
 
-<p><strong>3. A right angle that is almost one.</strong> By hand, [0.1, 0.2, 0.3] · [3, 0, −1] = 0.3 + 0 − 0.3 = 0. Python says:</p>
+<p><strong>3. A right angle that is almost one.</strong> By hand, [0.1, 0.3] · [3, −1] = 0.3 − 0.3 = 0. Python says:</p>
 
 <div class="codeblock">
-<pre><code class="language-python">np.dot([0.1, 0.2, 0.3], [3, 0, -1])     # 5.551115123125783e-17</code></pre>
+<pre><code class="language-python">np.dot([0.1, 0.3], [3, -1])     # 5.551115123125783e-17</code></pre>
 </div>
 
 <p>The <code>e-17</code> moves the point 17 places to the left: 0.00000000000000005551. That is 0 for every purpose, and <code>== 0</code> says <code>False</code>.</p>
@@ -4172,14 +4172,14 @@ np.arccos(1.0000000000000002)     # nan
 <table>
   <thead><tr><th>Tolerance</th><th>The right angle above, 0.00000000000000005551</th><th>[1, 0.05] and [0, 1], at about 87°</th></tr></thead>
   <tbody>
-    <tr><td class="num">1e-30</td><td>refused, and it is a right angle</td><td>refused</td></tr>
+    <tr><td class="num">1e-20</td><td>refused, and it is a right angle</td><td>refused</td></tr>
     <tr><td class="num">1e-9</td><td>accepted</td><td>refused</td></tr>
-    <tr><td class="num">0.1</td><td>accepted</td><td>accepted, and it is not a right angle</td></tr>
+    <tr><td class="num">0.2</td><td>accepted</td><td>accepted, and it is not a right angle</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>“On either side” matters. −5 is less than 0.1, and it is a long way from 0. What has to be small is the size of the number without its sign, and <code>abs(-5)</code> gives 5.</p>
+<p>“On either side” matters. −5 is less than 0.2, and it is a long way from 0. What has to be small is the size of the number without its sign, and <code>abs(-5)</code> gives 5.</p>
 
 <p><strong>One tolerance does not fit every size.</strong> [0.000001, 0.000001] and [0.000001, 0] are at 45°, and their dot product is 0.000000000001. That is below 1e-9, so a test on the dot product calls it a right angle. When the vectors can be very long or very short, test the cosine, which has the lengths divided out.</p>
 
@@ -4891,7 +4891,7 @@ totals = [4, 10]        shape (2,)        1 + 3 = 4     6 + 4 = 10</code></pre>
 </table>
 </div>
 
-<p>No error and no warning. Here you might notice that a share of 1.5 cannot be right. With a hundred columns, nobody would. So look for something that has to be true. The shares of a day add up to 1, and here the rows add up to 0.55 and 1.9.</p>
+<p>No error and no warning. Here you might notice that a share of 1.5 cannot be right. With a hundred columns, nobody would. The shape of the answer does not help either, because it is right. So print the shape of what you divide by, and look for something that has to be true. The shares of a day add up to 1, and here the rows add up to 0.55 and 1.9.</p>
 
 <div class="box is-def">
   <span class="lbl">Definition</span>
@@ -4913,7 +4913,7 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
   <span class="lbl">The same bug, in the training of a model</span>
   <p>A model gives its predictions as a table with one column, [[1], [2], [3]], shape (3, 1). The real values are a run of numbers, [1, 2, 3], shape (3,). Every prediction is right, so the loss should be 0. But subtracting them gives a (3, 3) table, every prediction minus every real value:</p>
   <p>[[0, −1, −2], [1, 0, −1], [2, 1, 0]]</p>
-  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. Checking that both shapes are equal before you subtract takes one line.</p>
+  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse: a model that says 2 every time, whatever you show it, scores 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. PyTorch’s own loss prints a warning and goes on, and a loss you write yourself says nothing. Checking that both shapes are equal before you subtract takes one line.</p>
 </div>
 
 <ol class="practice">
@@ -4999,7 +4999,7 @@ shape (2, 3)         shape (3, 2)</code></pre>
 
 <div class="callout">
   <span class="lbl">Common mistake: <code>*</code> instead of <code>@</code></span>
-  <p><code>*</code> multiplies place by place. For [[1, 2], [3, 4]] with itself it gives [[1, 4], [9, 16]], and <code>@</code> gives [[7, 10], [15, 22]]. Both have the same shape, so nothing warns you.</p>
+  <p><code>*</code> multiplies place by place. For [[2, 1], [3, 4]] and [[5, 4], [1, 6]] it gives [[10, 4], [3, 24]], and <code>@</code> gives [[11, 14], [19, 36]]. Both have the same shape, so nothing warns you.</p>
 </div>
 
 <p><strong>What it costs.</strong> Shapes (<i>n</i>, <i>k</i>) and (<i>k</i>, <i>d</i>) give <i>n</i> × <i>d</i> dot products with <i>k</i> multiplications each. For the bakery that is 4 × 2 × 3 = 24.</p>
@@ -5050,7 +5050,7 @@ start[:, None]            # array([[9], [12]])                      shape (2, 1)
 start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)</code></pre>
 </div>
 
-<p>Read <code>[:, None]</code> as “all of them, and then a new, empty axis”. Line the shapes up: (2, 1) and (1, 3). Both 1s are stretched, so every start meets every trip.</p>
+<p>Read <code>[:, None]</code> as “all of them, and then a new, empty axis”. Line the shapes up: (2, 1) and (1, 3). Both 1s are stretched, so every start meets every trip. In <a href="#1.3/3">Part 3</a>, every prediction met every real value, and nobody had asked for it. Here you do it on purpose.</p>
 
 <h3>The same with rows</h3>
 
