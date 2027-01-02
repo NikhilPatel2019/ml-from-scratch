@@ -18,8 +18,8 @@ SIGNS = {
     "cdot": "·", "times": "×", "le": "≤", "ge": "≥", "ne": "≠", "approx": "≈", "in": "∈",
     "dots": "…", "pm": "±", "perp": "⟂", "quad": None,
 }
-LETTERS = {"theta": "θ", "alpha": "α", "beta": "β"}
-NAMES = {"cos", "sin", "max", "min"}
+LETTERS = {"theta": "θ", "alpha": "α", "beta": "β", "pi": "π"}
+NAMES = {"cos", "sin", "arccos", "max", "min"}
 # A short vector in a sentence, and the places where one must stay as it was typed.
 VECTOR = re.compile(r"(<(pre|code|svg)\b.*?</\2>|<[^>]*>)|\[[−\d.]+(?:, [−\d.]+){1,4}\]", re.S)
 TOKEN = re.compile(r"\s*(\\[a-zA-Z]+|\\[,{}]|\d+(?:[.,]\d+)*|.)", re.S)

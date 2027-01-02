@@ -1,375 +1,810 @@
 # 1.4 — Matrices as transformations
 
-In 1.3 a matrix was a filing cabinet: `X` had one row per document, one column
-per feature, and every operation you wrote was about organising numbers.
+**Phase 1 · Foundations** · after [1.3](../03-matrices/README.md) · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
 
-This lesson takes the same object — the same grid of numbers, stored the same
-way — and asks a different question of it. Not *what does this matrix hold*,
-but **what does this matrix do**.
+This is the same lesson as the
+[page on the site](https://nikhilpatel2019.github.io/ml-from-scratch/#1.4), without the pictures you can
+move. On the site, the practice questions also tell you whether your answer is right.
 
-The answer is that a matrix is a function. It takes a vector in and gives a
-vector back, and the way it does that has a shape you can see. Once you can see
-it, a neural network stops being a diagram with circles and arrows and becomes
-something you could have invented.
+---
 
-## What changes here
+## Part 1: mixing columns
 
-Nothing about the numbers. Everything about the reading.
+### A shopping list
 
-| | 1.3 — data | 1.4 — transformation |
+Start with a question that needs no maths from this course:
+
+**Practice**
+
+1. One cake needs 2 cups of flour and 1 cup of sugar. One loaf needs 4 cups of flour and no sugar.
+   You bake 3 cakes and 2 loaves. How much flour and how much sugar do you need, in this order?
+
+   <details><summary>Working</summary>
+
+   Flour: 3 × 2 + 2 × 4 = 14. Sugar: 3 × 1 + 2 × 0 = 3.
+
+   </details>
+
+You have multiplied a matrix by a vector. Two numbers went in, how many cakes and how many loaves.
+Two numbers came out, how much flour and how much sugar. In lesson 1.3 a matrix was a table that
+*holds* numbers. Here it *does* something: it takes one vector and gives back another.
+
+### A matrix times a vector, read as columns
+
+Write the recipes as columns, and add the eggs: 3 for a cake and 1 for a loaf. (They are made up for
+easy sums. Do not bake from them.)
+
+|  | one cake | one loaf |
 |---|---|---|
-| A row is | one thing (a document, a house) | nothing in particular |
-| A column is | one feature | **where one basis vector lands** |
-| `M @ v` means | pairing up | applying a function |
-| The shape `(3, 2)` means | 3 things, 2 features | takes 2-D in, gives 3-D out |
+| flour, in cups | 2 | 4 |
+| sugar, in cups | 1 | 0 |
+| eggs | 3 | 1 |
 
-Both readings are used constantly, often on the same page, and the only way to
-tell which one you are in is to ask what the author is doing with it. When the
-matrix holds your data, it is a table. When it multiplies your data, it is a
-transformation.
+> **Definition**
+>
+> A matrix *M* times a vector *v* is a mixture of the **columns** of *M*. The first number of *v* says
+> how much to take of the first column, the second number says how much of the second, and so on. With
+> two columns $`c_1`$ and $`c_2`$:
+>
+> ```math
+> M v = v_1 c_1 + v_2 c_2
+> ```
 
-This lesson is about the second. The exercises still use the row-shaped data
-from 1.3, because that is what you will really have.
+> **Example**
+>
+> 3 cakes and 2 loaves, so *v* = [3, 2]:
+>
+> 3 × [2, 1, 3] + 2 × [4, 0, 1] = [6, 3, 9] + [8, 0, 2] = **[14, 3, 11]**
+>
+> 14 cups of flour, 3 cups of sugar and 11 eggs.
 
-## A matrix takes a vector and gives back a vector
+**Draw it on squared paper,** for the columns [3, 1] and [1, 2]. The first number of *v* says how
+much of the first column to draw. The second says how much of the second, and you start that one where the
+first ends:
 
-Start small enough to check by hand.
+| *v* | How much of each | Where it ends |
+|---|---|---|
+| [1, 0] | 1 × [3, 1] + 0 × [1, 2] | [3, 1] |
+| [0, 1] | 0 × [3, 1] + 1 × [1, 2] | [1, 2] |
+| [1, 2] | 1 × [3, 1] + 2 × [1, 2] | [5, 5] |
+| [2, −1] | 2 × [3, 1] − 1 × [1, 2] | [5, 0] |
 
-```
-M = [[2, -1],        v = [4, 5]
-     [0,  3]]
-```
+**It is the same product as in lesson 1.3.** There, every row had a dot product with the vector. Do
+that here: flour is 2 × 3 + 4 × 2 = 14, sugar is 1 × 3 + 0 × 2 = 3, and eggs are 3 × 3 + 1 × 2 = 11.
+The same multiplications, added in another order. So both ways always agree:
 
-There are two ways to read the multiplication `M @ v`, and they give the same
-answer. One of them explains far more than the other.
+|  | What you do | What it answers |
+|---|---|---|
+| **By rows** | each row has a dot product with *v* | How much of this one ingredient do I need? |
+| **By columns** | mix the columns, with the numbers of *v* | What is the result made of? |
 
-**The row reading.** Each number in the answer is a dot product of one row of
-`M` with `v` — 1.1's operation, done twice:
+This lesson needs the second one, because it explains what a matrix does.
 
-```
-row 0:  2*4 + (-1)*5  =  8 - 5   =  3
-row 1:  0*4 +    3*5  =  0 + 15  =  15
+#### What the shape says now
 
-M @ v = [3, 15]
-```
+The table of recipes has the shape (3, 2). Two columns, so two numbers go **in**. Three rows, so
+three numbers come **out**. The exercises call that `(d_out, d_in)`, and the one that comes out is
+written first. That is for a vector on the right of the matrix, as in `M @ v`. In lesson 1.3 the
+price lists had the shape (3, 2) as well, and there three numbers went in and two came out. The day
+stood on the left, and then the shape reads the other way round.
 
-**The column reading.** The answer is `v`'s numbers used as *weights on the
-columns of `M`*:
+> **Common mistake: mixing the rows**
+>
+> For [[1, 2], [3, 0]] the columns are [1, 3] and [2, 0]. You read them downwards. The rows are [1, 2]
+> and [3, 0], and they are easier to see, because Python writes a matrix row by row.
 
-```
-4 * [2, 0]  +  5 * [-1, 3]
-= [8, 0]    +  [-5, 15]
-= [3, 15]
-```
+**Practice**
 
-Same `[3, 15]`. The row reading tells you how to compute it. The column reading
-tells you what it **means**: the output is built out of `M`'s columns, and `v`
-only says how much of each column to use.
+1. What is [[1, 2], [3, 0]] times [2, 5]?
 
-Sit with that for a second, because everything below is a consequence of it.
+   <details><summary>Working</summary>
 
-The shapes behave as 1.3 taught you: `(2, 2) @ (2,) -> (2,)`. The inner numbers
-meet and vanish. A `(3, 2)` matrix takes a 2-component vector and returns a
-3-component one, which is why the shape is written `(d_out, d_in)` — the
-output size comes first, however backwards that reads.
+   2 × [1, 3] + 5 × [2, 0] = [2, 6] + [10, 0] = [12, 6].
 
-Exercise 1 is the column reading, by hand, in plain Python.
+   </details>
 
-## Where the basis vectors land
+2. A matrix has the shape (4, 3). How many numbers go in, and how many come out?
 
-The **basis vectors** are the plainest vectors there are: one 1, everything
-else 0.
+   <details><summary>Working</summary>
 
-```
-e0 = [1, 0]        e1 = [0, 1]
-```
+   Three columns, so *v* needs 3 numbers. Each column has 4 numbers, so the mixture has 4 too.
 
-Run `e0` through the column reading. The weights are 1 and 0:
+   </details>
 
-```
-1 * [2, 0]  +  0 * [-1, 3]  =  [2, 0]
-```
+3. The columns of a matrix are [5, 1] and [0, 2]. The result is [10, 8]. What was *v*?
 
-That is column 0, untouched. And `e1` picks out column 1: `[-1, 3]`.
+   <details><summary>Working</summary>
 
-So:
+   Only the first column has anything at the top: 10 ÷ 5 = 2 of it. That gives [10, 2], and 6 are
+   missing at the bottom: 6 ÷ 2 = 3 of the second.
 
-> **The columns of a matrix are where the basis vectors land.**
+   </details>
 
-That single sentence is what this lesson is for. It turns a matrix from a block
-of numbers into a picture you can hold: `M` above takes the arrow `[1, 0]` and
-puts it at `[2, 0]`, takes the arrow `[0, 1]` and puts it at `[-1, 3]`, and
-those two facts are the entire matrix — there is nothing else in it.
+## Part 2: where the basis lands
 
-And it is enough to know where *everything* goes, because every vector is built
-from the basis:
+### One cake and no loaf
 
-```
-v = [4, 5] = 4*e0 + 5*e1     ->     lands at 4*[2, 0] + 5*[-1, 3] = [3, 15]
-```
+Bake one cake and no loaf: *v* = [1, 0]. You need [2, 1, 3], and that is the first column,
+unchanged. Bake one loaf and no cake, and you get the second column. Those two vectors have a name.
 
-Which is the same arithmetic as before, read as a sentence: *"`v` was 4 of the
-first arrow and 5 of the second; afterwards it is 4 of wherever the first one
-went and 5 of wherever the second one went."*
+> **Definition**
+>
+> The **basis vectors** have a single 1, and 0 everywhere else. With two numbers they are
+> $`e_1 = [1, 0]`$ and $`e_2 = [0, 1]`$. With three numbers there are three of them:
+> [1, 0, 0], [0, 1, 0] and [0, 0, 1].
 
-Exercise 3 makes you build this rather than take it from me. Watch the shape
-when you do: `M` is `(d_out, d_in)`, and one image per input axis is
-`(d_in, d_out)`. Those are not the same shape, and noticing why is the exercise.
+> **The most useful sentence in this lesson**
+>
+> **The columns of a matrix are the places where the basis vectors land.**
 
-## Rows and columns: the convention clash
+So from now on, draw it. A vector is an arrow, and a matrix takes every arrow somewhere. You know
+where two of them go by reading the two columns downwards.
 
-Here is the practical problem, and it is the one that will actually cost you
-time.
+### Two arrows settle everything
 
-Every textbook, every video, every paper writes a transformation as acting on a
-single column vector: `M @ v`. But your data, since 1.3, is a `(n, d)` table
-with **one thing per row**. Every library stores it that way, because rows are
-records.
+Why are two enough? Because every other vector is made of them:
 
-So you have:
-
-```
-X  is (n, d_in)        one row per thing
-M  is (d_out, d_in)    written for one column vector at a time
+```math
+[4, 5] = 4 \times [1, 0] + 5 \times [0, 1]
 ```
 
-and you want `(n, d_out)`: every row, moved.
+Afterwards it is still 4 of the first and 5 of the second, wherever those two went. Suppose [1, 0]
+lands at [1, 2], and [0, 1] lands at [−1, 1]. Then [4, 5] lands at
+4 × [1, 2] + 5 × [−1, 1] = [4, 8] + [−5, 5] = [−1, 13].
 
-Do not guess at this, and do not try both orders until one stops raising an
-error. Line the shapes up the way 1.3 did and ask which pairing `@` can even
-accept: it pairs the last axis of the left operand with the first axis of the
-right one, and those two must be equal. Write down the shape of each operand
-you could hand it — including the transpose of each, which 1.3 gave you — and
-only one arrangement produces `(n, d_out)`.
+Everything else moves with the two arrows, and so does a grid drawn behind them.
 
-That arrangement is exercise 2, and once you have it, everything else in this
-lesson is one line long.
+Take the small square with the corners [0, 0], [1, 0], [1, 1] and [0, 1], and follow its far corner:
 
-Two things worth knowing about it afterwards:
+| [1, 0] lands at | [0, 1] lands at | So [1, 1] lands at | What happened |
+|---|---|---|---|
+| [2, 0] | [0, 3] | [2, 3] | a stretch |
+| [1, 0] | [1, 1] | [2, 1] | it leans |
+| [0, 1] | [−1, 0] | [−1, 1] | a quarter turn |
+| [2, 1] | [−1, −0.5] | [1, 0.5] | it is flat: both arrows lie on one line |
 
-- On a square `M` the wrong arrangement raises nothing and returns numbers that
-  are wrong in a way you cannot see. This is the 1.3 `keepdims` lesson wearing
-  new clothes, and it will keep happening for the rest of your career.
-- Once you have written it, you will recognise it in every PyTorch layer you read.
+Wherever you send the two arrows, the lines stay straight, they stay parallel, and the gaps between
+them stay equal. The one exception is when both arrows lie on one line through [0, 0]. Then the
+whole grid falls onto that line. And the point [0, 0], which is called the **origin**, does not
+move. [Part 3](#part-3-what-linear-means) says why.
 
-## What "linear" actually means
+#### Two ways to write the landing places down
 
-"Linear" is not a soft word meaning "roughly straight". It is two rules:
+In *M*, each landing place is a column. Data has one thing in each row, so exercise 3 asks for a
+table with one landing place in each row. For the recipes, *M* has the shape (3, 2), and that table
+has the shape (2, 3). Build it, lay it beside *M*, and compare the two. NumPy has the basis vectors
+ready: `np.eye(2)` is [[1, 0], [0, 1]], one of them in each row. That matrix is called the
+**identity**, because it leaves every vector where it is.
 
-```
-1.  f(a + b)  ==  f(a) + f(b)          adding first is the same as adding after
-2.  f(s * a)  ==  s * f(a)             scaling first is the same as scaling after
-```
+**Practice**
 
-Check the first one on `M`, with `a = [1, 0]` and `b = [0, 1]`:
+1. Where does [0, 1] land under [[5, 2], [1, 7]]?
 
-```
-f(a + b) = M @ [1, 1] = [1, 3]
-f(a) + f(b) = [2, 0] + [-1, 3] = [1, 3]      the same
-```
+   <details><summary>Working</summary>
 
-And the second, with `v = [4, 5]` and `s = 2`:
+   None of the first column and one of the second: [2, 7].
 
-```
-f(2v) = M @ [8, 10] = [6, 30]
-2 * f(v) = 2 * [3, 15] = [6, 30]             the same
-```
+   </details>
 
-Every matrix obeys both rules, always. That is not a coincidence — it falls
-straight out of the column reading, where the output is the weights applied to
-fixed columns. Double the weights and you double the output. Add two sets of
-weights and you add two outputs.
+2. A matrix sends [1, 0] to [2, 2], and [0, 1] to [−1, 3]. Where does it send [3, 2]?
 
-**What it looks like.** If you drew a grid on the plane and applied a matrix to
-every point, the grid lines would stay straight, stay parallel, and stay evenly
-spaced, and the origin would not move. Straight lines in, straight lines out.
-That is the visual meaning of those two rules, and it is what 3Blue1Brown's
-chapter 3 animates.
+   <details><summary>Working</summary>
 
-**The origin cannot move.** Put `a = 0` in rule 2 with `s = 0`: `f(0) = 0` for
-every linear function. A matrix always sends the zero vector to the zero vector.
+   3 × [2, 2] + 2 × [−1, 3] = [6, 6] + [−2, 6] = [4, 12].
 
-**And so a bias is not linear.** Take `g(v) = M @ v + c` with `c = [1, 1]`:
+   </details>
 
-```
-g(a + b)      = [1, 3] + [1, 1]                = [2, 4]
-g(a) + g(b)   = ([2, 0] + [1, 1]) + ([-1, 3] + [1, 1])  = [3, 5]
-```
+3. Which matrix sends [1, 0] to [4, 0], and [0, 1] to [1, 5]? *[[4, 1], [0, 5]] / [[4, 0], [1, 5]]*
 
-They differ by exactly `c`, because the right-hand side picked the bias up
-twice. And `g(0) = [1, 1]`, so the origin moved.
+   <details><summary>Working</summary>
 
-A function like `g` has a name — **affine**: a linear map plus a shift. It is
-not linear, and the distinction matters, because a neural network layer is
-affine, not linear. Exercise 4 asks you to detect the difference in code, and
-exercise 7 is where you build the thing that has it.
+   [4, 0] has to be the first column, and [1, 5] the second. Written row by row, that is
+   [[4, 1], [0, 5]].
 
-## Building a transformation: decide where the basis goes
+   </details>
 
-Read the rule backwards and it becomes a construction kit. If the columns are
-where the basis vectors land, then to build a transformation you decide where
-you want the basis to land, and write those down as the columns.
+4. A matrix has the shape (5, 3). How many basis vectors go in, and how many numbers does each
+   landing place have?
 
-**Stretch x by 2 and y by 3.** `[1, 0]` should end at `[2, 0]`, and `[0, 1]` at
-`[0, 3]`. Write those as columns and you have the matrix, and applying it to the
-corners of the unit square gives `[0,0], [2,0], [2,3], [0,3]` — a 2-by-3
-rectangle.
+   <details><summary>Working</summary>
 
-**A shear.** Leave `[1, 0]` where it is; send `[0, 1]` to `[1, 1]`. The square's
-corners become `[0,0], [1,0], [2,1], [1,1]` — the bottom edge is pinned and the
-top edge has slid sideways. Vertical lines tilt; horizontal lines do not move.
+   Three columns, so three basis vectors. Each column has five numbers.
 
-**A flip.** Send `[1, 0]` to `[-1, 0]` and leave `[0, 1]`. Everything is
-mirrored across the vertical axis.
+   </details>
 
-None of those needed a formula. You decided where two arrows go and the matrix
-wrote itself.
+## Part 3: what linear means
 
-## Turning by an angle
+### Two rules
 
-Rotation is the same construction, and it is exercise 5. It needs one fact from
-trigonometry, and the fact is smaller than it looks.
+A baker sells loaves for 4 euros. Buy 2 today and 3 tomorrow, and you pay 8 + 12 = 20. Buy all 5
+today, and you pay 20 as well. It makes no difference when you add.
 
-Take the point `[1, 0]` and walk it counter-clockwise around the unit circle by
-an angle. Where is it? **That is the definition of cosine and sine.** They are
-not formulas to memorise; they are the names of the two coordinates of that
-point:
+Now have them delivered, for 5 euros each time. Two orders cost (8 + 5) + (12 + 5) = 30. One order
+costs 20 + 5 = 25. Now it makes a difference, because the 5 is paid once for each order.
 
-```
-angle    where [1, 0] ends up
------    --------------------
-  0°     [1, 0]                  cos 0 = 1,      sin 0 = 0
- 45°     [0.7071, 0.7071]        cos 45 ≈ 0.707, sin 45 ≈ 0.707
- 90°     [0, 1]                  cos 90 = 0,     sin 90 = 1
-180°     [-1, 0]
-```
+> **Definition**
+>
+> A function *f* is **linear** if it keeps these two rules, for all vectors *a* and *b* and every
+> number *s*:
+>
+> ```math
+> f(a + b) = f(a) + f(b)
+> ```
+>
+> ```math
+> f(s a) = s f(a)
+> ```
+>
+> In words: adding first is the same as adding after, and scaling first is the same as scaling after.
 
-So you already have the first column for any angle you like.
+The price of the loaves is linear. The price with delivery is not. You can also see it from the
+second rule, with *s* = 0. It says $`f(0) = 0`$: **a linear function leaves the origin where it
+is**. Order nothing with delivery, and you would still pay 5.
 
-Now the question the exercise turns on, and it is worth drawing rather than
-reasoning about in words: **where does `[0, 1]` end up?**
+> **Definition**
+>
+> A linear function with a fixed shift added is **affine**: $`g(v) = M v + c`$.
 
-`[0, 1]` starts a quarter turn counter-clockwise of `[1, 0]`. A rotation turns
-everything by the same amount, so afterwards it is still a quarter turn ahead of
-wherever `[1, 0]` landed. Read that point off the unit circle the same way you
-read the first one — it is the same two coordinates at an angle 90° further
-round — and you have the second column.
+> **Common mistake: “its graph is a straight line, so it is linear”**
+>
+> At school, *y* = 4*x* + 5 is called a linear function. In this part of maths it is affine, because
+> of the 5. Lesson 1.0 fitted such lines. Many books and libraries say “linear” for both, so look for
+> the shift.
 
-Draw it at 90° first, where the numbers are 0 and 1 and you can check the
-picture against your arithmetic. Then do it in general.
+Four functions, tried with *a* = [2, 1] and *b* = [−1, 2], so *a* + *b* = [1, 3]:
 
-Two properties worth testing once you have it, because they are what "rotation"
-means: lengths do not change, and doing 45° twice is the same as doing 90° once.
-The tests check both.
+| The function | Add first: *f*(*a* + *b*) | Add after: *f*(*a*) + *f*(*b*) | |
+|---|---|---|---|
+| swap the two numbers | [3, 1] | [1, 2] + [2, −1] = [3, 1] | the same, and it always is |
+| double the first number | [2, 3] | [4, 1] + [−2, 2] = [2, 3] | the same, and it always is |
+| add [1, 2] | [2, 5] | [3, 3] + [0, 4] = [3, 7] | different: the shift came in twice |
+| drop the minus | [1, 3] | [2, 1] + [1, 2] = [3, 3] | different |
 
-## One after another
+**One failure proves that a function is not linear. One success does not prove that it is.** “Drop
+the minus” breaks the first rule when a place has one number above zero and one below, such as the 2
+and the −1. On every other pair it keeps that rule. So a program that tries some vectors can show
+that a function is *not* linear. It can never show for certain that it is. Exercise 4 is such a
+program.
 
-You have a transformation `A` and another one `B`, and you want the result of
-doing `A`, then `B`.
+**And it takes both rules.** The **median** of three numbers is the one in the middle when you sort
+them. Double all three, and the median doubles. That works for every *s*, so the second rule holds.
+But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the
+median 10. The median is not linear, and only the first rule shows it.
 
-You could apply them one at a time. But the composition of two linear functions
-is itself linear — it must be, since neither step can bend a straight line — and
-every linear function is a matrix. So there is a **single matrix** that does
-both, and finding it is exercise 6.
+### Linear functions and matrices are the same thing
 
-The order is where everyone slips, so use the shapes rather than the story. If
-the first transformation is `(k, d_in)` and the second is `(d_out, k)`, only one
-of the two possible products has the `k`s meeting in the middle, and the one
-that works leaves you with `(d_out, d_in)` — which is the shape a single
-transformation from `d_in` to `d_out` must have.
+Every matrix keeps the two rules. In a mixture of columns, twice as much of everything gives twice
+the result, and two mixtures add up column by column.
 
-**Order matters, and not slightly.** Turn 90° counter-clockwise, then mirror the
-first axis. Apply that to `[1, 1]`:
+The other direction is the surprising one. Take any linear function at all, even one that was never
+written as a matrix:
 
-```
-turn:  [1, 1] -> [-1, 1]        mirror: [-1, 1] -> [1, 1]
+<details><summary>The proof: every linear function is a matrix</summary>
+
+Take *v* = [4, 5]. It is 4 × $`e_1`$ + 5 × $`e_2`$. By the first rule, you may take *f* of each of
+the two parts and then add. By the second rule, the 4 and the 5 can come out to the front:
+
+```math
+f(v) = 4 f(e_1) + 5 f(e_2)
 ```
 
-It came back to where it started. Now the other order:
+That is 4 of one fixed vector and 5 of another: a mixture of two columns. So put $`f(e_1)`$ and
+$`f(e_2)`$ side by side as the columns of a matrix, and that matrix does everything that *f* does.
+Nothing depended on the 4, the 5, or on there being two of them.
 
-```
-mirror: [1, 1] -> [-1, 1]       turn:   [-1, 1] -> [-1, -1]
-```
+</details>
 
-`[1, 1]` and `[-1, -1]` are not the same point. `A` then `B` and `B` then `A`
-are different transformations, and the matrix product reflects that: swapping
-the order of a product changes the answer. Numbers, dot products and additions
-do not care about order. Projection in 1.2 did: `a` onto `b` was not `b` onto
-`a`. Matrix products are the case you will meet most often.
+**And that is why the grid stays a grid.** Walk along one of its lines: [0, 1], [1, 1], [2, 1]. Each
+step adds [1, 0]. Afterwards, each step adds whatever [1, 0] became, and always the same. Equal
+steps in one direction make a straight line with equal gaps.
 
-## Why this makes neural networks click
+#### Functions as values, in Python
 
-A layer of a neural network does exactly two things to the rows it is given:
-moves them with a matrix, and adds a bias to every row. That is exercise 7,
-and the `(n, d)` in, `(n, d_out)` out shape is why a network can process a whole
-batch at once.
+Exercise 4 is given a function, and has to try it out. In Python a function can be handed over like
+a number. Leave out the round brackets, because those would call it. And `lambda` writes a small
+function without giving it a name first:
 
-Stack two of them and you have a two-layer network. Stack ten and you have a
-deep one. Each matrix can take you to a different number of dimensions — 3 to
-4 to 2 in the exercise — and following those shapes through the stack is
-exactly how you read an architecture diagram.
+```python
+def price(loaves):
+    return 4 * loaves
 
-Now the thing worth carrying out of this lesson:
+def for_two(f):           # f is a function
+    return f(2)
 
-> Applying a matrix and then another matrix is the same as applying one matrix.
-> That is exercise 6.
-
-So a stack of layers with nothing in between them can do no more than a single
-layer can. All that depth collapses. Ten layers, a hundred layers, any width —
-still one matrix, still straight lines to straight lines.
-
-What breaks the collapse is putting something **not linear** between the layers:
-a function applied to each number that bends it, like `tanh` or `max(0, x)`.
-Then the composition is no longer a matrix, the collapse fails, and depth starts
-buying you something. That is the whole argument for activation functions, and
-it is why exercise 4 spends its time on what linear means.
-
-`stretch.py` has you demonstrate the collapse and then break it, which is the
-most convincing version of this paragraph.
-
-## Your work
-
-Seven exercises in `exercises.py`:
-
-1. `combine_columns` — a matrix times a vector, read as columns. Plain Python.
-2. `transform` — apply one transformation to every row of your data at once.
-3. `basis_images` — where the basis vectors land, built rather than recited.
-4. `is_linear` — the two rules, in code, and what a bias does to them.
-5. `rotation` — build a rotation from where the basis lands.
-6. `compose` — one matrix that does two transformations, in order.
-7. `forward` — a stack of layers: a neural network's forward pass, almost.
-
-Run them the usual way:
-
-```bash
-progress 1.4
+for_two(price)                        # 8
+for_two(lambda loaves: 4 * loaves + 5)   # 13
 ```
 
-Then run the file itself to watch a square get moved around:
+Read `lambda loaves: 4 * loaves + 5` as “the function that takes `loaves` and gives back `4 *
+loaves + 5`”.
+
+#### Vectors to try it with
+
+Random numbers are good for trying things out, because nobody chose them to be easy. NumPy has a
+generator for them. The 0 is the **seed**: with the same seed you get the same numbers on every run.
+And `np.allclose` compares two arrays with a little room for rounding, and gives one answer for all
+the places:
+
+```python
+rng = np.random.default_rng(0)
+
+rng.normal(size=3)      # array([ 0.12573022, -0.13210486,  0.64042265])
+rng.normal()            # 0.10490011715303971
+
+np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True
+```
+
+How much room? If you say nothing, about one part in a hundred thousand of the number. You can also
+set it yourself: `atol` is a fixed amount, and `rtol` is a share of the number. Here 7.001 is meant
+to be 7, and a thousandth is close enough:
+
+```python
+np.allclose([7.001], [7])                       # False
+np.allclose([7.001], [7], rtol=0, atol=0.01)    # True
+```
+
+Choose the number *s* with care. *s* = 0 finds a shift, as you saw with the delivery. But it finds
+little else: the function that squares every number passes it, and passes *s* = 1 as well. Try
+*s* = 2 with the number 3. Scaling first gives 6 × 6 = 36, and scaling after gives 2 × 9 = 18.
+
+**Practice**
+
+1. Which of these is linear, in the sense of this lesson? *f(x) = 3x / f(x) = 3x + 1 / f(x) = x × x*
+
+   <details><summary>Working</summary>
+
+   3 × (*a* + *b*) = 3*a* + 3*b*, and 3 × *sa* = *s* × 3*a*. Both rules hold.
+
+   </details>
+
+2. *f* is linear. *f*(*a*) = [1, 4], and *f*(*b*) = [2, −1]. What is *f*(2*a* + *b*)?
+
+   <details><summary>Working</summary>
+
+   2 × [1, 4] + [2, −1] = [2, 8] + [2, −1] = [4, 7]. You do not need to know *a*, *b* or the matrix.
+
+   </details>
+
+3. $`g(v) = M v + [3, 1]`$, and you do not know *M*. Where does *g* send [0, 0]?
+
+   <details><summary>Working</summary>
+
+   Any matrix sends [0, 0] to [0, 0]. Then [3, 1] is added. So sending in zero shows you the shift on
+   its own.
+
+   </details>
+
+## Part 4: building a matrix
+
+### Decide where two arrows go
+
+Read the sentence from Part 2 backwards, and it builds matrices for you. Decide where [1, 0] and
+[0, 1] should go, and write those places down as the columns.
+
+| You want | [1, 0] goes to | [0, 1] goes to | So the matrix is |
+|---|---|---|---|
+| **Stretch**: twice as wide, three times as high | [2, 0] | [0, 3] | [[2, 0], [0, 3]] |
+| **Mirror**: swap left and right | [−1, 0] | [0, 1] | [[−1, 0], [0, 1]] |
+| **Lean**, also called a **shear**: the floor stays, and the top slides to the right | [1, 0] | [1, 1] | [[1, 1], [0, 1]] |
+| **Flatten**: drop everything onto the floor | [1, 0] | [0, 0] | [[1, 0], [0, 0]] |
+
+Check one with a point you can see. Lean [0, 2], which stands straight up:
+0 × [1, 0] + 2 × [1, 1] = [2, 2]. It slid to the right by as much as it is high.
+
+**In three dimensions** there are three arrows, and so three columns. A matrix with the shape (3,
+2), like the recipes, takes a flat sheet in, and it comes out standing in space.
+
+Take the matrix with the columns [1, 0, 1] and [0, 1, 2]. It sends [2, 3] to 2 × [1, 0, 1] + 3 × [0, 1, 2] =
+[2, 3, 8]. Every point of the flat sheet gets a height, and the sheet stands at a slant.
+
+### Turning by an angle
+
+A turn, or **rotation**, is built in the same way, so you need to know where the two arrows land.
+Take [1, 0] first. It is 1 long, and it stays 1 long. So it walks along a circle with radius 1
+around the origin. By convention it goes up first, against the hands of a clock. That direction is
+called **counter-clockwise**.
+
+> **Definition**
+>
+> Turn [1, 0] counter-clockwise by an angle *θ*. The place where it lands is
+>
+> ```math
+> [\cos(θ), \sin(θ)]
+> ```
+>
+> The **cosine** is how far across it is, and the **sine** is how far up. This is not a formula to
+> remember. They are names for the two numbers of that point.
+
+| Angle | Across: cos *θ* | Up: sin *θ* | [1, 0] is now at |
+|---|---|---|---|
+| 0° | 1 | 0 | [1, 0] |
+| 45° | 0.71 | 0.71 | [0.71, 0.71] |
+| 90° | 0 | 1 | [0, 1] |
+| 180° | −1 | 0 | [−1, 0] |
+| 270° | 0 | −1 | [0, −1] |
+
+**This is the cosine from lesson 1.1.** There it compared the directions of two vectors. The dot
+product of [1, 0] with [cos θ, sin θ] is cos θ, and both are 1 long.
+
+That gives you the first column of every rotation. For the second one, think about [0, 1]. It starts
+a quarter of a turn further along the same circle. Everything turns by the same angle, so it is
+still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° first, where every
+number is 0, 1 or −1, and then for any angle. That is exercise 5.
+
+In NumPy, `np.cos` and `np.sin` want radians, as in lesson 1.2. `np.radians` turns degrees into
+radians, so `np.radians(180)` gives 3.141592653589793. Forget to convert, and `np.cos(60)` gives
+−0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is
+rounded:
+
+```python
+np.cos(np.pi / 2)      # 6.123233995736766e-17
+```
+
+That is 0.00000000000000006. So a quarter turn with such a number in it is right, even if it does
+not look right on the screen.
+
+**Practice**
+
+1. Build a matrix that makes everything four times as wide and half as high. Write its four numbers
+   row by row.
+
+   <details><summary>Working</summary>
+
+   [1, 0] goes to [4, 0], and [0, 1] goes to [0, 0.5]. As columns, that is [[4, 0], [0, 0.5]].
+
+   </details>
+
+2. Turn [1, 0] counter-clockwise by 60°. Where does it land? Use a calculator that is set to
+   degrees. Two decimals are enough.
+
+   <details><summary>Working</summary>
+
+   [cos 60°, sin 60°] = [0.5, 0.866].
+
+   </details>
+
+3. Turn [0, 1] counter-clockwise by 90°. Where does it land? Draw it.
+
+   <details><summary>Working</summary>
+
+   It points straight up. A quarter of a turn to the left, and it points straight to the left: [−1, 0].
+
+   </details>
+
+4. The vector [3, 4] is turned by 25°. How long is it afterwards?
+
+   <details><summary>Working</summary>
+
+   It was √(9 + 16) = 5 long, and a turn changes no length. The angle does not matter.
+
+   </details>
+
+## Part 5: many vectors, and many moves
+
+### A whole table at once
+
+So far a matrix moved one vector, written as `M @ v`. Your data is a table with one vector in each
+row. You want all of them moved, with one operation. And here two habits meet:
+
+- In maths, a vector stands up as a column, and the matrix is on its left.
+- In data, a vector lies down as a row, because a row is one example.
+
+Neither is wrong, and neither will change. So write down the shapes, and let them tell you what to
+do:
+
+|  | Shape | With the recipes, and ten orders |
+|---|---|---|
+| You have: the data *X* | (n, d_in) | (10, 2) |
+| You have: the matrix *M* | (d_out, d_in) | (3, 2) |
+| You want: one moved row for each row | (n, d_out) | (10, 3) |
+
+`@` needs the two inner numbers to be equal, and here they are not: 2 and 3, or 2 and 10. But you
+know an operation from lesson 1.3 that changes a shape without changing what belongs together. Write
+down the products it allows: each of the two as it is or transposed, in both orders. With these
+numbers, exactly one of them has the shape (10, 3). That is exercise 2.
+
+> **Common mistake: trying until it runs**
+>
+> With other numbers, more than one of them runs, and even the shape is right. It happens when *M* is
+> square. It also happens when the number of rows of data equals one of the two numbers in the shape
+> of *M*, such as two or three orders with this matrix. The numbers are right in only one. It is the
+> `keepdims` bug again: a wrong answer and no message. So test with three different sizes, such as
+> four orders, and with one row that you have worked out by hand.
+
+### One move after another
+
+Turn a picture by a quarter, and then mirror it. Each step is linear. Is the whole thing linear,
+too? Yes: if adding first makes no difference to the first step, and none to the second, it makes
+none to both together. And every linear function is a matrix. So there is **one matrix that does
+both**. Doing one function after another is called **composition**, and that matrix is the
+composition of the two moves.
+
+> **Example**
+>
+> Follow the two arrows through both steps, first the lean from Part 4, and then the stretch:
+>
+> | Start | After the lean | After the stretch |
+> |---|---|---|
+> | [1, 0] | [1, 0] | [2, 0] |
+> | [0, 1] | [1, 1] | [2, 3] |
+>
+> The landing places are the columns, so the single matrix is [[2, 2], [0, 3]].
+
+**The order usually matters.** Take the point [2, 1]. A quarter turn sends it to [−1, 2], and a
+mirror then sends that to [1, 2]. In the other order, the mirror sends it to [−2, 1], and the turn
+then sends that to [−1, −2].
+
+Here are the two arrows, in both orders:
+
+| | [1, 0] ends at | [0, 1] ends at |
+|---|---|---|
+| quarter turn, then mirror | [0, 1] | [1, 0] |
+| mirror, then quarter turn | [0, −1] | [−1, 0] |
+| stretch across by 2, then mirror | [−2, 0] | [0, 1] |
+| mirror, then stretch across by 2 | [−2, 0] | [0, 1] |
+
+For the last two moves the order makes no difference. So a single example where it works proves nothing.
+
+You do not have to follow arrows each time. The landing places after the first move are vectors, and
+the second move takes each of them further. So you need every column of one matrix moved by the
+other. A matrix product does that, all the columns at once. The single matrix is the product of the
+two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the
+first move takes `d_in` numbers to `k` numbers, and the second takes those `k` to `d_out`. Then
+their shapes are `(k, d_in)` and `(d_out, k)`. Only one order puts the two `k`s beside each other.
+That is exercise 6, and you can check your answer against the example above.
+
+Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it
+makes a difference.
+
+**Practice**
+
+1. A table has the shape (200, 4), and a matrix has the shape (6, 4). You move every row. What is
+   the shape of the result?
+
+   <details><summary>Working</summary>
+
+   The matrix takes 4 numbers and gives back 6. There are 200 rows before and after: (200, 6).
+
+   </details>
+
+2. First make everything twice as wide, and then make a quarter turn counter-clockwise. Where does
+   [1, 0] end?
+
+   <details><summary>Working</summary>
+
+   [1, 0] becomes [2, 0]. A quarter turn sends that straight up: [0, 2].
+
+   </details>
+
+3. First mirror left and right, and then lean, with the matrices from Part 4. Which single matrix
+   does both? Write it row by row.
+
+   <details><summary>Working</summary>
+
+   [1, 0] goes to [−1, 0] and stays there. [0, 1] stays, and then goes to [1, 1]. Those are the columns
+   of [[−1, 1], [0, 1]].
+
+   </details>
+
+## Part 6: in a neural network
+
+### A layer
+
+> **Definition**
+>
+> A **layer** of a neural network takes a vector *x*, multiplies it by a matrix *W*, and adds a vector
+> *b*:
+>
+> ```math
+> W x + b
+> ```
+>
+> The numbers in *W* are the **weights**, and *b* is the **bias**. Training chooses all of them.
+> Together they are the **parameters** of the layer.
+
+> **Example**
+>
+> With *W* = [[1, 2], [0, −1], [3, 1]], *b* = [1, 0, −2] and *x* = [2, 1]:
+>
+> 2 × [1, 0, 3] + 1 × [2, −1, 1] = [4, −1, 7], and then [4, −1, 7] + [1, 0, −2] = **[5, −1, 5]**.
+
+Here the rows are useful, too. Each row of *W* has a dot product with *x*, and then one number is
+added. That is the artificial neuron from lesson 1.1, without the small rule at its end. So this
+layer is three of them, and all three see the same *x*. Because of the bias, a layer is affine and
+not linear.
+
+### A stack of layers
+
+The next layer takes what the last one gave. So a network is a chain of shapes. Here 64 examples
+with 10 numbers each go through two layers:
+
+|  | W | b | Parameters | The table afterwards |
+|---|---|---|---|---|
+| The data |  |  |  | (64, 10) |
+| Layer 1 | (32, 10) | (32,) | 320 + 32 = 352 | (64, 32) |
+| Layer 2 | (3, 32) | (3,) | 96 + 3 = 99 | (64, 3) |
+
+The 64 is in none of the parameters. The same layers work for one example or for a million. And *b*
+is a run of numbers, one for each place, so broadcasting adds it to every row. Sending the data
+through all the layers, from the first to the last, is called the **forward pass**, and exercise 7
+is that.
+
+### Why something has to stand between the layers
+
+Take two layers of the smallest kind, with one number in and one number out. The first is 2*x* + 1,
+and the second takes that, multiplies it by 3 and subtracts 4:
+
+```math
+3 \times (2x + 1) - 4 = 6x - 1
+```
+
+Two layers, and the result is one layer. The same happens with matrices of any size. Each step is a
+matrix and a shift, so all of them together are one matrix and one shift. A hundred layers in a row
+can do no more than one.
+
+Now put a small step between the two: if the number is below zero, make it zero. That is the rule at
+the end of the neuron in lesson 1.1.
+
+| *x* | −2 | −1 | 0 | 1 | 2 |
+|---|---|---|---|---|---|
+| After layer 1 | −3 | −1 | 1 | 3 | 5 |
+| After layer 2 | −13 | −7 | −1 | 5 | 11 |
+| After layer 1, and with everything below zero cut off | 0 | 0 | 1 | 3 | 5 |
+| **After layer 2, with the cut between** | **−4** | **−4** | **−1** | **5** | **11** |
+
+No single straight line can do that. With the cut, the line stays level at −4, and then it bends and
+climbs. With many such bends, a network can follow a curve. A step like this between the layers is
+called an **activation function**. This one is **ReLU**, and it is a common one. `stretch.py` tries
+another, `tanh`, on a real stack. It squeezes every number into the range from −1 to 1, and it bends
+things, too.
+
+**Practice**
+
+1. A layer takes 5 numbers and gives back 8. How many parameters does it have, with the bias?
+
+   <details><summary>Working</summary>
+
+   *W* has the shape (8, 5), so 40 weights. And there are 8 biases: 40 + 8 = 48.
+
+   </details>
+
+2. *W* = [[1, 0], [2, 1]], *b* = [0, 3], and *x* = [4, 1]. What does the layer give?
+
+   <details><summary>Working</summary>
+
+   4 × [1, 2] + 1 × [0, 1] = [4, 9]. Add [0, 3], and it is [4, 12].
+
+   </details>
+
+3. One layer gives 5*x*. The next one takes that, doubles it and adds 3. Together they are one
+   layer. What is its weight, and what is its bias?
+
+   <details><summary>Working</summary>
+
+   2 × 5*x* + 3 = 10*x* + 3.
+
+   </details>
+
+4. Three layers take 6 numbers to 20, then 20 to 20, and then 20 to 1. Nothing stands between them.
+   What is the shape of the single *W* that could replace them?
+
+   <details><summary>Working</summary>
+
+   6 numbers go in, and 1 comes out: (1, 6).
+
+   </details>
+
+## Part 7: summary
+
+### What to keep
+
+| Idea | In one line | With numbers |
+|---|---|---|
+| ***M* times *v*** | a mixture of the columns | [[1, 2], [3, 0]] with [2, 5] gives [12, 6] |
+| **The columns** | where the basis vectors land | [1, 0] lands at [1, 3] |
+| **The shape** | how many come out, how many go in | (3, 2): 2 in, 3 out |
+| **Linear** | adding and scaling can come before or after, and zero stays | 4x is, 4x + 5 is not |
+| **Two moves** | are one matrix, and the order usually matters | lean, then stretch: [[2, 2], [0, 3]] |
+| **A layer** | a matrix and a shift | 5 in, 8 out: 48 parameters |
+
+### The notation
+
+| Sign | Read it as |
+|---|---|
+| $`M v`$ | the matrix *M* applied to *v*, `M @ v` in NumPy |
+| $`e_1, e_2`$ | the basis vectors [1, 0] and [0, 1] |
+| $`f(v)`$ | “*f* of *v*”, what the function *f* gives back for *v* |
+| $`\cos(θ), \sin(θ)`$ | how far across and how far up [1, 0] is after turning by *θ* |
+| $`W x + b`$ | one layer: weights, input and bias |
+
+### Mixed practice
+
+These come in no particular order.
+
+**Practice**
+
+1. A matrix sends [1, 0] to [0, 1, 0], and [0, 1] to [2, 0, 0]. Where does it send [3, 5]?
+
+   <details><summary>Working</summary>
+
+   3 × [0, 1, 0] + 5 × [2, 0, 0] = [0, 3, 0] + [10, 0, 0] = [10, 3, 0].
+
+   </details>
+
+2. A function sends [0, 0] to [0, 2]. Can it be a matrix? *Yes, if the other points fit / No*
+
+   <details><summary>Working</summary>
+
+   A matrix sends [0, 0] to [0, 0]. This function has a shift in it, so it is affine at best.
+
+   </details>
+
+3. You make a picture twice as wide, and then three times as wide. A single matrix does both. How
+   many times as wide is the picture at the end?
+
+   <details><summary>Working</summary>
+
+   2 × 3 = 6.
+
+   </details>
+
+4. A matrix sends [1, 0] to [2, 4], and [0, 1] to [1, 2]. What happens to all the other points?
+   *They all land on one line / They are all turned / They all move further out, and nothing else*
+
+   <details><summary>Working</summary>
+
+   [2, 4] is twice [1, 2]. Both arrows lie on one line, so every mixture of them does, too. Different
+   points land on the same place.
+
+   </details>
+
+### Now write it
+
+Seven functions in [exercises.py](exercises.py). Each one says what goes in and what has to come out.
+
+| # | Function | What it is |
+|---|---|---|
+| 1 | `combine_columns` | a matrix times a vector, as a mixture of columns |
+| 2 | `transform` | one move for every row of a table |
+| 3 | `basis_images` | where the basis vectors land |
+| 4 | `is_linear` | the two rules, tried out |
+| 5 | `rotation` | a turn, built from two arrows |
+| 6 | `compose` | one matrix for two moves |
+| 7 | `forward` | a stack of layers |
+
+Run `progress 1.4` until all seven pass. Then run the file itself, and watch a
+square being moved around:
 
 ```bash
 python lessons/01-foundations/04-transformations/exercises.py
 ```
 
-## Check yourself
+[stretch.py](stretch.py) is optional, and it is not scored.
 
-Not when the tests pass — when you can answer these without looking:
+### Check yourself
 
-1. `M` is `(3, 2)`. How many components does its input have, and its output?
-   Which of those is the number of rows?
-2. Where do you look in a matrix to find out where `[0, 1]` lands?
-3. Your data `X` is `(100, 3)` and `M` is `(5, 3)`. Write the expression that
-   moves every row, and say what shape comes out.
-4. State the two rules that make a function linear. Then say which one
-   `f(v) = M @ v + c` breaks, and what happens at the origin.
-5. Why is a neural network layer affine rather than linear?
-6. Without computing anything: does a rotation change the length of a vector?
-   How do you know from the picture rather than from the numbers?
-7. `A` then `B` versus `B` then `A` — give an example where they differ, using
-   two transformations you can picture.
-8. Ten linear layers with nothing between them are equivalent to how many
-   layers? Say why in one sentence.
-9. Which of this lesson's bugs would raise an error, and which would hand you
-   plausible numbers? What are you going to do about the second kind?
+You have finished this lesson when you can answer these without looking anything up. Write the answers
+in [notes.md](notes.md), in your own words.
 
-Write your answers in `notes.md`, in your own words.
+- `M` is `(3, 2)`. How many components does its input have, and its output? Which of those two
+  numbers is the row count?
+- Where in a matrix do you look to find where `[0, 1]` lands? State it as a rule, not as an answer
+  about one matrix.
+- Your data `X` is `(100, 3)` and `M` is `(5, 3)`. Write the expression that moves every row, and
+  say what shape comes out. What goes wrong in the other order?
+- State the two rules that make a function linear. Which of them does `f(v) = M @ v + c` break, and
+  what happens to the origin under it?
+- Why is a neural network layer affine rather than linear?
+- Without computing anything: does a rotation change the length of a vector? Answer from the picture
+  rather than the arithmetic.
+- Give two transformations you can picture where the other order gives a different answer, and say
+  where one specific point ends up in each case.
+- Ten layers with nothing between them are equivalent to how many layers? Say why in one sentence,
+  using the word "composition".
+- What does `tanh` between the layers change about that answer?
+
+### A question for next time
+
+If you know where a point landed, can you find out where it started? For a turn, yes: turn it back. For
+a matrix that puts the whole plane on one line, no. What makes the difference is the subject of the next
+lesson.

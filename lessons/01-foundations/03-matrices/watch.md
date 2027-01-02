@@ -2,7 +2,7 @@
 
 Ordered. One idea, then code it. Do not binge.
 
-## Before the exercises (~35 min)
+## Before the exercises (~20 min)
 
 - [ ] **3Blue1Brown, Essence of Linear Algebra — Ch 3, "Linear transformations
       and matrices"** (~11 min)
@@ -13,12 +13,14 @@ Ordered. One idea, then code it. Do not binge.
       want the table. Watch it anyway, because 1.4 is entirely the other view
       and seeing it early makes that lesson land faster.
 
-- [ ] **NumPy docs — Broadcasting** (~15 min read, not a video)
+- [ ] **NumPy docs — Broadcasting** (~10 min read, not a video)
       https://numpy.org/doc/stable/user/basics.broadcasting.html
       Short, official, and the diagrams are good. Read it after you have read
       the broadcasting section of the README, so you are checking your
-      understanding rather than forming it. The "General Broadcasting Rules"
-      section is the whole thing in six lines.
+      understanding rather than forming it. The "General broadcasting rules"
+      section is the whole thing in a few lines. **Stop before the last
+      section, "A practical example".** It ends with the last step of
+      exercise 6, so keep it for afterwards.
 
 ## While you work
 
@@ -34,10 +36,10 @@ Ordered. One idea, then code it. Do not binge.
       real data, and neither means anything until it is measured on your
       machine.
 
-- [ ] **3Blue1Brown — Ch 4, "Matrix multiplication as composition"** (~10 min)
-      Only once exercise 5 passes. You have just written `X @ X.T` as "every
-      pairwise dot product". This says what `@` means when neither side is
-      data, and it is the bridge into 1.4.
+- [ ] **NumPy docs — Broadcasting, "A practical example"** (~5 min read)
+      https://numpy.org/doc/stable/user/basics.broadcasting.html#a-practical-example-vector-quantization
+      Only once exercise 6 passes. It finds the nearest of four points with the
+      same steps as your distance table.
 
 ## Deliberately NOT yet
 
@@ -55,5 +57,5 @@ Ordered. One idea, then code it. Do not binge.
 without the animation. If you can't, rewatch. If you can, go and write the code.
 
 For this lesson specifically: no video will give you a feel for shapes. That
-comes from typing `X.shape` a hundred times in a REPL and being wrong about it
+comes from typing `X.shape` a hundred times at a Python prompt and being wrong about it
 twenty of them. Keep a Python prompt open the whole way through.

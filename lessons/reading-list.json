@@ -26,7 +26,8 @@
       "lessons": [
         "1.6",
         "1.7",
-        "1.8"
+        "1.8",
+        "1.9"
       ],
       "phases": [
         1,
@@ -53,8 +54,11 @@
       "kind": "video",
       "title": "StatQuest with Josh Starmer",
       "url": "https://www.youtube.com/@statquest",
-      "lessons": [],
+      "lessons": [
+        "1.0"
+      ],
       "phases": [
+        1,
         2
       ],
       "by": "Josh Starmer",
@@ -188,12 +192,14 @@
       "title": "MLU-Explain, Amazon's Machine Learning University",
       "url": "https://mlu-explain.github.io",
       "lessons": [
+        "1.0",
         "2.2",
         "2.4",
-        "2.5",
-        "2.7"
+        "2.6",
+        "2.8"
       ],
       "phases": [
+        1,
         2
       ],
       "by": "Amazon MLU",
@@ -345,7 +351,7 @@
       "title": "Andrej Karpathy, microgpt",
       "url": "https://karpathy.ai/microgpt.html",
       "lessons": [
-        "4.5"
+        "4.4"
       ],
       "phases": [
         4
@@ -359,8 +365,9 @@
       "title": "Andrej Karpathy, nanochat",
       "url": "https://github.com/karpathy/nanochat",
       "lessons": [
-        "4.7",
-        "4.8"
+        "4.5",
+        "4.9",
+        "4.11"
       ],
       "phases": [
         4
@@ -374,7 +381,7 @@
       "title": "Sebastian Raschka, Build a Reasoning Model (From Scratch)",
       "url": "https://sebastianraschka.com/reasoning-from-scratch/",
       "lessons": [
-        "4.10"
+        "4.13"
       ],
       "phases": [
         4
@@ -388,9 +395,10 @@
       "title": "Stanford CS336, Language Modeling from Scratch",
       "url": "https://cs336.stanford.edu",
       "lessons": [
-        "4.6",
         "4.7",
-        "4.10"
+        "4.8",
+        "4.9",
+        "4.12"
       ],
       "phases": [
         4
@@ -404,7 +412,7 @@
       "title": "MIT, Introduction to Flow Matching and Diffusion Models",
       "url": "https://diffusion.csail.mit.edu/2026/",
       "lessons": [
-        "5.4"
+        "5.5"
       ],
       "phases": [
         5

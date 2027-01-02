@@ -4,7 +4,7 @@
 
 <p>The arithmetic here is the same arithmetic you would get from taking a dot product with each row, and no test can tell which one you wrote. The exercise exists because the two readings lead to different places.</p>
 
-<p>The row reading says "the answer is a pile of dot products". True, and it stops there. The column reading says "the answer is the columns, mixed in the proportions <code>v</code> asks for" &#8212; and that keeps paying: it explains where the basis vectors land, it explains why a matrix is completely described by two arrows, and in 1.5 it explains what happens when a matrix has columns that duplicate each other.</p>
+<p>The row reading says "the answer is a pile of dot products". True, and it stops there. The column reading says "the answer is the columns, mixed in the proportions <code>v</code> asks for" &#8212; and that keeps paying: it explains where the basis vectors land, it explains why a matrix is completely described by two arrows, and in the next lesson it explains what happens when two columns point the same way.</p>
 
 <p>Two error cases, and they are not decoration. Rows of different lengths are not a matrix, which 1.3 established. Weights that do not match the number of columns are a question with no answer &#8212; you would be asking for three lots of a column that does not exist.</p>
 
@@ -30,7 +30,7 @@
 
 <p>The two rules are the whole definition, so the code is a direct transcription: make some vectors, check the first rule, check the second, report whether both held.</p>
 
-<p>Three decisions inside it are worth making deliberately. The vectors should come from a seeded generator, so that a run that passes today passes tomorrow for the same reason. The scalar must not be 0 or 1 &#8212; both are fixed points of the second rule for almost any function, so they prove nothing. And the comparison is against a tolerance, never <code>==</code>: floating point makes an exact comparison fail on functions that are perfectly linear, which is 1.2 exercise 6's lesson arriving in a new place.</p>
+<p>Three decisions inside it are worth making deliberately. The vectors should come from a seeded generator, so that a run that passes today passes tomorrow for the same reason. The scalar must not be 0 or 1. With 1, every function passes the second rule. With 0, every function that gives zero for zero passes it, and many of those are not linear. And the comparison is against a tolerance, never <code>==</code>: floating point makes an exact comparison fail on functions that are perfectly linear, which is 1.2 exercise 6's lesson arriving in a new place.</p>
 
 <p>The return type is the other half of 1.2 exercise 6. <code>np.allclose</code> gives you a real Python <code>bool</code>; <code>np.all</code> gives you a numpy boolean that prints identically, compares equal, and fails <code>is True</code>. The test asserts the type, so that this is a message rather than a mystery.</p>
 

@@ -1,229 +1,667 @@
 <div class="prose">
 
-<div class="part">Shape and axis</div>
+<div class="part">Tables and shapes</div>
 
-<p class="lead">For two lessons you have worked with one vector at a time. Real data does not arrive one at a time — it arrives as a table, one row per thing. This lesson is about doing something to every row at once, without a loop, and it ends with the search from 1.1 written the way a real system writes it.</p>
+<h2>Who gets the ten?</h2>
 
-<h2>A matrix is a stack of the vectors you already have</h2>
+<p>Until now you worked with one vector at a time. Real data comes as a table, with one vector in each row, and a program works on the whole table at once. That is short to write and fast to run. It also means that the computer has to guess what you meant, and it guesses by a fixed rule.</p>
 
-<div class="codeblock">
-<pre><code>X = [[8, 7, 0],      &#8592; "cooking"      one row = one thing
-     [7, 9, 0],      &#8592; "baking"
-     [0, 0, 8],      &#8592; "rust"
-     [1, 0, 9]]      &#8592; "python"</code></pre>
+<p>Here is a case to guess yourself:</p>
+
+<ol class="practice">
+  <li data-choices="The first column gets the 10|The first row gets the 10|It stops with an error" data-answer="1">
+    <p>A table has three rows and three columns. You tell NumPy to add the list [10, 20, 30] to it. You do not say whether the list is meant for the rows or for the columns. What happens?</p>
+    <p data-if="2">That would have been just as reasonable. The rule is a different one, and NumPy does not ask.</p>
+    <p data-if="3">It would be safer if it did. It adds them, and says nothing.</p>
+    <details><summary>Working</summary><p>Every row gets [10, 20, 30] added to it, place by place. So the 10 goes to everything in the first column. If you wanted one number for each row, the answer is wrong, and there is no message. <a href="#1.3/3">Part 3</a> has the rule, and the way to say what you mean.</p></details>
+  </li>
+</ol>
+
+<h2>What is a matrix?</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>A <strong>matrix</strong> is a table of numbers in which every row has the same number of places. Each number is an <strong>entry</strong>. A matrix with <i>n</i> rows and <i>d</i> columns is written like this:</p>
+  <tex block>X \in \R^{n \times d}</tex>
+  <p>Read it as “<i>X</i> is a table of real numbers, <i>n</i> by <i>d</i>”. The rows come first. The entry in row <i>i</i> and column <i>j</i> is <tex>X_{ij}</tex>.</p>
 </div>
 
-<p>Not a new kind of object with new rules. What is new is doing something to all of them at once, and the whole lesson is the two tools that let you.</p>
-
-<h2>Shape is the thing you check</h2>
-
-<p>Every numpy array has a <code>.shape</code>: a tuple saying how big it is along each axis. For a table that is <code>(rows, columns)</code>, written here as <code>(n, d)</code> — <strong>n</strong> things, each with <strong>d</strong> numbers.</p>
-
-<figure class="diagram">
-<svg viewBox="0 0 620 250" role="img" aria-label="A four by three table. Selecting index zero gives the first row, shape three. Selecting every row and column zero gives the first column, shape four. Selecting row zero column two gives a single number with an empty shape.">
-  <rect x="40" y="52" width="180" height="120" rx="4" class="box"></rect>
-  <line x1="40" y1="82" x2="220" y2="82" class="sep"></line>
-  <line x1="40" y1="112" x2="220" y2="112" class="sep"></line>
-  <line x1="40" y1="142" x2="220" y2="142" class="sep"></line>
-  <line x1="100" y1="52" x2="100" y2="172" class="sep"></line>
-  <line x1="160" y1="52" x2="160" y2="172" class="sep"></line>
-
-  <rect x="40" y="52" width="180" height="30" rx="0" class="box-hl"></rect>
-  <text x="60" y="72" class="lbl-hl">8</text>
-  <text x="120" y="72" class="lbl-hl">7</text>
-  <text x="180" y="72" class="lbl-hl">0</text>
-  <text x="60" y="102" class="lbl">7</text>
-  <text x="120" y="102" class="lbl">9</text>
-  <text x="180" y="102" class="lbl">0</text>
-  <text x="60" y="132" class="lbl">0</text>
-  <text x="120" y="132" class="lbl">0</text>
-  <text x="180" y="132" class="lbl">8</text>
-  <text x="60" y="162" class="lbl">1</text>
-  <text x="120" y="162" class="lbl">0</text>
-  <text x="180" y="162" class="lbl">9</text>
-  <text x="40" y="192" class="lbl-sm">X.shape = (4, 3)</text>
-
-  <rect x="300" y="52" width="290" height="140" rx="4" class="box"></rect>
-  <text x="322" y="80" class="lbl">X[0]</text>
-  <text x="430" y="80" class="lbl-sm">the first row &#8212; shape (3,)</text>
-  <text x="322" y="110" class="lbl">X[:, 0]</text>
-  <text x="430" y="110" class="lbl-sm">the first column &#8212; shape (4,)</text>
-  <text x="322" y="140" class="lbl">X[0, 2]</text>
-  <text x="430" y="140" class="lbl-sm">one number &#8212; shape ()</text>
-  <text x="322" y="172" class="lbl-sm">the colon means "all of them"</text>
-</svg>
-<figcaption><strong>Print <code>.shape</code> before you print the values.</strong> Almost every numpy bug is a shape bug, and a shape is small enough to read at a glance while a 4096-element array is not. This habit will save you more time than anything else in the lesson.</figcaption>
-</figure>
-
-<p>One distinction matters more than it looks. All three of these hold three numbers, and they behave completely differently:</p>
-
-<div class="codeblock">
-<pre><code>shape (3,)      a plain run of three numbers, no rows or columns
-shape (1, 3)    one row of three
-shape (3, 1)    three rows of one</code></pre>
+<div class="box">
+  <span class="lbl">Example</span>
+  <p>A small bakery, made up for this lesson, writes down what it sells. Each row is a day, and each column is a product.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>loaves</th><th>rolls</th><th>cakes</th></tr></thead>
+    <tbody>
+      <tr><td>Monday</td><td class="num">30</td><td class="num">12</td><td class="num">5</td></tr>
+      <tr><td>Tuesday</td><td class="num">28</td><td class="num">15</td><td class="num">0</td></tr>
+      <tr><td>Wednesday</td><td class="num">35</td><td class="num">9</td><td class="num">7</td></tr>
+      <tr><td>Thursday</td><td class="num">31</td><td class="num">12</td><td class="num">4</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>This is a 4 by 3 matrix. <tex>X_{21}</tex> is 28: second row, first column.</p>
 </div>
 
-<h2><code>axis</code>: which direction do you collapse?</h2>
+<p>You already know everything in it. A row is a vector with three places, one whole day. A column is a vector with four places, one product over time.</p>
 
-<p><code>X.sum()</code> adds everything and gives one number. Usually you want one number <em>per row</em> or one <em>per column</em>, and <code>axis</code> says which.</p>
+<p><strong>One thing for each row.</strong> In machine learning a row is nearly always one example, such as a house, a text or a customer. A column is one feature, measured for all of them. So <i>n</i> is how many examples there are, and <i>d</i> is the dimension of each. The exercises keep to this.</p>
 
-<p>The rule that makes this stick: <strong>the axis you name is the one that disappears.</strong></p>
+<h2>Rows, columns and single numbers in NumPy</h2>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 230" role="img" aria-label="A two by three table of one to six. Summing along axis zero removes the rows and leaves three column totals five, seven and nine, of shape three. Summing along axis one removes the columns and leaves two row totals six and fifteen, of shape two.">
-  <rect x="200" y="40" width="180" height="60" rx="4" class="box"></rect>
-  <line x1="200" y1="70" x2="380" y2="70" class="sep"></line>
-  <line x1="260" y1="40" x2="260" y2="100" class="sep"></line>
-  <line x1="320" y1="40" x2="320" y2="100" class="sep"></line>
-  <text x="222" y="62" class="lbl">1</text>
-  <text x="282" y="62" class="lbl">2</text>
-  <text x="342" y="62" class="lbl">3</text>
-  <text x="222" y="92" class="lbl">4</text>
-  <text x="282" y="92" class="lbl">5</text>
-  <text x="342" y="92" class="lbl">6</text>
-  <text x="200" y="30" class="lbl-sm">shape (2, 3)</text>
+<div class="codeblock">
+<pre><code class="language-python">import numpy as np
 
-  <rect x="200" y="130" width="180" height="34" rx="4" class="box-hl"></rect>
-  <text x="222" y="152" class="lbl-hl">5</text>
-  <text x="282" y="152" class="lbl-hl">7</text>
-  <text x="342" y="152" class="lbl-hl">9</text>
-  <text x="40" y="152" class="lbl">axis=0 &#8594; shape (3,)</text>
-  <text x="400" y="146" class="lbl-sm">the rows are gone.</text>
-  <text x="400" y="164" class="lbl-sm">three column totals remain.</text>
+X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
+</div>
 
-  <rect x="200" y="184" width="80" height="34" rx="4" class="box-hl"></rect>
-  <text x="222" y="206" class="lbl-hl">6</text>
-  <text x="252" y="206" class="lbl-hl">15</text>
-  <text x="40" y="206" class="lbl">axis=1 &#8594; shape (2,)</text>
-  <text x="400" y="200" class="lbl-sm">the columns are gone.</text>
-  <text x="400" y="218" class="lbl-sm">two row totals remain.</text>
-</svg>
-<figcaption>Check it: <code>1+4=5</code>, <code>2+5=7</code>, <code>3+6=9</code> down the columns; <code>1+2+3=6</code> and <code>4+5+6=15</code> across the rows. People memorise "axis=0 means columns" and then have it backwards forever, because it sounds like it should mean rows. Do not memorise the conclusion — you start at <code>(2, 3)</code>, naming <code>axis=0</code> removes the <code>2</code>, and the shape arithmetic gives you the answer every time.</figcaption>
-</figure>
+<p>Square brackets pick things out of it. Rows come first and columns second, with a comma between them. Maths counts from 1, and NumPy counts from 0:</p>
+
+<div data-widget="pick"></div>
+
+<div class="callout">
+  <span class="lbl">Common mistake: <code>X[:][0]</code> for the first column</span>
+  <p><code>X[:]</code> is the whole table again, and then <code>[0]</code> takes its first <em>row</em>: [30, 12, 5]. Say which rows and which columns in one pair of brackets, with a comma: <code>X[:, 0]</code> is [30, 28, 35, 31].</p>
+</div>
+
+<h2>Shape and axis</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>shape</strong> of an array says how many places there are in each direction. <code>X.shape</code> is <code>(4, 3)</code>.</p>
+  <p>Each of those directions is an <strong>axis</strong>, and they are counted from 0. In a table, axis 0 goes down the rows, and axis 1 goes across the columns.</p>
+</div>
+
+<p>The round brackets make a <strong>tuple</strong>, which is a list that cannot be changed. NumPy also says “dimension” for an axis. A table has two dimensions in that sense, and each of its rows is a vector of dimension 3. The same word has more than one meaning, so this lesson says axis.</p>
+
+<p>Shapes matter because the same three numbers can have three of them:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Shape</th><th>What it is</th><th>How it is written</th><th>How you get it</th></tr></thead>
+  <tbody>
+    <tr><td class="num">(3,)</td><td>a run of three numbers, with no rows or columns</td><td class="num">[35, 9, 7]</td><td><code>X[2]</code></td></tr>
+    <tr><td class="num">(1, 3)</td><td>a table with one row</td><td class="num">[[35, 9, 7]]</td><td><code>X[2:3]</code></td></tr>
+    <tr><td class="num">(3, 1)</td><td>a table with one column</td><td class="num">[[35], [9], [7]]</td><td>Part 4 makes one</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The comma in <code>(3,)</code> is how Python writes a tuple with one thing in it. Print an array and count the brackets at the very start, before the first number. That is how many axes it has.</p>
+
+<div class="callout">
+  <span class="lbl">A habit that saves hours</span>
+  <p>When a result looks odd, print its <code>.shape</code> before its numbers. You cannot see at a glance whether four thousand numbers are right. You can see whether <code>(64, 10)</code> should have been <code>(10, 64)</code>.</p>
+</div>
+
+<ol class="practice">
+  <li data-answer="50, 4">
+    <p>A table holds 50 flowers, with 4 measurements for each. It has one row for each flower. What is its shape?</p>
+    <p data-if="4, 50">That is 4 rows with 50 numbers in each. Here a flower is a row.</p>
+    <p data-if="200">That is how many numbers it holds. The shape says how they are arranged.</p>
+    <details><summary>Working</summary><p>Rows first: 50 of them. Each has 4 places. So the shape is (50, 4).</p></details>
+  </li>
+  <li data-answer="15">
+    <p>In the bakery’s table, what is <code>X[1, 1]</code>?</p>
+    <p data-if="30">That is <code>X[0, 0]</code>. NumPy counts from 0.</p>
+    <p data-if="12">That is in row 0. NumPy counts from 0, so row 1 is the second row.</p>
+    <details><summary>Working</summary><p>Row 1 is Tuesday, and column 1 is the rolls: 15.</p></details>
+  </li>
+  <li data-choices="(1, 4)|(4,)|(4, 1)" data-answer="2">
+    <p>What is the shape of <code>X[:, 0]</code>, the first column?</p>
+    <p data-if="1">That would be a table with one row. A single index takes its axis away, so only one is left.</p>
+    <p data-if="3">That is how you would draw it. But a single index takes its axis away, and what remains is a plain run of numbers.</p>
+    <details><summary>Working</summary><p>It starts as (4, 3). The <code>0</code> picks one column and removes that axis. What is left is (4,).</p></details>
+  </li>
+  <li data-choices="A table with 2 rows|A table with 3 rows|It is not a matrix" data-answer="3">
+    <p>What is [[1, 2, 3], [4, 5]]?</p>
+    <p data-if="1">It has two rows, and they are not equally long. What would be in the last place of the second one?</p>
+    <p data-if="2">It has two rows, and they are not equally long.</p>
+    <details><summary>Working</summary><p>The rows have 3 places and 2 places. A matrix needs the same number in each row. NumPy refuses it too.</p></details>
+  </li>
+</ol>
+
+<div class="part">Collapsing an axis</div>
+
+<h2>One total for each day, or one for each product</h2>
+
+<p><code>X.sum()</code> adds up all twelve numbers and gives 188. More often you want several totals. There are two sets to choose from, and <code>axis</code> says which:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Code</th><th>Gives</th><th>Which is</th><th>Shape</th></tr></thead>
+  <tbody>
+    <tr><td><code>X.sum(axis=0)</code></td><td class="num">[124, 48, 16]</td><td>one total for each product</td><td class="num">(3,)</td></tr>
+    <tr><td><code>X.sum(axis=1)</code></td><td class="num">[47, 43, 51, 47]</td><td>one total for each day</td><td class="num">(4,)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box is-def">
+  <span class="lbl">Rule</span>
+  <p><strong>The axis you name is the one that disappears.</strong> Write the shape down, strike out that number, and what is left is the shape of the result. Name no axis, and all of them disappear: one number is left.</p>
+</div>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <ul>
+    <li><code>axis=0</code>: strike out the 4 in (4, 3). What is left is (3,). The days are gone, so each number is about one product: 30 + 28 + 35 + 31 = 124 loaves.</li>
+    <li><code>axis=1</code>: strike out the 3. What is left is (4,). The products are gone, so each number is about one day: 30 + 12 + 5 = 47 things sold on Monday.</li>
+  </ul>
+</div>
+
+<p>In the picture below, leave the button <code>keepdims</code> alone for now. <a href="#1.3/3">Part 3</a> needs it.</p>
 
 <div data-widget="axislab"></div>
 
-<div class="part">Arrays of different shapes</div>
+<div class="callout">
+  <span class="lbl">Common mistake: “axis 0 is the rows, so I get one number for each row”</span>
+  <p>The first half is true, and the second half does not follow. You get one number for each <em>column</em>. Axis 0 is the direction you walk in while you add, and you walk down <em>through</em> the rows. At the end the rows have been used up. If you are not sure, do not try to remember it. Strike out the number.</p>
+</div>
 
-<h2>Broadcasting: the rule, and then the reason</h2>
+<h2>Other ways to collapse</h2>
 
-<p>You want to subtract three column averages from a <code>(2, 3)</code> table. Different shapes, and numpy does it anyway. The rule is shorter than its reputation:</p>
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>An operation that turns the numbers along an axis into a single number is a <strong>reduction</strong>. <code>sum</code>, <code>mean</code>, <code>max</code> and <code>min</code> are reductions, and they all follow the same rule.</p>
+</div>
 
-<ol>
-  <li><strong>Line the shapes up from the right.</strong></li>
-  <li>Two dimensions are compatible if they are <strong>equal</strong>, or if <strong>one of them is 1</strong>.</li>
-  <li>A shape that runs out on the left is treated as 1s.</li>
+<p>For the bakery, <code>X.max(axis=0)</code> is [35, 15, 7], the best day of each product. The average day is [31, 12, 4]: 124 ÷ 4 = 31, 48 ÷ 4 = 12, and 16 ÷ 4 = 4. And <code>X.max(axis=1)</code> is [30, 28, 35, 31], the best-selling product’s number on each day.</p>
+
+<p><strong>With more axes, nothing changes.</strong> Two weeks of such tables, one behind the other, have the shape (2, 4, 3): week, day, product. Collapse axis 0, and (4, 3) is left, both weeks together. Collapse axis 1, and (2, 3) is left, one total for each week and product. <code>axis=-1</code> is the last axis, however many there are.</p>
+
+<h3>Yes or no, for a whole array</h3>
+
+<p>Compare an array with a number, and you get an answer for each place. An <code>if</code> needs one answer. So NumPy stops: <code>The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()</code>. Those two reductions turn many answers into one:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">rain = np.array([3, 0, 12])    # millimetres, over three days
+
+print(rain &gt; 10)            # [False False  True]
+print((rain &gt; 10).any())    # True     at least one day was over 10
+print((rain &gt; 10).all())    # False    not every day was</code></pre>
+</div>
+
+<p>Like every reduction, they take an <code>axis</code>. On a table, <code>.any(axis=1)</code> gives one answer for each row.</p>
+
+<ol class="practice">
+  <li data-answer="9, 12">
+    <p>A table has the rows [1, 5], [2, 4] and [6, 3]. What is its sum along axis 0?</p>
+    <p data-if="6, 6, 9">That is axis 1, one total for each row. Axis 0 is the one that should disappear, and there are 3 rows.</p>
+    <p data-if="21">That is the sum of everything. Only one axis should disappear.</p>
+    <details><summary>Working</summary><p>The shape is (3, 2). Strike out the 3, and two numbers are left: 1 + 2 + 6 = 9, and 5 + 4 + 3 = 12.</p></details>
+  </li>
+  <li data-answer="1000">
+    <p><code>photos</code> holds 1000 pictures with 784 numbers each, so its shape is (1000, 784). How many numbers are in <code>photos.mean(axis=1)</code>?</p>
+    <p data-if="784">That is what axis 0 would leave. Axis 1 is the one that disappears here.</p>
+    <p data-if="1">That is without an <code>axis</code>. Here one axis is left.</p>
+    <details><summary>Working</summary><p>Strike out 784, and 1000 is left: the average brightness of each picture.</p></details>
+  </li>
+  <li data-choices="axis=0|axis=1" data-answer="1">
+    <p>A table has one row for each student and one column for each exam. You want the average mark of each exam. Which axis do you name?</p>
+    <p data-if="2">That leaves one number for each student.</p>
+    <details><summary>Working</summary><p>One number for each exam means that the exams stay and the students disappear. The students are the rows, axis 0.</p></details>
+  </li>
+  <li data-answer="5, 3">
+    <p>An array has the shape (5, 2, 3). What is the shape of its sum along axis 1?</p>
+    <p data-if="2, 3">You struck out the 5. The axes are counted from 0.</p>
+    <p data-if="5, 2">That is axis 2, the last one. The axes are counted from 0.</p>
+    <details><summary>Working</summary><p>Axis 0 has 5 places, axis 1 has 2, and axis 2 has 3. Strike out the 2: (5, 3).</p></details>
+  </li>
+  <li data-choices="[True, True, True]|[False, True, False]|[False, False]|False" data-answer="2">
+    <p>Three students took two exams. Each row is a student: <code>marks</code> is [[4, 9], [8, 7], [6, 3]]. What does <code>(marks &gt; 5).all(axis=1)</code> give?</p>
+    <p data-if="1">That is <code>any</code>. Every student has at least one mark above 5.</p>
+    <p data-if="3">That is axis 0, one answer for each exam.</p>
+    <p data-if="4">That is without an <code>axis</code>, one answer for the whole table.</p>
+    <details><summary>Working</summary><p>Compare first: [[False, True], [True, True], [True, False]]. Then ask each row whether all of it is true. Only the second student has two marks above 5.</p></details>
+  </li>
 </ol>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 250" role="img" aria-label="Two worked cases. A two by three table against a shape three row broadcasts, because three matches three and two stretches against one. A two by three table against a shape two array fails, because three against two are unequal and neither is one.">
-  <rect x="30" y="40" width="270" height="170" rx="4" class="box"></rect>
-  <text x="52" y="68" class="head">this works</text>
-  <text x="52" y="98" class="lbl">X       (2, 3)</text>
-  <text x="52" y="120" class="lbl">mean       (3)</text>
-  <text x="52" y="142" class="lbl">mean    (1, 3)</text>
-  <text x="52" y="168" class="lbl-sm">3 vs 3: equal</text>
-  <text x="52" y="186" class="lbl-sm">2 vs 1: stretch it</text>
-  <text x="180" y="142" class="lbl-sm">&#8592; missing left is 1</text>
+<div class="part">Arrays of different shapes</div>
 
-  <rect x="322" y="40" width="270" height="170" rx="4" class="box-hl"></rect>
-  <text x="344" y="68" class="head">this is the one you will hit</text>
-  <text x="344" y="98" class="lbl">X         (2, 3)</text>
-  <text x="344" y="120" class="lbl">lengths      (2)</text>
-  <text x="344" y="142" class="lbl">lengths   (1, 2)</text>
-  <text x="344" y="168" class="lbl-sm">3 vs 2: not equal,</text>
-  <text x="344" y="186" class="lbl-sm">neither is 1 &#8594; ValueError</text>
-</svg>
-<figcaption>You wanted those two numbers to go <em>down</em> the rows. Numpy lined them up against the columns, because lining up from the right is the only rule it has.</figcaption>
-</figure>
+<h2>Broadcasting</h2>
+
+<p>How far was each day from the average day? Take [31, 12, 4] away from every row. The shapes are (4, 3) and (3,), and they are not equal. NumPy does it anyway:</p>
+
+<div class="codeblock">
+<pre><code>the table          average day        what is left
+
+[[30, 12, 5],      [31, 12, 4]        [[-1,  0,  1],
+ [28, 15, 0],                          [-3,  3, -4],
+ [35,  9, 7],                          [ 4, -3,  3],
+ [31, 12, 4]]                          [ 0,  0,  0]]</code></pre>
+</div>
+
+<p>It used the same three numbers for each of the four rows. Thursday was exactly average. And every column of the result adds up to 0: −1 − 3 + 4 + 0 = 0. Moving the data so that its average sits at zero is called <strong>centring</strong>. Lesson 1.1 used it to repair a cosine similarity.</p>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p><strong>Broadcasting</strong> is what NumPy does with two arrays of different shapes: it works as if one of them, or both, were repeated until they fit, if the rule allows it.</p>
+  <ol>
+    <li>Write the two shapes under each other, <strong>lined up from the right</strong>.</li>
+    <li>If one shape is shorter, fill it up with 1s on the left.</li>
+    <li>In every place of the two shapes, the numbers must be <strong>equal</strong>, or <strong>one of them must be 1</strong>. A 1 is stretched to the other number. Anything else is an error.</li>
+  </ol>
+</div>
+
+<div class="box">
+  <span class="lbl">Example</span>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>Works</th><th>Fails</th></tr></thead>
+    <tbody>
+      <tr><td>The table</td><td class="num">(4, 3)</td><td class="num">(4, 3)</td></tr>
+      <tr><td>The other one</td><td class="num">(3,), so (1, 3)</td><td class="num">(4,), so (1, 4)</td></tr>
+      <tr><td>Last place</td><td>3 and 3: equal</td><td>3 and 4: different, and neither is 1</td></tr>
+      <tr><td>First place</td><td>4 and 1: the 1 is stretched</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The second case is what happens if you divide each day by its own total, [47, 43, 51, 47]. There is one total for each row, and NumPy lines them up with the columns. Here it stops: <code>operands could not be broadcast together with shapes (4,3) (4,)</code>.</p>
+</div>
+
+<p><strong>Why from the right?</strong> The last axis of a table holds the numbers of one example. Lining up from the right means that a run of three numbers fits every row of three. It does not matter whether there are 4 rows or 4 million, or whether many tables are stacked behind each other.</p>
+
+<div data-widget="broadcast"></div>
+
+<ol class="practice">
+  <li data-choices="Yes, the result is (6, 4)|No, it is an error" data-answer="1">
+    <p>Can you add arrays with the shapes (6, 4) and (4,)?</p>
+    <p data-if="2">Line them up from the right: 4 under 4. Then the shorter one gets a 1 on the left.</p>
+    <details><summary>Working</summary><p>(4,) becomes (1, 4). The last places are equal, and the 1 is stretched to 6.</p></details>
+  </li>
+  <li data-choices="Yes, the result is (6, 4)|No, it is an error" data-answer="2">
+    <p>And (6, 4) and (6,)?</p>
+    <p data-if="1">There is one number for each row, so it feels as if it should fit. But the shapes are lined up from the right.</p>
+    <details><summary>Working</summary><p>(6,) becomes (1, 6). The last places are 4 and 6. They are different, and neither is 1.</p></details>
+  </li>
+  <li data-answer="5, 3">
+    <p>What is the shape of the result when you add (5, 1) and (1, 3)?</p>
+    <p data-if="5, 1">In the last place there is a 1 and a 3, so the 1 is stretched.</p>
+    <p data-if="1, 3">In the first place there is a 5 and a 1, so the 1 is stretched.</p>
+    <details><summary>Working</summary><p>Both are stretched. In each place, take the bigger number: (5, 3).</p></details>
+  </li>
+</ol>
 
 <h2><code>keepdims</code>, and the bug that says nothing</h2>
 
-<p>This is the sharpest edge in the lesson. You want every row of <code>X</code> scaled to length 1, and you have one length per row — shape <code>(n,)</code>. Divide, and numpy lines that up against the <strong>columns</strong>.</p>
+<p>Now the dangerous case. Two products on two days, and you want to know what share of a day’s sales each of them had. So you divide each row by its own total:</p>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 260" role="img" aria-label="A two by two matrix divided by a shape two array of lengths. The five divides column zero and the thirteen divides column one, producing rows whose lengths are 0.674 and 1.361 instead of one. No error is raised. Keeping the reduced axis as shape two by one instead makes the five divide all of row zero.">
-  <rect x="30" y="36" width="270" height="196" rx="4" class="box-hl"></rect>
-  <text x="52" y="64" class="head">without keepdims &#8212; silent</text>
-  <text x="52" y="94" class="lbl">lengths  (2,)   [5, 13]</text>
-  <text x="52" y="126" class="lbl">[[3/5,   4/13],</text>
-  <text x="52" y="148" class="lbl"> [5/5,  12/13]]</text>
-  <text x="52" y="176" class="lbl-sm">the 5 went to column 0,</text>
-  <text x="52" y="194" class="lbl-sm">the 13 to column 1</text>
-  <text x="52" y="218" class="lbl-sm">row lengths: 0.674 and 1.361</text>
+<div class="codeblock">
+<pre><code>S      = [[1, 3],       shape (2, 2)
+          [6, 4]]
 
-  <rect x="322" y="36" width="270" height="196" rx="4" class="box"></rect>
-  <text x="344" y="64" class="head">with keepdims &#8212; correct</text>
-  <text x="344" y="94" class="lbl">lengths  (2, 1)  [[5],</text>
-  <text x="344" y="116" class="lbl">                  [13]]</text>
-  <text x="344" y="148" class="lbl">X        (2, 2)</text>
-  <text x="344" y="170" class="lbl">lengths  (2, 1)</text>
-  <text x="344" y="196" class="lbl-sm">2 vs 1: stretch the columns</text>
-  <text x="344" y="214" class="lbl-sm">the 5 divides all of row 0</text>
-</svg>
-<figcaption><strong>No error. No warning.</strong> Every number on the left is a plausible-looking float, and you have to go and check to find out. Reach for <code>keepdims=True</code> whenever the result of a reduction goes back into arithmetic with the thing you reduced.</figcaption>
-</figure>
+totals = [4, 10]        shape (2,)        1 + 3 = 4     6 + 4 = 10</code></pre>
+</div>
+
+<p>There are as many rows as columns, so the shapes fit, and <code>S / totals</code> runs. The 4 was meant for the first row. By the rule, it goes to the first column:</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>What you wanted</th><th>What <code>S / totals</code> gives</th></tr></thead>
+  <tbody>
+    <tr><td>Day 1</td><td class="num">1 ÷ 4 = 0.25 and 3 ÷ 4 = 0.75</td><td class="num">1 ÷ 4 = 0.25 and 3 ÷ 10 = 0.3</td></tr>
+    <tr><td>Day 2</td><td class="num">6 ÷ 10 = 0.6 and 4 ÷ 10 = 0.4</td><td class="num">6 ÷ 4 = 1.5 and 4 ÷ 10 = 0.4</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>No error and no warning. Here you might notice that a share of 1.5 cannot be right. With a hundred columns, nobody would. The shape of the answer does not help either, because it is right. So print the shape of what you divide by, and look for something that has to be true. The shares of a day add up to 1, and here the rows add up to 0.55 and 1.9.</p>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p><code>keepdims=True</code> tells a reduction to keep the axis it collapses, with a 1 in its place. The numbers are the same, and the shape remembers where they came from.</p>
+</div>
+
+<div class="codeblock">
+<pre><code class="language-python">S = np.array([[1, 3], [6, 4]])
+
+S.sum(axis=1)                   # array([4, 10])          shape (2,)
+S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></pre>
+</div>
+
+<p>Line up (2, 2) and (2, 1). The last places are 2 and 1, so the 1 is stretched <em>across</em>. Now the 4 divides all of the first row, and the 10 all of the second.</p>
+
+<p><strong>When do you need it?</strong> When a reduction leaves one number for each row, and you then use those numbers on the same table. Dividing each row by its own total is one case. Go back to the picture in <a href="#1.3/2">Part 2</a>, press <code>keepdims</code>, and watch the shape.</p>
 
 <div class="callout">
-  <span class="lbl">Why this one gets a whole section</span>
-  <p>On a <strong>square</strong> table the bug is completely silent: the shapes are compatible, nothing raises, the answer is wrong. The tests for exercise 4 use a non-square table on purpose so numpy raises instead — but a real dataset will not do you that favour.</p>
+  <span class="lbl">The same bug, in the training of a model</span>
+  <p>A model gives its predictions as a table with one column, [[1], [2], [3]], shape (3, 1). The real values are a run of numbers, [1, 2, 3], shape (3,). Every prediction is right, so the loss should be 0. But subtracting them gives a (3, 3) table, every prediction minus every real value:</p>
+  <p>[[0, −1, −2], [1, 0, −1], [2, 1, 0]]</p>
+  <p>The average of its squares is 12 ÷ 9 ≈ 1.33. The program runs, and the number looks like a loss. It gets worse. Take a model that says 2 every time, the average of the real values. Its (3, 3) table has the row [1, 0, −1] three times, the squares add up to 6, and the loss is 6 ÷ 9 ≈ 0.67. That is lower, so training would choose the model that always says the average over the one that is right. PyTorch, a library for building networks, has a loss of its own, which prints a warning and goes on. A loss you write yourself says nothing. Checking that both shapes are equal before you subtract takes one line.</p>
 </div>
 
-<div class="part">Transpose and new axes</div>
+<ol class="practice">
+  <li data-answer="7, 1">
+    <p><code>T</code> has the shape (7, 5). What is the shape of <code>T.max(axis=1, keepdims=True)</code>?</p>
+    <p data-if="7">That is without <code>keepdims</code>. Put a 1 in the place of the axis that was collapsed.</p>
+    <p data-if="1, 5">That is axis 0. Axis 1 has 5 places, and it is the one that becomes 1.</p>
+    <p data-if="1, 7">The 7 stays where it was. The 5 becomes 1.</p>
+    <details><summary>Working</summary><p>Axis 1 is collapsed, and its 5 becomes a 1: (7, 1).</p></details>
+  </li>
+  <li data-answer="1.25, 1">
+    <p>A table has the rows [2, 4] and [5, 10]. Somebody divides it by [4, 10], the largest number of each row, and forgets <code>keepdims</code>. The second row should become [0.5, 1]. What does it become?</p>
+    <p data-if="0.5, 1">That is what it should be. By the rule, the 4 goes to the first column, and the 10 to the second.</p>
+    <p data-if="1.25, 2.5">You divided both by 4. The 4 goes to the first column only.</p>
+    <details><summary>Working</summary><p>5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. In the first row the first number always comes out right, in the second row the second, and so on, because there this bug divides by the right number. So finding some right numbers in a table proves nothing.</p></details>
+  </li>
+  <li data-choices="When the table has more rows than columns|Always|When the table is square" data-answer="3">
+    <p>A table has at least two rows and two columns. You forget <code>keepdims</code>, and divide it by one number for each row. When is there <strong>no</strong> error?</p>
+    <p data-if="1">Then the number of rows and the number of columns differ, and neither is 1. NumPy stops, which is lucky for you.</p>
+    <p data-if="2">On most tables the number of rows and the number of columns differ, and NumPy stops.</p>
+    <details><summary>Working</summary><p>Only when the number of rows equals the number of columns. So test your code on a table that is not square, and that has at least two rows and two columns. (With a single column it always runs, because a 1 is stretched, and the result is wrong.)</p></details>
+  </li>
+</ol>
 
-<h2>Transpose, and every dot product at once</h2>
+<div class="part">Every row with every row</div>
 
-<p><code>X.T</code> swaps rows and columns. <code>(4, 3)</code> becomes <code>(3, 4)</code>, and what was at <code>[i, j]</code> is now at <code>[j, i]</code>. Nothing is computed; the same numbers are read the other way round.</p>
+<h2>Transpose</h2>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>transpose</strong> of a matrix is the same table with its rows written as columns. What was in row <i>i</i> and column <i>j</i> is now in row <i>j</i> and column <i>i</i>. It is written with a raised T, and in NumPy as <code>.T</code>.</p>
+  <tex block>(X^T)_{ij} = X_{ji}</tex>
+</div>
 
 <div class="codeblock">
-<pre><code>A = [[1, 2],          A.T = [[1, 3, 5],
-     [3, 4],                 [2, 4, 6]]
-     [5, 6]]
+<pre><code>A = [[1, 2, 3],      A.T = [[1, 4],
+     [4, 5, 6]]             [2, 5],
+                            [3, 6]]
 
-shape (3, 2)                 shape (2, 3)</code></pre>
+shape (2, 3)         shape (3, 2)</code></pre>
 </div>
 
-<p>Now the other half. <code>@</code> between two matrices pairs <strong>every row of the left with every column of the right</strong>, and each pairing is a dot product:</p>
+<p>Nothing is worked out. The same numbers are read in another order.</p>
+
+<div class="callout">
+  <span class="lbl">Common mistakes with the transpose</span>
+  <ul>
+    <li><strong>A run of numbers does not stand up.</strong> An array with the shape (3,) has one axis, so there is nothing to swap. Its <code>.T</code> is (3,) again.</li>
+    <li><strong>Reshaping is something else.</strong> <code>A.reshape(3, 2)</code> also has the shape (3, 2). But it deals the numbers out in order, and gives [[1, 2], [3, 4], [5, 6]]. The shape is right, and the columns are mixed up.</li>
+  </ul>
+</div>
+
+<h2>Matrix multiplication</h2>
+
+<p>The bakery sells a loaf for 4 euros, a roll for 1 and a cake for 3. What did it earn on Monday? That is a dot product: 30 × 4 + 12 × 1 + 5 × 3 = 147. And it has a second price list, for the evening: 2, 1 and 1. Put the two lists side by side, as the two columns of a table <i>P</i> with the shape (3, 2). Four days with two price lists make eight dot products, and one sign asks for all of them.</p>
+
+<div class="box is-def">
+  <span class="lbl">Definition</span>
+  <p>The <strong>matrix product</strong> <tex>A B</tex> has a dot product in every place: row <i>i</i> of <i>A</i> with column <i>j</i> of <i>B</i>.</p>
+  <tex block>(A B)_{ij} = \sum_{k} A_{ik} B_{kj}</tex>
+  <p>NumPy writes it <code>A @ B</code>, and people call it <strong>matmul</strong>. In the sum, <i>k</i> walks along the row of <i>A</i> and down the column of <i>B</i> at the same time.</p>
+</div>
+
+<div data-widget="matmul"></div>
+
+<p><strong>The shapes tell you what comes out.</strong> A row of <i>A</i> has to be as long as a column of <i>B</i>, or there is no dot product. So the two inner numbers must be equal. They disappear, and the outer two are left:</p>
 
 <div class="codeblock">
-<pre><code>A = [[1, 2],     B = [[1, 0, 1],      A @ B = [[1,  4,  7],
-     [3, 4],          [0, 2, 3]]               [3,  8, 15],
-     [5, 6]]                                   [5, 12, 23]]
-
-    (3, 2)     @     (2, 3)      -&gt;            (3, 3)</code></pre>
+<pre><code>(4, 3) @ (3, 2)   gives   (4, 2)</code></pre>
 </div>
 
-<p>Check one by hand: entry <code>[0, 1]</code> is row 0 of <code>A</code> against column 1 of <code>B</code>, which is <code>1&#215;0 + 2&#215;2 = 4</code>.</p>
+<p>Write that line before you write the code. If the inner numbers differ, NumPy stops, and its message ends with both of them, such as <code>size 2 is different from 3</code>. It does not show you the two shapes, so print them.</p>
 
-<p>Read the shapes. The inner numbers must match — they are the length of the vectors being dotted — and they vanish, leaving the outer ones. That is how you predict a matmul's shape without thinking about the arithmetic, and it is worth doing every time before you write the line.</p>
+<p><strong>With a single vector on the right,</strong> every row is dotted with it, and you get one number for each row. With <code>prices = np.array([4, 1, 3])</code>:</p>
 
-<p><strong>Now put the two halves together.</strong> You want every row of <code>X</code> dotted with every row of <code>X</code>. <code>@</code> pairs rows on the left with <em>columns</em> on the right. So what does the right-hand side need to be? That question is exercise 5, and the answer is one operation where a loop would have been <em>n</em>&#178; of them.</p>
+<div class="codeblock">
+<pre><code>(4, 3) @ (3,)     gives   (4,)</code></pre>
+</div>
+
+<p><code>X @ prices</code> is [147, 127, 170, 148], what each day earned. This one line is how a whole table is scored at once, and exercise 7 needs it.</p>
+
+<p><strong>In books, a dot product often looks like this:</strong> <tex>a^T b</tex>. Maths treats a single vector as a table with one column. Its transpose is a table with one row, and a row times a column is one dot product. In NumPy a vector is a run of numbers, and <code>a @ b</code> needs no transpose.</p>
+
+<div class="callout">
+  <span class="lbl">Common mistake: <code>*</code> instead of <code>@</code></span>
+  <p><code>*</code> multiplies place by place. For [[2, 1], [3, 4]] and [[5, 4], [1, 6]] it gives [[10, 4], [3, 24]], and <code>@</code> gives [[11, 14], [19, 36]]. Both have the same shape, so nothing warns you.</p>
+</div>
+
+<p><strong>What it costs.</strong> Shapes (<i>n</i>, <i>k</i>) and (<i>k</i>, <i>d</i>) give <i>n</i> × <i>d</i> dot products with <i>k</i> multiplications each. For the bakery that is 4 × 2 × 3 = 24.</p>
+
+<ol class="practice">
+  <li data-answer="5, 8">
+    <p><code>A</code> has the shape (5, 3), and <code>B</code> has (3, 8). What is the shape of <code>A @ B</code>?</p>
+    <p data-if="3, 3">The inner numbers are the ones that disappear.</p>
+    <p data-if="8, 5">The rows come from the left one, and the columns from the right one.</p>
+    <details><summary>Working</summary><p>The inner numbers are 3 and 3: equal, and gone. The outer ones are left: (5, 8).</p></details>
+  </li>
+  <li data-answer="4">
+    <p>[[2, 0], [1, 3]] @ [[1, 5], [1, 1]] = ? Give only the entry in row 1 and column 0, counting from 0.</p>
+    <p data-if="10">That is row 0 with column 1. The row comes first.</p>
+    <p data-if="1">That is what <code>*</code> gives, place by place. Here it is a whole row with a whole column.</p>
+    <p data-if="8">That is row 1 with column 1.</p>
+    <details><summary>Working</summary><p>Row 1 of the left one is [1, 3], and column 0 of the right one is [1, 1]. So 1 × 1 + 3 × 1 = 4.</p></details>
+  </li>
+  <li data-choices="(3, 2) @ (3, 2)|(2, 3) @ (3, 2)|(2, 3) @ (2, 3)" data-answer="2">
+    <p>Which of these is possible?</p>
+    <p data-if="1">The inner numbers are 2 and 3. A row of the left one has 2 places, and a column of the right one has 3.</p>
+    <p data-if="3">The inner numbers are 3 and 2. A row of the left one has 3 places, and a column of the right one has 2.</p>
+    <details><summary>Working</summary><p>The inner numbers have to be equal. Only in the second they are, 3 and 3, and the result is (2, 2).</p></details>
+  </li>
+  <li data-answer="6, 9">
+    <p>A table has the rows [1, 0, 1] and [0, 5, 1]. What is its product with the vector [2, 1, 4]?</p>
+    <p data-if="15">That is both rows together. Each row has a dot product of its own.</p>
+    <p data-if="2, 5, 8">There is one number for each row, and the table has two rows.</p>
+    <details><summary>Working</summary><p>Row 0: 1 × 2 + 0 × 1 + 1 × 4 = 6. Row 1: 0 × 2 + 5 × 1 + 1 × 4 = 9.</p></details>
+  </li>
+</ol>
+
+<h3>Now put the two together</h3>
+
+<p>Suppose you want every row of a table dotted with every row of the <em>same</em> table. For four texts, that would be a (4, 4) table of how well each one matches each other one. It is called the <strong>Gram matrix</strong>. <code>@</code> takes rows on the left and <em>columns</em> on the right, and your texts are rows on both sides. You know an operation that deals with that. Working out where it goes is exercise 5, and the shapes will tell you if you are right.</p>
 
 <h2>A new axis out of nothing</h2>
 
-<p>Sometimes you need every <em>pair</em> of rows rather than every pair of dot products — every difference, so you can take every distance. <code>X[:, None, :]</code> inserts an empty axis. Read it as "every row, a new empty axis, every column".</p>
+<p><code>@</code> gives the <em>dot product</em> of every pair. What about the difference of every pair, or the sum? Broadcasting can do it, when each of the two arrays has a 1 where the other one has its numbers.</p>
 
-<figure class="diagram">
-<svg viewBox="0 0 620 220" role="img" aria-label="A three by two array given a new axis in the middle becomes three by one by two, and given a new axis at the front becomes one by three by two. Lining those up from the right, two matches two, one stretches to three, and three stretches against one, giving three by three by two: nine pairs of two components each.">
-  <rect x="30" y="36" width="250" height="120" rx="4" class="box"></rect>
-  <text x="52" y="64" class="head">the same numbers, re-shaped</text>
-  <text x="52" y="94" class="lbl">X               (3, 2)</text>
-  <text x="52" y="118" class="lbl">X[:, None, :]   (3, 1, 2)</text>
-  <text x="52" y="142" class="lbl">X[None, :, :]   (1, 3, 2)</text>
+<p>A train leaves at 9 and at 12, and there are trips of 1, 2 and 3 hours. When does each of them arrive? Put <code>None</code> in the brackets, and a new axis with one place appears there:</p>
 
-  <rect x="304" y="36" width="288" height="120" rx="4" class="box-hl"></rect>
-  <text x="326" y="64" class="head">line them up from the right</text>
-  <text x="326" y="94" class="lbl">(3, 1, 2)</text>
-  <text x="326" y="116" class="lbl">(1, 3, 2)</text>
-  <text x="326" y="142" class="lbl-hl">(3, 3, 2)</text>
-  <text x="430" y="142" class="lbl-sm">nine pairs, 2 components each</text>
+<div class="codeblock">
+<pre><code class="language-python">start = np.array([9, 12])       # shape (2,)
+hours = np.array([1, 2, 3])     # shape (3,)
 
-  <text x="30" y="188" class="lbl-sm">Nothing has been computed. The extra empty dimension is there so broadcasting has</text>
-  <text x="30" y="206" class="lbl-sm">somewhere to stretch — and stretching both gives every row paired with every row.</text>
-</svg>
-<figcaption>If the operation between those two shapes is subtraction, entry <code>[i, j]</code> is the vector from one row to another. Exercise 6 wants <em>distances</em>, which means turning each of those nine little vectors into one length — the same move you made in exercise 2, except the components now live on the last axis. <code>axis=-1</code> means "the last one", whatever the rank happens to be.</figcaption>
-</figure>
+start[:, None]            # array([[9], [12]])                      shape (2, 1)
+start[:, None] + hours    # array([[10, 11, 12], [13, 14, 15]])     shape (2, 3)</code></pre>
+</div>
 
-<p>At <em>n</em> = 2000 this builds a <code>2000 &#215; 2000 &#215; d</code> array, which is worth knowing before you point it at a million rows. <code>stretch.py</code> measures both the speed and the memory, so the trade-off becomes a number rather than a warning.</p>
+<p>Read <code>[:, None]</code> as “all of them, and then a new, empty axis”. Line the shapes up: (2, 1) and (1, 3). Both 1s are stretched, so every start meets every trip. In <a href="#1.3/3">Part 3</a>, every prediction met every real value, and nobody had asked for it. Here you do it on purpose.</p>
+
+<h3>The same with rows</h3>
+
+<p>Let <i>X</i> hold three points, one in each row: [1, 5], [5, 2] and [6, 6]. Its shape is (3, 2). You want every row minus every row, and each of those nine differences is a vector with two places. So the result needs three axes: which row, minus which row, and the two places.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>The shape of</th><th>Which row</th><th>Minus which row</th><th>Place</th></tr></thead>
+  <tbody>
+    <tr><td>the rows you start from, with a new axis in the middle</td><td class="num">3</td><td class="num">1</td><td class="num">2</td></tr>
+    <tr><td>the rows you take away. This is plain <code>X</code>: a missing place on the left counts as 1</td><td class="num">1</td><td class="num">3</td><td class="num">2</td></tr>
+    <tr><td>the result, after stretching</td><td class="num">3</td><td class="num">3</td><td class="num">2</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Here, <code>None</code> goes between the rows and the columns. Call the bakery’s table <code>sales</code>, with the shape (4, 3). Then <code>sales[:, None, :]</code> reads “all the rows, then a new axis, then all the columns”, and its shape is (4, 1, 3). The new axis does not use up one of the two that are there. And no number moves, so <code>sales.reshape(4, 1, 3)</code> gives the same. That is different from <a href="#1.3/4">reshaping where you need a transpose</a>, which mixes the columns up.</p>
+
+<div data-widget="pairs"></div>
+
+<p>A row minus itself leaves nothing. So there are zeros from the top left to the bottom right, and that line is called the <strong>diagonal</strong>.</p>
+
+<p>Press “distances”, and each little vector becomes one number. That collapses the last axis, and <code>axis=-1</code> is the name for it. How to get a length out of the numbers along an axis is exercise 2, and exercise 6 puts the two together.</p>
+
+<p><strong>What it costs.</strong> The table in the middle is much bigger than the one you want. For 2,000 rows with 128 places it holds 2,000 × 2,000 × 128 = 512,000,000 numbers, and at 8 bytes each that is about 4.1 gigabytes. Squaring them needs as much again. The distances themselves take 32 megabytes. For bigger tables people work in blocks, a few hundred rows at a time, or use a formula that gets by with the dot products. <code>stretch.py</code> looks at both sides of this.</p>
+
+<ol class="practice">
+  <li data-answer="6, 1">
+    <p><code>v</code> has the shape (6,). What is the shape of <code>v[:, None]</code>?</p>
+    <p data-if="1, 6">That is <code>v[None, :]</code>. The new axis is where the <code>None</code> is.</p>
+    <details><summary>Working</summary><p>All six first, and then a new axis with one place: (6, 1).</p></details>
+  </li>
+  <li data-answer="-3, 2">
+    <p>The rows are [1, 4], [0, 0] and [4, 2]. What is entry [0, 2] of “every row minus every row”?</p>
+    <p data-if="3, -2">That is entry [2, 0]. The first number says which row you start with, and the second which one you take away.</p>
+    <details><summary>Working</summary><p>Row 0 minus row 2: [1 − 4, 4 − 2] = [−3, 2].</p></details>
+  </li>
+  <li data-answer="10, 10, 5">
+    <p>A table has 10 rows with 5 places each. What is the shape of every row minus every row?</p>
+    <p data-if="10, 5">That is the table itself. There is a difference for each pair of rows.</p>
+    <p data-if="10, 10">That is after each difference became one number, such as a distance.</p>
+    <details><summary>Working</summary><p>10 × 10 pairs, and each difference is a vector with 5 places: (10, 10, 5).</p></details>
+  </li>
+</ol>
+
+<div class="part">In machine learning</div>
+
+<h2>A batch</h2>
+
+<p>A model hardly ever gets one example at a time. It gets a <strong>batch</strong>, such as 64 of them, as a table with the shape (64, <i>d</i>). Every operation in this lesson then works on the whole batch: one <code>@</code> gives 64 predictions, and a mean along axis 0 gives the average of each feature.</p>
+
+<p>Pictures need more axes. A batch of 64 colour pictures, 224 pixels wide and high, is an array with four: how many, colours, height and width. PyTorch puts the colours second: (64, 3, 224, 224). TensorFlow puts them last, unless you tell it otherwise: (64, 224, 224, 3). Both hold the same 9,633,792 numbers. Mixing them up is a shape bug, and you know how to look for one.</p>
+
+<h2>A search in one line</h2>
+
+<p>The search from lesson 1.1 went through a dictionary, one page at a time. Here are three pages and a question as a table and a vector, all of them already 1 long:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">pages = np.array([[0.6, 0.8], [1.0, 0.0], [0.8, 0.6]])
+question = np.array([0.6, 0.8])
+
+pages @ question      # array([1.  , 0.6 , 0.96])</code></pre>
+</div>
+
+<p>Three scores from one <code>@</code>, and it would be the same line for a million pages. For unit vectors the dot product is the cosine, so the first page fits best. When the rows are not 1 long yet, that has to happen first, and it is exercise 4.</p>
+
+<h2>Why not use a loop?</h2>
+
+<p>A loop over the rows gives the same numbers. It asks Python to do a little work for each row: find it, check what it is, call a function, and keep the result. The array version asks once, and the rest runs in code that was compiled beforehand. It does not do less arithmetic. For ten thousand rows with a hundred numbers each, times one vector, a small laptop needed about 17 thousandths of a second with a loop over the rows, and about 0.6 thousandths with one <code>@</code>.</p>
+
+<p>The other reason is that it reads like the maths. <code>X @ w</code> is how the formula is written, too.</p>
+
+<div class="part">In Python</div>
+
+<h2>A slice is a window, not a copy</h2>
+
+<p>When you take a row out of a table, NumPy does not copy it. You get a <strong>view</strong>, which is a window onto the same numbers. Write through the window, and the table changes:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">table = np.array([[30, 12], [28, 15]])
+
+monday = table[0]
+monday[0] = 99
+table[0, 0]                  # 99     the table changed too
+
+safe = table[0].copy()       # its own numbers</code></pre>
+</div>
+
+<p>That saves time and memory, and it surprises everybody once. Work such as <code>table - 1</code> or <code>table / 2</code> makes a new array and leaves the old one alone. So does picking rows with a list, as in <code>table[[0, 1]]</code>. In the exercises, give back a new array, and do not write into the one you were given.</p>
+
+<h2>Putting things in order</h2>
+
+<p><code>np.sort</code> gives the sorted numbers. Often you need to know <em>where</em> they were, so that you can look up a name. <code>np.argsort</code> gives the places:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">minutes = np.array([40, 10, 30])
+
+np.sort(minutes)       # array([10, 30, 40])
+np.argsort(minutes)    # array([1, 2, 0])</code></pre>
+</div>
+
+<p>Read the second line as: the smallest is at place 1, the next at place 2, and the biggest at place 0. These are places to pick from, and not the rank of each number. The answer starts with a 1, and that says nothing about the 40, which stands first in <code>minutes</code>. The 40 is the biggest of the three. The order goes from small to large. A search wants the best score first, so think about what to do with that.</p>
+
+<h2>One loop that is allowed</h2>
+
+<p>A <strong>comprehension</strong> builds a new list from an old one, in one line:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">prices = [3, 5, 8]
+doubled = [p * 2 for p in prices]
+print(doubled)    # [6, 10, 16]</code></pre>
+</div>
+
+<p>Read it from the middle: for each <code>p</code> in <code>prices</code>, put <code>p * 2</code> in the new list. It is a loop, so exercises 2 to 6 do not allow it. Exercise 7 does, for its last step, where the numbers are done and you are making a list of names.</p>
+
+<div class="part">Summary</div>
+
+<h2>The five tools</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Tool</th><th>What it does</th><th>What happens to the shape</th><th>For a (4, 3) table</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A reduction</strong></td><td>turns an axis into one number</td><td>the axis you name disappears</td><td class="num keep">axis=0: (3,)</td></tr>
+    <tr><td><strong><code>keepdims</code></strong></td><td>keeps the place of that axis</td><td>it becomes a 1</td><td class="num keep">axis=1: (4, 1)</td></tr>
+    <tr><td><strong>Broadcasting</strong></td><td>stretches arrays until they fit</td><td>from the right: equal, or one is 1</td><td class="num keep">with (3,): (4, 3)</td></tr>
+    <tr><td><strong><code>@</code></strong></td><td>rows of the left with columns of the right</td><td>the inner numbers disappear</td><td class="num keep">with (3, 2): (4, 2)</td></tr>
+    <tr><td><strong><code>None</code></strong></td><td>adds an empty axis</td><td>a 1 appears where you put it</td><td class="num keep">[:, None, :]: (4, 1, 3)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The notation</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Sign</th><th>Read it as</th></tr></thead>
+  <tbody>
+    <tr><td><tex>X \in \R^{n \times d}</tex></td><td><i>X</i> is a table of real numbers with <i>n</i> rows and <i>d</i> columns</td></tr>
+    <tr><td><tex>X_{ij}</tex></td><td>the entry in row <i>i</i> and column <i>j</i>, counting from 1</td></tr>
+    <tr><td><tex>X^T</tex></td><td>“<i>X</i> transpose”, rows and columns swapped</td></tr>
+    <tr><td><tex>A B</tex></td><td>the matrix product, <code>A @ B</code> in NumPy</td></tr>
+    <tr><td><tex>a^T b</tex></td><td>the dot product of <i>a</i> and <i>b</i>, written as a row times a column</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Mixed practice</h2>
+
+<p>These come in no particular order, so you have to choose the tool yourself.</p>
+
+<ol class="practice">
+  <li data-answer="100">
+    <p>A model has <i>w</i>, 20 numbers that weigh the 20 features. A table <code>X</code> has the shape (100, 20). How many numbers are in <code>X @ w</code>?</p>
+    <p data-if="20">The 20 is the inner number, and it disappears.</p>
+    <p data-if="2000">That is how many multiplications it takes.</p>
+    <details><summary>Working</summary><p>(100, 20) with (20,) leaves (100,). One prediction for each example.</p></details>
+  </li>
+  <li data-answer="-2, 2">
+    <p>A table has the rows [1, 7] and [5, 3]. Take the average of each column away from it. What is the <strong>first</strong> row of the result?</p>
+    <p data-if="-3, 3">You took away the average of the row, which is 4. Here each column has its own.</p>
+    <p data-if="2, -2">That is the second row.</p>
+    <details><summary>Working</summary><p>The averages of the columns are 3 and 5. So the first row becomes [1 − 3, 7 − 5] = [−2, 2].</p></details>
+  </li>
+  <li data-choices="(3, 1)|(3, 3)|It is an error" data-answer="2">
+    <p>What is the shape when you subtract an array with the shape (3,) from one with the shape (3, 1)?</p>
+    <p data-if="1">Fill the shorter one up on the left: (3,) becomes (1, 3).</p>
+    <p data-if="3">Line them up: 1 and 3, then 3 and 1. In both places one of them is 1.</p>
+    <details><summary>Working</summary><p>(3, 1) and (1, 3). Both 1s are stretched, and the result is (3, 3). That is the bug with the predictions.</p></details>
+  </li>
+  <li data-choices="Transpose|Reshape|keepdims" data-answer="1">
+    <p>A file has one <em>column</em> for each customer, and your program wants one <em>row</em> for each. Which tool?</p>
+    <p data-if="2">That gives the right shape and mixes the customers up.</p>
+    <p data-if="3">That is for after a reduction. Nothing is added up here.</p>
+    <details><summary>Working</summary><p>Rows should become columns, and columns should become rows. That is the transpose.</p></details>
+  </li>
+  <li data-answer="0, 8">
+    <p><code>table</code> is [[5, 6], [7, 8]]. You write <code>row = table[1]</code>, and then <code>row[0] = 0</code>. Which two numbers are in <code>table[1]</code> now?</p>
+    <p data-if="7, 8">That is what a copy would leave. <code>row</code> is a view, a window onto the numbers of the table.</p>
+    <p data-if="0, 6">You changed the first row. NumPy counts from 0, so <code>table[1]</code> is the second one.</p>
+    <p data-if="5, 6">That is the first row, <code>table[0]</code>. NumPy counts from 0.</p>
+    <details><summary>Working</summary><p><code>row</code> is the second row, [7, 8], and not a copy of it. So writing 0 in its first place changes the table too: [0, 8]. With <code>row = table[1].copy()</code> the table would stay as it was.</p></details>
+  </li>
+  <li data-answer="3">
+    <p><code>np.argsort</code> gives [2, 0, 3, 1] for four scores. At which place is the second-highest score?</p>
+    <p data-if="0">That is the second-lowest. The numbers are places, from the lowest score to the highest, and not the rank of each score.</p>
+    <p data-if="1">That is the place of the highest score.</p>
+    <p data-if="2">That is the place of the lowest score. Or did you count where the answer stands in the list? The number that stands there is what you need.</p>
+    <details><summary>Working</summary><p>From small to large: place 2, place 0, place 3, place 1. The highest is at place 1, and the one before it is at place 3. The scores could be [30, 90, 10, 60].</p></details>
+  </li>
+</ol>
+
+<h2>Next</h2>
+
+<p>The next step, <strong>Implement</strong>, has seven functions. They turn the work of the last two lessons into work on whole tables, and none of them needs more than a few operations.</p>
+
+<p>Then a question to take with you. In this lesson, a matrix held your data. But the two price lists did something else with a day: three numbers went in, and two came out, what the day earned at each price. What else can a table of numbers do to a vector? Lesson 1.4 reads a matrix as a machine that moves space.</p>
 
 </div>

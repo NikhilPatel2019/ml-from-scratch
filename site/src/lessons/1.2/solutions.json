@@ -13,7 +13,7 @@
       "n": 2,
       "name": "distance",
       "headline": "the length of one particular vector",
-      "mechanism": "The whole exercise is noticing which vector to measure. a - b is itself a vector — the one that points from b to a — and its length is the distance between the two points. So distance is not a new formula. It is the magnitude you wrote in 1.1, handed the difference instead of a single point.",
+      "mechanism": "The vector to measure is a - b. It is itself a vector — the one that points from b to a — and its length is the distance between the two points. So distance is not a new formula. It is the magnitude you wrote in 1.1, handed the difference instead of a single point.",
       "code": "def distance(a: np.ndarray, b: np.ndarray) -> float:\n    return float(np.linalg.norm(a - b))",
       "why": "np.linalg.norm is what you would reach for in real code, for readability rather than robustness. It does not rescale: it squares and sums exactly as the long form np.sqrt(np.sum(np.square(v))) does, so a gap of [1e-200, 1e-200] comes back as 0.0 from both, and a gap of [1e200, 1e200] as inf. The standard library's math.hypot is the one that rescales — math.hypot(*v) gets 1.414e-200 and 1.414e200 for those same two gaps. Writing the long form once, as in 1.1, is worth it to see square-sum-sqrt compose; reaching for norm afterwards is a shorter spelling of the same arithmetic, not a more careful one.",
       "trap": "np.linalg.norm returns np.float64, not a Python float. It behaves like one until something looks closely: it prints as np.float64(5.0), and `type(x) is float` is False. The float() wrapper is the difference between an annotation that is true and one that is decoration."

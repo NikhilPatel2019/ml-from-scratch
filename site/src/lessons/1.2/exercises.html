@@ -4,17 +4,17 @@
 
 <!-- Each line goes beside the function it names, on the page. -->
 <ul hidden>
-  <li data-for="distance_loop"><strong>Distance is symmetric.</strong> <code>distance(a, b)</code> must equal <code>distance(b, a)</code>. If you subtract in one order and forget that squaring removes the sign, you will not notice until it matters.</li>
+  <li data-for="distance_loop"><strong>Distance is symmetric.</strong> <code>distance(a, b)</code> must equal <code>distance(b, a)</code>. The other order changes the sign of every difference, and squaring takes the signs away again.</li>
   <li data-for="distance"><strong>Exercise 2 must agree with exercise 1.</strong> Two implementations of the same idea, checked against each other on the same input. If they disagree, one of them is wrong and you get to find out which.</li>
-  <li data-for="angle_between"><strong>Scaling must not change an angle.</strong> <code>angle_between([2,2], [10,10])</code> is zero. If your answer moves when a vector gets longer, you have not divided out the magnitudes.</li>
-  <li data-for="project"><strong>The projection must point along b.</strong> Checked with a cross product, which is zero exactly when two vectors are parallel.</li>
+  <li data-for="angle_between"><strong>Scaling must not change an angle.</strong> <code>angle_between([2,2], [10,10])</code> is zero, with a little room for rounding. If your answer moves when a vector gets longer, you have not divided out the magnitudes.</li>
+  <li data-for="project"><strong>The projection must lie on the line through b.</strong> The test checks that, with a little room for rounding. When the angle is more than 90°, the projection points the other way.</li>
   <li data-for="reject"><strong>project + reject must reconstruct a.</strong> The two pieces are a decomposition, so they must add back to what you started with. This is checked on random vectors in six dimensions, where you cannot eyeball it.</li>
-  <li data-for="reject"><strong>The rejection must be perpendicular to b.</strong> Not approximately, by argument &#8212; measured, with a dot product.</li>
+  <li data-for="reject"><strong>The rejection must be perpendicular to b.</strong> Measured with a dot product, with a little room for rounding.</li>
 </ul>
 
 <h2>When they all pass</h2>
 
-<p>Run the file itself. It builds the disagreement case from the lesson so you can watch it rather than take my word for it.</p>
+<p>Run the file itself. It prints the distance and the angle from a question to three texts, side by side. Look at the long one: it points exactly where the question points, and it is the furthest away.</p>
 
 <div class="codeblock">
 <pre><code class="language-bash">python lessons/01-foundations/02-geometry/exercises.py</code></pre>

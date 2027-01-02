@@ -20,10 +20,14 @@ Please open an issue before you write a new lesson or change the order of the le
 
 ```bash
 pip install -e ".[dev]"
-python site/build.py        # after any change under site/src/ or to curriculum.json
+python site/build.py        # after any change to a source in the table below
+python tools/check.py       # sums, examples, printed results and worked answers
+python -m pytest tools/tests
 ruff check .
 progress                    # the dashboard still runs
 ```
+
+`tools/check.py` works out every sum it can read in a lesson, runs the examples in the docstrings, and puts each worked answer through the lesson's own tests. It cannot tell whether an explanation is clear. That still needs a person.
 
 `pytest` fails on a fresh copy, because the exercises are not written yet. The automatic checks look at everything around them instead: that the code compiles, that every lesson has its files, and that the built files match their source.
 
@@ -33,7 +37,7 @@ Never edit these by hand. Change the source, run `python site/build.py`, and com
 
 | Built file | Its source |
 |---|---|
-| `site/index.html` | `site/src/`, `lessons/curriculum.json`, and each lesson's `exercises.py` and tests |
+| `site/index.html` | `site/src/`, `lessons/curriculum.json`, `videos/*/video.json`, and each lesson's `exercises.py`, `stretch.py` and tests |
 | `ROADMAP.md` | `lessons/curriculum.json` and `lessons/reading-list.json` |
 | The table in `lessons/<phase>/README.md` | `lessons/curriculum.json` |
 
@@ -58,7 +62,7 @@ Each lesson is a folder in `site/src/lessons/<id>/`:
 | `closeout.html` | The end of step 3: questions to answer in your own words |
 | `watch.json`, `resources.html` | What to watch and read |
 
-The list of functions, their descriptions and their rules come from `exercises.py` and its tests, so there is nothing to copy. [The lesson checklist](CLAUDE.md#adding-a-lesson) has the details, and the mistakes to look for before a lesson is published.
+The list of functions, their descriptions and their rules come from `exercises.py` and its tests, so there is nothing to copy. [The lesson checklist](docs/writing-a-lesson.md) has the details, and the mistakes to look for before a lesson is published.
 
 To add something the reader can move, put `<div data-widget="name"></div>` in the lesson and add a builder to `BUILDERS` in `site/src/widgets.js`. It should show something that words cannot.
 

@@ -26,3 +26,6 @@ site/progress.json
 
 # Per-developer Claude Code overrides; the shared config is .claude/settings.json
 .claude/settings.local.json
+
+# The learner's own record: what is shaky, what to review and when
+learner/

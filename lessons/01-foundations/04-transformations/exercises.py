@@ -58,7 +58,7 @@ def combine_columns(M: list[list[float]], v: list[float]) -> list[float]:
     You can get the same numbers by taking a dot product with each row, and no
     test can tell the difference. Write it as columns anyway. The column
     reading is what this lesson and the next two are built on; the row reading
-    stops explaining anything by 1.5.
+    stops explaining anything in the next one.
     """
     raise NotImplementedError("exercise 1")
 
@@ -138,8 +138,9 @@ def is_linear(f, d_in: int, tol: float = 1e-9) -> bool:
     Numpy, no loops, no comprehensions.
 
     Build your a, b and s with `rng = np.random.default_rng(0)` so the answer
-    does not change between runs. Pick a scalar that is neither 0 nor 1: both
-    of those pass for almost any function and prove nothing.
+    does not change between runs. Pick a scalar that is neither 0 nor 1. With 1,
+    every function keeps the scaling rule. With 0, every function that gives
+    zeros for zeros keeps it, and `v * v` is one of those.
 
     Compare with `tol`, never with `==`. An exactly equal comparison fails on
     functions that are perfectly linear, for the reason 1.2 exercise 6 gave
@@ -296,7 +297,7 @@ def _demo() -> None:
           f"{is_linear(lambda v: forward(v[None, :], zero_bias)[0], 3)}")
     print("")
     print("Nothing at all sits between those two layers. stretch.py asks what")
-    print("that costs, and the answer is the reason activation functions exist.")
+    print("that costs, and the answer is why networks put activation functions there.")
 
 
 if __name__ == "__main__":

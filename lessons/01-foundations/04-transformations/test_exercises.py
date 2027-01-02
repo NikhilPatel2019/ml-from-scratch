@@ -170,6 +170,12 @@ def test_4_is_linear():
     )
     assert ex.is_linear(lambda v: v * v, 3) is False, "squaring each entry is not linear"
     assert ex.is_linear(np.tanh, 3) is False, "tanh is not linear — that is what it is for"
+    assert ex.is_linear(lambda v: v * v / v.sum(), 3) is False, (
+        "v * v / v.sum() is not linear. It keeps the scaling rule for every s but 0, "
+        "and it breaks the adding rule. A linear function has to keep both. If you do "
+        "check both, print your a and b: when they are equal, or one is a multiple of "
+        "the other, this function keeps the adding rule too"
+    )
 
     no_loops(ex.is_linear)
 
