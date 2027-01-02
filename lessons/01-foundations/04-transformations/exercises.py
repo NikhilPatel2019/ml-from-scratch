@@ -139,8 +139,8 @@ def is_linear(f, d_in: int, tol: float = 1e-9) -> bool:
 
     Build your a, b and s with `rng = np.random.default_rng(0)` so the answer
     does not change between runs. Pick a scalar that is neither 0 nor 1. With 1,
-    every function passes. With 0, every function passes that gives zeros for
-    zeros, and `v * v` does that too.
+    every function keeps the scaling rule. With 0, every function that gives
+    zeros for zeros keeps it, and `v * v` is one of those.
 
     Compare with `tol`, never with `==`. An exactly equal comparison fails on
     functions that are perfectly linear, for the reason 1.2 exercise 6 gave
@@ -297,7 +297,7 @@ def _demo() -> None:
           f"{is_linear(lambda v: forward(v[None, :], zero_bias)[0], 3)}")
     print("")
     print("Nothing at all sits between those two layers. stretch.py asks what")
-    print("that costs, and the answer is the reason activation functions exist.")
+    print("that costs, and the answer is why networks put activation functions there.")
 
 
 if __name__ == "__main__":

@@ -107,9 +107,9 @@ X = np.array([[30, 12, 5], [28, 15, 0], [35, 9, 7], [31, 12, 4]])</code></pre>
     <p data-if="12">That is in row 0. NumPy counts from 0, so row 1 is the second row.</p>
     <details><summary>Working</summary><p>Row 1 is Tuesday, and column 1 is the rolls: 15.</p></details>
   </li>
-  <li data-choices="(4,)|(1, 4)|(4, 1)" data-answer="1">
+  <li data-choices="(1, 4)|(4,)|(4, 1)" data-answer="2">
     <p>What is the shape of <code>X[:, 0]</code>, the first column?</p>
-    <p data-if="2">That would be a table with one row. A single index takes its axis away, so only one is left.</p>
+    <p data-if="1">That would be a table with one row. A single index takes its axis away, so only one is left.</p>
     <p data-if="3">That is how you would draw it. But a single index takes its axis away, and what remains is a plain run of numbers.</p>
     <details><summary>Working</summary><p>It starts as (4, 3). The <code>0</code> picks one column and removes that axis. What is left is (4,).</p></details>
   </li>
@@ -208,9 +208,9 @@ print((rain &gt; 10).all())    # False    not every day was</code></pre>
     <p data-if="5, 2">That is axis 2, the last one. The axes are counted from 0.</p>
     <details><summary>Working</summary><p>Axis 0 has 5 places, axis 1 has 2, and axis 2 has 3. Strike out the 2: (5, 3).</p></details>
   </li>
-  <li data-choices="[False, True, False]|[True, True, True]|[False, False]|False" data-answer="1">
+  <li data-choices="[True, True, True]|[False, True, False]|[False, False]|False" data-answer="2">
     <p>Three students took two exams. Each row is a student: <code>marks</code> is [[4, 9], [8, 7], [6, 3]]. What does <code>(marks &gt; 5).all(axis=1)</code> give?</p>
-    <p data-if="2">That is <code>any</code>. Every student has at least one mark above 5.</p>
+    <p data-if="1">That is <code>any</code>. Every student has at least one mark above 5.</p>
     <p data-if="3">That is axis 0, one answer for each exam.</p>
     <p data-if="4">That is without an <code>axis</code>, one answer for the whole table.</p>
     <details><summary>Working</summary><p>Compare first: [[False, True], [True, True], [True, False]]. Then ask each row whether all of it is true. Only the second student has two marks above 5.</p></details>
@@ -345,10 +345,10 @@ S.sum(axis=1, keepdims=True)    # array([[4], [10]])      shape (2, 1)</code></p
     <p data-if="1.25, 2.5">You divided both by 4. The 4 goes to the first column only.</p>
     <details><summary>Working</summary><p>5 ÷ 4 = 1.25, and 10 ÷ 10 = 1. The second number is right, and that is not luck. In the first row the first number always comes out right, in the second row the second, and so on, because there this bug divides by the right number. So finding some right numbers in a table proves nothing.</p></details>
   </li>
-  <li data-choices="When the table is square|When the table has more rows than columns|Always" data-answer="1">
+  <li data-choices="When the table has more rows than columns|Always|When the table is square" data-answer="3">
     <p>A table has at least two rows and two columns. You forget <code>keepdims</code>, and divide it by one number for each row. When is there <strong>no</strong> error?</p>
-    <p data-if="2">Then the number of rows and the number of columns differ, and neither is 1. NumPy stops, which is lucky for you.</p>
-    <p data-if="3">On most tables the number of rows and the number of columns differ, and NumPy stops.</p>
+    <p data-if="1">Then the number of rows and the number of columns differ, and neither is 1. NumPy stops, which is lucky for you.</p>
+    <p data-if="2">On most tables the number of rows and the number of columns differ, and NumPy stops.</p>
     <details><summary>Working</summary><p>Only when the number of rows equals the number of columns. So test your code on a table that is not square, and that has at least two rows and two columns. (With a single column it always runs, because a 1 is stretched, and the result is wrong.)</p></details>
   </li>
 </ol>
@@ -630,9 +630,9 @@ print(doubled)    # [6, 10, 16]</code></pre>
     <p data-if="2, -2">That is the second row.</p>
     <details><summary>Working</summary><p>The averages of the columns are 3 and 5. So the first row becomes [1 − 3, 7 − 5] = [−2, 2].</p></details>
   </li>
-  <li data-choices="(3, 3)|(3, 1)|It is an error" data-answer="1">
+  <li data-choices="(3, 1)|(3, 3)|It is an error" data-answer="2">
     <p>What is the shape when you subtract an array with the shape (3,) from one with the shape (3, 1)?</p>
-    <p data-if="2">Fill the shorter one up on the left: (3,) becomes (1, 3).</p>
+    <p data-if="1">Fill the shorter one up on the left: (3,) becomes (1, 3).</p>
     <p data-if="3">Line them up: 1 and 3, then 3 and 1. In both places one of them is 1.</p>
     <details><summary>Working</summary><p>(3, 1) and (1, 3). Both 1s are stretched, and the result is (3, 3). That is the bug with the predictions.</p></details>
   </li>
@@ -645,7 +645,8 @@ print(doubled)    # [6, 10, 16]</code></pre>
   <li data-answer="0, 8">
     <p><code>table</code> is [[5, 6], [7, 8]]. You write <code>row = table[1]</code>, and then <code>row[0] = 0</code>. Which two numbers are in <code>table[1]</code> now?</p>
     <p data-if="7, 8">That is what a copy would leave. <code>row</code> is a view, a window onto the numbers of the table.</p>
-    <p data-if="0, 6">That is the first row. <code>table[1]</code> is the second one.</p>
+    <p data-if="0, 6">You changed the first row. NumPy counts from 0, so <code>table[1]</code> is the second one.</p>
+    <p data-if="5, 6">That is the first row, <code>table[0]</code>. NumPy counts from 0.</p>
     <details><summary>Working</summary><p><code>row</code> is the second row, [7, 8], and not a copy of it. So writing 0 in its first place changes the table too: [0, 8]. With <code>row = table[1].copy()</code> the table would stay as it was.</p></details>
   </li>
   <li data-answer="3">

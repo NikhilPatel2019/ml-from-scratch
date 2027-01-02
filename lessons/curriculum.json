@@ -93,9 +93,9 @@
           "dir": "lessons/01-foundations/03-matrices",
           "goals": [
             "Say the shape of a result before running the code, and whether it is a view of the table",
-            "Choose the axis to collapse, also with any and all, and keep it when the next step needs it",
+            "Choose the axis to collapse, also for a yes-or-no question, and keep it when the next step needs it",
             "Explain when broadcasting stretches an array, and when it refuses",
-            "Compare every row with every other row without a loop, and put the results in order"
+            "Compare rows with each other, or with one query, without a loop, and put the results in order"
           ],
           "teaches": [
             "matrix",
@@ -138,7 +138,7 @@
             "transpose",
             "linear combination"
           ],
-          "used_for": "every layer of every network"
+          "used_for": "the layers of a neural network"
         },
         {
           "id": "1.5",

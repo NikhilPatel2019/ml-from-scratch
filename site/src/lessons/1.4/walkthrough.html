@@ -30,7 +30,7 @@
 
 <p>The two rules are the whole definition, so the code is a direct transcription: make some vectors, check the first rule, check the second, report whether both held.</p>
 
-<p>Three decisions inside it are worth making deliberately. The vectors should come from a seeded generator, so that a run that passes today passes tomorrow for the same reason. The scalar must not be 0 or 1. With 1, every function passes the second rule. With 0, every function passes that gives zero for zero, and many of those are not linear. And the comparison is against a tolerance, never <code>==</code>: floating point makes an exact comparison fail on functions that are perfectly linear, which is 1.2 exercise 6's lesson arriving in a new place.</p>
+<p>Three decisions inside it are worth making deliberately. The vectors should come from a seeded generator, so that a run that passes today passes tomorrow for the same reason. The scalar must not be 0 or 1. With 1, every function passes the second rule. With 0, every function that gives zero for zero passes it, and many of those are not linear. And the comparison is against a tolerance, never <code>==</code>: floating point makes an exact comparison fail on functions that are perfectly linear, which is 1.2 exercise 6's lesson arriving in a new place.</p>
 
 <p>The return type is the other half of 1.2 exercise 6. <code>np.allclose</code> gives you a real Python <code>bool</code>; <code>np.all</code> gives you a numpy boolean that prints identically, compares equal, and fails <code>is True</code>. The test asserts the type, so that this is a message rather than a mystery.</p>
 

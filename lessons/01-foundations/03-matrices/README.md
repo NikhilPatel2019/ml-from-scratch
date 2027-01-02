@@ -145,7 +145,7 @@ brackets at the very start, before the first number. That is how many axes it ha
 
    </details>
 
-3. What is the shape of `X[:, 0]`, the first column? *(4,) / (1, 4) / (4, 1)*
+3. What is the shape of `X[:, 0]`, the first column? *(1, 4) / (4,) / (4, 1)*
 
    <details><summary>Working</summary>
 
@@ -274,7 +274,7 @@ Like every reduction, they take an `axis`. On a table, `.any(axis=1)` gives one 
    </details>
 
 5. Three students took two exams. Each row is a student: `marks` is [[4, 9], [8, 7], [6, 3]]. What
-   does `(marks > 5).all(axis=1)` give? *[False, True, False] / [True, True, True] / [False, False]
+   does `(marks > 5).all(axis=1)` give? *[True, True, True] / [False, True, False] / [False, False]
    / False*
 
    <details><summary>Working</summary>
@@ -450,8 +450,8 @@ table in [Part 2](#part-2-collapsing-an-axis), and look at its last two lines.
    </details>
 
 3. A table has at least two rows and two columns. You forget `keepdims`, and divide it by one number
-   for each row. When is there **no** error? *When the table is square / When the table has more
-   rows than columns / Always*
+   for each row. When is there **no** error? *When the table has more rows than columns / Always /
+   When the table is square*
 
    <details><summary>Working</summary>
 
@@ -825,7 +825,7 @@ These come in no particular order, so you have to choose the tool yourself.
    </details>
 
 3. What is the shape when you subtract an array with the shape (3,) from one with the shape (3, 1)?
-   *(3, 3) / (3, 1) / It is an error*
+   *(3, 1) / (3, 3) / It is an error*
 
    <details><summary>Working</summary>
 
