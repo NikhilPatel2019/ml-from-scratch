@@ -12,20 +12,22 @@ Attention derived rather than memorised, a byte-pair tokeniser you implement you
 
 | | Lesson | What it covers | |
 |---:|---|---|---|
-| `4.1` | Attention from first principles | Derived, not memorised. Queries, keys and values as a solution to a problem you will feel first. | planned |
-| `4.2` | Self-attention and multi-head attention | Why several attention heads beat one, and how position gets encoded into an order-blind architecture. | planned |
-| `4.3` | The transformer block | Residual connections, normalisation, feed-forward layers, and encoder versus decoder. | planned |
-| `4.4` | Tokenisation | Implement byte-pair encoding, then discover why so many odd model behaviours start right here. | planned |
-| `4.5` | Build GPT from scratch | The full architecture, written line by line and trained on a small corpus until it generates text. | planned |
-| `4.6` | From GPT-2 to today's models | Take the GPT you wrote and swap its parts for the ones current open models use: rotary positions, RMSNorm, SwiGLU, then a mixture of experts. Measure what each swap buys. | planned |
-| `4.7` | Pretraining and scaling laws | Where training text comes from and how it is filtered, what 'emergence' does and does not mean, and how compute, data and parameters trade off. | planned |
-| `4.8` | Fine-tuning | Full fine-tuning, LoRA and PEFT, and instruction tuning — adapting a model you did not train. | planned |
-| `4.9` | Alignment | RLHF and DPO: how a text predictor becomes something you can hold a conversation with. | planned |
-| `4.10` | Reasoning models | Reinforcement learning when the answer can be checked: rewards you can verify, GRPO, and what thinking for longer buys at inference time. | planned |
-| `4.11` | Inference | Sampling, temperature, top-k and top-p, the KV cache, grouped-query attention, and quantisation. | planned |
-| `4.12` | Embeddings, vector search and RAG | Retrieval done properly rather than cargo-culted — and this is where lesson 1.1 comes back around. | planned |
-| `4.13` | Evaluations | The most underrated skill in applied AI, and the one that separates demos from products. | planned |
-| `4.14` | Agents and tool use | The current frontier: planning, tool calling, and where it genuinely does not work yet. | planned |
+| `4.1` | Attention from first principles | How one word gathers what it needs from the others: queries, keys and values, as the answer to a problem you will have met first. | planned |
+| `4.2` | Many heads | Why several small attentions do better than one big one, and how to run them all at once. | planned |
+| `4.3` | The transformer block | Attention, a small network, normalisation and residual connections, put together. And how a model that cannot see order is told about it. | planned |
+| `4.4` | Build a GPT | The whole model, line by line, on single letters, until its loss at the start is what you predicted. | planned |
+| `4.5` | Train it, and let it write | A small GPT trained on an ordinary computer, and the choices that turn its probabilities into text. | planned |
+| `4.6` | Tokenisation | Text into pieces with byte-pair encoding, and the odd behaviour of large models that starts here. | planned |
+| `4.7` | The modern decoder block | Take your GPT and swap its parts for the ones open models settled on: RMSNorm, rotary positions, gated units, shared keys, and a taste of experts. | planned |
+| `4.8` | Training data | Where the text comes from, what has to be thrown away, and how a test set ends up in the training set. | planned |
+| `4.9` | Scale and cost | Count what a model needs in memory, arithmetic and money, and predict a big run from several small ones. | planned |
+| `4.10` | Measuring a language model | Reading what it really wrote, turning failures into tests, and checking the judge. Before changing the model, so that you can tell whether a change helped. | planned |
+| `4.11` | Fine-tuning | Adapting a model you did not train: all of it, or a thin layer on top with LoRA. | planned |
+| `4.12` | Learning from preferences and rewards | Raise the chance of what worked: the smallest policy gradient, then learning from which of two answers people prefer. | planned |
+| `4.13` | Reasoning with a checker | When an answer can be checked, a model can practise. Trying many times, voting, and learning from what was right. | planned |
+| `4.14` | Fast inference | Why the second word is cheaper than the first: the key and value cache, smaller numbers, and serving many people at once. | planned |
+| `4.15` | Search and retrieval | Finding the right passage before answering. Lesson 1.1 comes back, with a rival: plain keywords. | planned |
+| `4.16` | Agents and tools | A model, a few tools and a loop: when to stop, what to do when a tool fails, and why text from outside is not an instruction. | planned |
 
 ---
 

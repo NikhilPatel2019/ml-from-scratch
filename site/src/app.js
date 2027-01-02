@@ -711,7 +711,7 @@
     say.appendChild(el("p", "hero-lede",
       "Learn how machine learning works by writing every part of it yourself."));
     say.appendChild(facts("hero-facts", [
-      ["Who it is for", "People who can write a little code. No maths background needed."],
+      ["Who it is for", "Anyone with basic school maths who can write a little code. No machine learning experience needed."],
       ["What you do", "Read about one idea, then write the code for it."],
       ["How you know it works", "Every function comes with tests that check your code."]
     ]));
@@ -927,7 +927,7 @@
   function buildSetup() {
     var wrap = el("div", "wrap is-setup");
     var next = nextLesson();
-    var id = next ? next.id : "1.1";
+    var id = next ? next.id : "1.0";
 
     wrap.appendChild(el("h1", "hero-h1", "Setup"));
     wrap.appendChild(el("p", "hero-lede setup-lede",
@@ -973,7 +973,7 @@
     wrap.appendChild(sectionKey("Your first exercise"));
     wrap.appendChild(sentence([
       "Exercises live in ",
-      { code: (next ? next.dir : "lessons/01-foundations/01-vectors") + "/exercises.py" },
+      { code: (next ? next.dir : "lessons/01-foundations/00-fit-a-line") + "/exercises.py" },
       ", the only file you edit. Every function starts empty, and the text under its name " +
       "says what it must do."
     ], "setup-note"));

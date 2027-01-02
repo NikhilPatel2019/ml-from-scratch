@@ -1,0 +1,16 @@
+{
+  "before": [
+    {
+      "title": "StatQuest — The Main Ideas of Fitting a Line to Data",
+      "length": "~9 min",
+      "why": "The same subject, told by somebody else, with other points. Many people say “residual” where this lesson says “error”.",
+      "url": "https://www.youtube.com/watch?v=PaFPbb66DxQ"
+    }
+  ],
+  "after": {
+    "title": "PhET — Least-Squares Regression",
+    "length": "as long as you like",
+    "why": "Put points where you want them, guess the line, and then let it show you the best one. Move one point far away, and see what the best line does.",
+    "url": "https://phet.colorado.edu/en/simulations/least-squares-regression"
+  }
+}

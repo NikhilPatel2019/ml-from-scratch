@@ -12,7 +12,7 @@ Ordered. Do not binge the whole playlist — the point is one idea, then code it
 
 - [ ] **3Blue1Brown — Ch 2, "Linear combinations, span, and basis vectors"** (~10 min)
       Sets up why the numbers in a vector are *coordinates* rather than just values.
-      Pays off in 1.4 and again, hugely, in 2.12 (PCA).
+      Pays off in 1.4 and again, hugely, in the lesson on PCA.
 
 - [ ] **Keith Galli, "Complete Python NumPy Tutorial"** (~1 hr)
       https://www.youtube.com/@KeithGalli  ·  notebook: https://github.com/KeithGalli/NumPy

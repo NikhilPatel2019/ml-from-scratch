@@ -12,19 +12,22 @@ All of machine learning stands on four ideas: vectors, matrix multiplication, th
 
 | | Lesson | What it covers | |
 |---:|---|---|---|
-| `1.1` | **[Vectors and the dot product](01-vectors/)** | Python and NumPy essentials, what a vector really is, and the single operation that everything else is built from. | ready |
-| `1.2` | **[Vector geometry](02-geometry/)** | Length, distance, angle, cosine similarity, projection. Why 'similarity' turns out to be a geometry problem. | ready |
+| `1.0` | **[Fit a line by hand](00-fit-a-line/)** | Machine learning in one sitting: six points, a line you move until it fits, and a number that says how wrong it is. | ready |
+| `1.1` | **[Vectors and the dot product](01-vectors/)** | What a vector is, the dot product that everything else is built from, length, and cosine similarity. With the Python and NumPy you need. | ready |
+| `1.2` | **[Vector geometry](02-geometry/)** | Distance, angle and projection. Why two vectors can be close by one measure and far apart by another. | ready |
 | `1.3` | **[Matrices as data](03-matrices/)** | Shape, indexing, slicing, broadcasting, transpose. Thinking in two dimensions without loops. | ready |
 | `1.4` | **[Matrices as transformations](04-transformations/)** | Matrix multiplication as a function that moves space. This is the one that makes neural networks click. | ready |
-| `1.5` | Systems, inverses, and rank | Solving Ax = b, the cases where you cannot, and what 'singular' actually means. | planned |
-| `1.6` | Functions and slopes | The derivative discovered numerically, in code, before a single symbol of calculus notation. | planned |
-| `1.7` | Derivative rules | Power, product and quotient rules — and the handful of derivatives you will actually reuse forever. | planned |
-| `1.8` | The chain rule | The most important single fact in deep learning. Backpropagation is the chain rule and nothing more. | planned |
-| `1.9` | Partial derivatives and the gradient | Calculus in many dimensions, and what it means to point downhill in 4096-dimensional space. | planned |
-| `1.10` | Gradient descent | Implement it, watch it converge, then deliberately break it and learn why it diverged. | planned |
-| `1.11` | Probability I | Random variables, distributions, expectation and variance — the language uncertainty is written in. | planned |
-| `1.12` | Probability II | Bayes' theorem, likelihood, and the derivation of where loss functions actually come from. | planned |
-| `1.13` | The statistics you need | The normal distribution, sampling, correlation, and the traps that catch practitioners. | planned |
+| `1.5` | Systems, inverses, and rank | Running a matrix backwards: when you can, when you cannot, and how to tell before you try. | planned |
+| `1.6` | Functions and slopes | The derivative discovered numerically, in code, before any symbol of calculus. Then the first steps downhill. | planned |
+| `1.7` | Derivative rules | Sums, multiples, powers and products: the few rules you will use for the rest of the course, each checked against a measured slope. | planned |
+| `1.8` | Exponentials and logarithms | Growth that depends on how much there already is, and the question that undoes it. Why machine learning adds logs and does not multiply probabilities. | planned |
+| `1.9` | The chain rule | How a change passes through one function after another. Backpropagation is this rule, used many times. | planned |
+| `1.10` | Partial derivatives and the gradient | Slopes when there are many inputs, and the one direction that goes downhill fastest. | planned |
+| `1.11` | Gradient descent | Write it, watch it find the lowest point, then break it on purpose and work out why it broke. | planned |
+| `1.12` | Probability | Random variables, distributions, expectation and variance: the language for what you are not sure of. | planned |
+| `1.13` | The normal distribution and samples | The bell curve, why averages follow it, how far a sample can mislead you, and what correlation does not say. | planned |
+| `1.14` | Conditional probability and Bayes | How evidence changes a belief, worked out by counting people before any formula. | planned |
+| `1.15` | Likelihood | How to choose the model that makes the data least surprising, and why its logarithm is what gets computed. | planned |
 
 ---
 

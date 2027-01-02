@@ -491,7 +491,7 @@
 
 <ol>
   <li><strong>Where zero is.</strong> Two people rate a comedy and a horror film from 1 to 5. One gives [5, 1] and the other gives [1, 5]. They disagree completely, and yet their score is 10 ÷ 26 ≈ 0.38, above zero. Take away 3, the middle of the scale, and they become [2, −2] and [−2, 2], with a score of −1. Moving zero to the middle, or to the average, is called <strong>centring</strong>.</li>
-  <li><strong>Units.</strong> Two houses are [150, 3] and [140, 1], in square metres and bedrooms. Their score is 0.9999, because 150 × 140 = 21,000 drowns out 3 × 1 = 3. Write the size in another unit, and the score changes, although the houses do not. The cure is <strong>feature scaling</strong>: put every feature on a similar scale first. Lesson 2.3 does it.</li>
+  <li><strong>Units.</strong> Two houses are [150, 3] and [140, 1], in square metres and bedrooms. Their score is 0.9999, because 150 × 140 = 21,000 drowns out 3 × 1 = 3. Write the size in another unit, and the score changes, although the houses do not. The cure is <strong>feature scaling</strong>: put every feature on a similar scale first. A lesson in phase 2 does it.</li>
 </ol>
 
 <p><strong>What counts as a high score depends on the dimension.</strong> Two random vectors with 2 components can easily score 0.7. With 768 components they almost always score between −0.1 and 0.1, because there are so many more directions to point in. So compare scores within one system, and never between two.</p>
@@ -549,7 +549,7 @@
 
 <h2>The Python you need</h2>
 
-<p>If you already program in another language, this section is most of the Python you need. It uses a different problem, so that the exercises are still yours to solve. Here is how many minutes each of four films lasts:</p>
+<p>If you already program in another language, this section is most of the Python you need. The first lines repeat lesson 1.0, and the rest is new. It uses a different problem, so that the exercises are still yours to solve. Here is how many minutes each of four films lasts:</p>
 
 <div class="codeblock">
 <pre><code class="language-python">minutes = [95, 130, 88, 142]    # a list

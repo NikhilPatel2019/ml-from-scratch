@@ -4,9 +4,9 @@
 
 <h3>The one that costs people an afternoon</h3>
 
-<p>Exercise 2 is the whole lesson's pinch point, and it is not about transformations at all &#8212; it is about two conventions meeting. A transformation matrix is written to act on a single vector standing up as a column. Your data, since 1.3, lies down: one thing per row.</p>
+<p>Take your time for exercise 2. It is not about transformations at all. It is about two conventions that meet. A transformation matrix is written to act on a single vector standing up as a column. Your data, since 1.3, lies down: one thing per row.</p>
 
-<p>Resist trying both orders until one stops raising. On a square matrix both orders run, and only one of them is right &#8212; that is the <code>keepdims</code> bug from 1.3 in a new costume, and the tests use a non-square matrix so it cannot hide.</p>
+<p>Do not try one version after another until one stops raising. With a square matrix, more than one of them runs, and only one is right. That is the <code>keepdims</code> bug from 1.3 again. The tests use a matrix that is not square, so that it shows.</p>
 
 <h3>Every answer is checked for its shape</h3>
 
@@ -24,7 +24,7 @@
   <li data-for="transform"><strong>Squashing to fewer dimensions is still a transformation.</strong> A <code>(1, 2)</code> matrix turns every row into one number, and the shape of that answer is <code>(n, 1)</code> rather than <code>(n,)</code>.</li>
   <li data-for="rotation"><strong>Which way a rotation turns.</strong> Counter-clockwise is the convention, and getting it backwards sends <code>[1, 0]</code> to <code>[0, -1]</code>. The test says so in its message.</li>
   <li data-for="rotation"><strong>A rotation preserves every length.</strong> Checked with <code>np.linalg.norm</code> on six random vectors, because a matrix that turns things and also stretches them is not a rotation.</li>
-  <li data-for="rotation"><strong>45&#176; twice is 90&#176; once.</strong> Composition, one exercise early, and a good check that your matrix is a rotation rather than something that merely gets <code>[1, 0]</code> right.</li>
+  <li data-for="rotation"><strong>45&#176; twice is 90&#176; once.</strong> That is composition, one exercise early, and a good check that your matrix is a rotation rather than something that merely gets <code>[1, 0]</code> right.</li>
   <li data-for="compose forward"><strong>Order, in both exercises that have one.</strong> <code>compose</code> is tested against applying the two transformations one at a time, and the stack in exercise 7 is tested against layers applied in the order they are listed.</li>
   <li data-for="is_linear"><strong>A real Python <code>bool</code> from exercise 4.</strong> The same trap as 1.2 exercise 6: <code>np.all</code> hands you something that prints <code>True</code> and fails <code>is True</code>.</li>
 </ul>

@@ -62,7 +62,7 @@ answer.
 
 ```
 lessons/
-  curriculum.json          the single source of truth: 5 phases, 58 lessons
+  curriculum.json          the single source of truth: every lesson, in checked order
   reading-list.json        curated resources, with a reason for each
   01-foundations/01-vectors/
     README.md              the lesson, long form
@@ -77,6 +77,13 @@ site/
   documents.py             writes ROADMAP.md and the table on each phase's page
   index.html               GENERATED — never edit by hand
   src/                     styles.css, app.js, widgets.js, lessons/<id>/*.html
+docs/
+  course.md                who the course is for, what it promises, and why it is so
+  mistakes.md              what beginners get wrong, lesson by lesson
+  writing-a-lesson.md      how to add a lesson, and what to check before it ships
+  lessons/<id>.md          a lesson's fact sheet: goals, common mistakes, sources
+tools/                     check.py (the lessons), status.py (where things stand)
+learner/                   the learner's own record; private, never committed
 src/mlfs/                  the `progress` command and its test harness
 videos/                    the films, drawn in code; see videos/README.md
 ```
@@ -89,14 +96,18 @@ progress                     # every lesson, at a glance
 progress 1.1                 # one lesson, exercise by exercise
 progress 1.1 --json > site/progress.json   # feed real results to the site
 pytest lessons               # the same tests, raw
+python tools/status.py       # what is written, filmed and learned, read from the files
+python tools/check.py 1.1    # sums, examples, printed results, worked answers, leaks
+python -m pytest tools/tests # the checks find the mistakes they are for
 python site/build.py         # rebuild site/index.html after editing site/src/
 ruff check .                 # lint
 ```
 
 `site/index.html`, `ROADMAP.md` and the lesson table in each phase's `README.md` are
 generated and committed. CI fails if one does not match a fresh build, so **run
-`python site/build.py` after any change under `site/src/`, to `curriculum.json` or to
-`reading-list.json`**, and commit the result in the same commit.
+`python site/build.py` after any change under `site/src/`, to `curriculum.json`,
+`reading-list.json` or a `video.json`, or to a lesson's `exercises.py`, `test_exercises.py`
+or `stretch.py`**, and commit the result in the same commit.
 
 ## Conventions
 
@@ -114,91 +125,35 @@ generated and committed. CI fails if one does not match a fresh build, so **run
   yourself adding a hand-maintained list that duplicates something on disk,
   read the disk instead.
 - **Prose style:** plain words, no exclamation marks, no "simply" or "just". The
-  learner has no maths background and is not stupid; write for that.
+  reader has basic school maths, no machine learning, and is not stupid; write for
+  that.
+- **A page never gives the number of a lesson that is not written.** Name its topic.
+  The number can still change, so the build stops at "lesson 2.3" and at a link to it.
 
-## Adding a lesson
+## How work is done here
 
-1. Set the lesson's `status` to `available` in `lessons/curriculum.json`.
-2. Create `lessons/<phase>/<nn-slug>/` with `README.md`, `exercises.py`,
-   `test_exercises.py`, `watch.md`, `notes.md`.
-3. Create `site/src/lessons/<id>/` with `brief.html`, `lesson.html`,
-   `exercises.html`, `walkthrough.html`, `closeout.html`, `resources.html`, plus
-   optional `watch.json`. Implement and Compare are the same list, with one row for each
-   function. A row on Implement is the function's docstring, so nothing is copied, and
-   under it the lines of `exercises.html` that name it: `<li data-for="dot_loop">` in a
-   `<ul hidden>`. `<p data-lead>` is the introduction above the list, and each `<h2>`
-   becomes something to open below it. In `walkthrough.html` a heading starts with the
-   number of its function, `<h2>3 — the angle</h2>`, or of two, `4 and 5 — projection`,
-   and the text under it goes into that row on Compare, or into the second of the two.
-   It adds to `solutions.json` and never says the same thing again. Maths goes in
-   `<tex>…</tex>`, or `<tex block>…</tex>` for a line of its own; `site/formulas.py`
-   lists the signs it knows, and the build stops at one it does not. `lesson.html`
-   stands on its own: it starts at the first idea, and never sends anyone to the
-   film. Divide it with `<div class="part">Name</div>` before the `<h2>` that opens
-   each part: the page shows one part at a time and numbers them itself, and
-   `<a href="#1.2/3">Part 3</a>` is a link to one (`#1.2/implement` and
-   `#1.2/compare` are the other two steps). The left menu, the bar over the
-   lesson and the Back button all follow the three steps, and the parts belong to Read. Practice is an `<ol class="practice">`, where each `<li>` carries its
-   `data-answer` (and `data-choices`), a `<p data-if="…">` for each mistake worth
-   answering, and the working in `<details>`; `practice()` in `widgets.js` says
-   how. Use other numbers than the exercises do. A right answer is never recorded
-   as an exercise passing.
-   `solutions.json` comes later — see below.
-4. `python site/build.py` — it will refuse if a lesson is advertised without
-   content, and it derives everything else.
+One session does one thing: learn, research a lesson, write it, check it, or plan its
+film. Start with `python tools/status.py`, and read `docs/writing-a-lesson.md` before
+touching a lesson.
 
-### Before a lesson ships
+| To | Use |
+|---|---|
+| see where everything stands | `/course-status` |
+| study: review, a lesson, its exercises | `/learn`, then `/hint`, `/review` and `/why` |
+| collect the facts for a lesson | `/research-lesson 1.5` |
+| write it from those facts | `/write-lesson 1.5` |
+| check it, with readers who did not write it | `/check-lesson 1.5` |
+| plan its film from the same facts | `/plan-film 1.5` |
 
-Every item here has already gone wrong once in this repository.
-
-- **Test the tests against the file the learner gets.** Write a reference
-  solution outside the repository, splice it into the shipped `exercises.py`
-  with every docstring intact, and run the suite against that. A stripped-down
-  reference hides exactly the bugs that matter: in 1.2 a docstring saying "no
-  numpy" failed its own no-numpy check, and in 1.3 a test expected 5.0 where
-  the docstring's own example gave √18.
-- **Source checks go through `body()`.** Never search raw `inspect.getsource`
-  for a banned word — the docstring that states the rule contains it. Copy
-  `body()` from `lessons/01-foundations/03-matrices/test_exercises.py`.
-- **Run every claim about library behaviour before writing it down.** "norm
-  rescales to avoid overflow" and "np.array accepts ragged lists" both
-  shipped, and both were false on the installed numpy. The same goes for any
-  error message or printed value you quote.
-- **Shape and type are part of the answer.** Assert output shapes. Wherever a
-  transposed or mis-broadcast result would coincide with the right one on a
-  square input, test a non-square input first. Check `isinstance(x, bool)`
-  before `x is True`, so an `np.True_` gets a message instead of a bare
-  assertion failure.
-- **Work every formula with small numbers.** The learner has no maths
-  background. A formula in `README.md` or `lesson.html` arrives with a worked
-  example in concrete values, and a docstring is a specification, not a riddle.
-- **Derive, never assemble.** Prose may build a formula up step by step, but no
-  line in `README.md`, `lesson.html` or a docstring may map one-to-one onto a
-  stub's body. That is a cheat sheet. Finished formulas belong behind the gate,
-  in `solutions.json`.
-- **`stretch.py`'s docstring is read by the site.** The card closing the
-  Compare step is built from it: `build.py` drops the opening paragraph that
-  names the lesson, keeps the paragraphs after it, and stops at the indented
-  line that runs the file. So write that opening as prose someone reads on a
-  page, and put anything only useful with the file already open below the run
-  command. A lesson with no `stretch.py` gets no card. This one shipped wrong:
-  a single hard-coded paragraph about 1.1's stretch appeared under every
-  lesson, including two whose stretch asks for something else entirely.
-- **`_demo()` checks before it runs.** It calls each function it needs, catches
-  only `NotImplementedError`, and prints what is left to write plus
-  `progress <id>`, instead of a traceback from three frames down.
-
-### After the learner finishes
-
-Write `solutions.json` once the learner's exercises pass, not before — its
-`why` and `trap` are better for having real attempts to discuss. Each entry has
-`n`, `name`, `headline`, `mechanism`, `code`, `why` and `trap`. Verify every
-`code` the way you verify a reference solution, and run every claim in the
-prose.
-
-A diagram for a solution goes in `walkthrough.html` under that exercise's
-heading, as `<figure class="diagram" data-solution="n">`. `app.js` moves it
-into row *n* on Compare, so it is seen only once the gate opens. A film of the answers
-is offered there too, and each row plays its own part of it: the parts come from
-`exercise` in the film's `script.js`, by way of `render.mjs`. Every lesson shares one page, so SVG ids — arrow markers
-especially — must be unique across all of them.
+- **Nobody checks their own writing.** `/check-lesson` gives the lesson to two readers
+  who see only the finished files.
+- **Say what was run and what was not.** "Checked" means that a command was run or a
+  source was opened in this session.
+- **Everything reaches `main` by a pull request that the owner merges.** Do not merge
+  one, and do not push to `main`. Solutions stay on `my-solutions`: merge `main` into
+  it, and never the other way round.
+- **Nothing is published before the owner has approved it,** and no film goes to YouTube
+  before they have watched it.
+- **When a mistake gets through, add a check.** If a machine can find it, it goes in
+  `tools/check.py` with a test that plants the mistake. If not, it goes in the list in
+  `docs/writing-a-lesson.md`.
