@@ -5,9 +5,8 @@ Or:         pytest lessons/01-foundations/00-fit-a-line
 """
 
 import ast
-import inspect
+import copy
 import sys
-import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -17,6 +16,14 @@ import exercises as ex  # noqa: E402
 # Six points. The best line for them is y = 3x - 2, and it touches none of them.
 XS = [0, 1, 3, 4, 7, 9]
 YS = [-1, 0, 8, 9, 18, 26]
+# Three points where the best slope for a height of -2 is 3.2.
+XS3, YS3 = [0, 1, 3], [-1, 0, 8]
+# Four points that fall, all of them on y = -2x + 3.
+DOWN_X, DOWN_Y = [0, 1, 2, 3], [3, 1, -1, -3]
+
+
+class Told(AssertionError):
+    """A message from this file, to tell it from an `assert` inside an exercise."""
 
 
 def is_number(x):
@@ -27,23 +34,47 @@ def close(a, b, tol=1e-9):
     return is_number(a) and abs(a - b) < tol
 
 
-def body(fn):
-    """A function's source with its docstring and comments removed.
+def body(name):
+    """The code of one exercise, and of each helper and import that it uses.
 
-    The docstring that states a rule contains the very word the rule bans, so
-    the raw source would fail however the exercise was written.
+    Docstrings and comments are left out: the docstring that states a rule
+    contains the very word the rule bans, so the raw source would fail however
+    the exercise was written. Other exercises are left out too, because each of
+    them has a test of its own.
     """
-    tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
-    node = tree.body[0]
-    if (node.body
-            and isinstance(node.body[0], ast.Expr)
-            and isinstance(node.body[0].value, ast.Constant)
-            and isinstance(node.body[0].value.value, str)):
-        node.body = node.body[1:]
-    return ast.unparse(node)
+    exercises = {test.split("_", 2)[2] for test in globals() if test.startswith("test_")}
+    parts = {}
+    for node in ast.parse(Path(ex.__file__).read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.FunctionDef | ast.ClassDef):
+            parts[node.name] = node
+        elif isinstance(node, ast.Import | ast.ImportFrom):
+            parts.update({(a.asname or a.name).split(".")[0]: node for a in node.names})
+        elif isinstance(node, ast.Assign):
+            parts.update({t.id: node for t in node.targets if isinstance(t, ast.Name)})
+    todo, used = [name, "*"], {}
+    while todo:
+        n = todo.pop()
+        if n in used or n not in parts or (n in exercises and n != name):
+            continue
+        used[n] = parts[n]
+        for inner in ast.walk(parts[n]):
+            if isinstance(inner, ast.Name):
+                todo.append(inner.id)
+            elif isinstance(inner, ast.FunctionDef) and ast.get_docstring(inner) is not None:
+                inner.body = inner.body[1:]
+    return "\n".join(ast.unparse(node) for node in used.values())
 
 
-def in_time(fn, *args, lines=3_000_000):
+ENDLESS = ("this never stops. A `while` loop ends when the answer to its question is no, so look at "
+           "what changes from one round to the next")
+ENDLESS_SEARCH = (
+    "this never stops. Four things do that: the slope stays the same from one round to the next; or the "
+    "loop waits for a loss of 0, which no line reaches on these points; or an equal loss counts as a "
+    "better one, so the search goes back and forth; or a move goes away from the best slope, and not "
+    "towards it. Print the slope in every round, and you will see which one it is")
+
+
+def in_time(fn, args, endless, lines):
     """Call fn, and stop it with a message if it never ends.
 
     It counts the lines that run, so the limit is the same on every computer.
@@ -57,18 +88,49 @@ def in_time(fn, *args, lines=3_000_000):
         nonlocal left
         left -= event == "line"
         if left < 0:
-            raise AssertionError(
-                "this never stops. Three things do that: the slope stays the same from one round to the "
-                "next, or the loop waits for a loss of 0, which no line reaches on these points, or an "
-                "equal loss counts as a better one, so the search goes back and forth"
-            )
+            raise Told(endless)
         return count
 
+    deepest = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(deepest, 4000))       # a search may call itself once for each move
     sys.settrace(count)
     try:
         return fn(*args)
     finally:
         sys.settrace(None)
+        sys.setrecursionlimit(deepest)
+
+
+def call(fn, *args, endless=ENDLESS, lines=200_000):
+    """Call an exercise with its own copy of the lists, and check that it left them alone."""
+    given = copy.deepcopy(args)
+    got = in_time(fn, given, endless, lines)
+    for before, after in zip(args, given, strict=True):
+        if before != after:
+            raise Told(f"the list {before} was changed, and it is now {after}. "
+                       "Leave the lists you are given as they are, and put your numbers in a new one")
+    return got
+
+
+def must_refuse(fn, *args, what, why):
+    """These have to end in a ValueError."""
+    try:
+        got = call(fn, *args)
+    except (NotImplementedError, Told):
+        raise
+    except ValueError:
+        return
+    except Exception as e:
+        raise AssertionError(f"{what}: this stops with {type(e).__name__}, and it has to raise a ValueError "
+                             f"that says what is wrong. {why}") from e
+    if isinstance(got, Exception):
+        raise AssertionError(f"{what}: this returned the error. Use `raise` and not `return`")
+    raise AssertionError(f"{what}: this has to raise a ValueError, and it returned {got}. {why}")
+
+
+def one_number(got, what="number"):
+    assert got is not None, "it returned None. Every way through the function has to end with a `return`"
+    assert is_number(got), f"return one {what}, not {type(got).__name__}"
 
 
 def check_numbers(got, want, what):
@@ -83,173 +145,188 @@ def check_numbers(got, want, what):
 
 def test_1_predict():
     """1  predict — what the line says for one x"""
-    got = ex.predict(3, -2, 4)
-    assert got is not None, "it returned None. A function that ends without `return` gives back None"
-    assert is_number(got), f"return one number, not {type(got).__name__}"
+    got = call(ex.predict, 3, -2, 4)
+    one_number(got)
     assert not close(got, -5), "expected 10, got -5. The slope and the height have changed places"
     assert not close(got, 12), "expected 10, got 12. The line does not start at 0 but at its height, -2"
-    assert not close(got, 7), "expected 10, got 7. The height belongs at x = 0, and not at x = 1"
+    assert not close(got, 7), (
+        "expected 10, got 7. Two mistakes give 7: the height is at x = 1 and not at x = 0, or the slope "
+        "was added to x, and it has to be multiplied by it")
     assert close(got, 10), f"slope 3, height -2, at x = 4: expected 10, got {got}"
 
-    got = ex.predict(3, -2, 0)
-    assert close(got, -2), f"at x = 0 the line is at its height, -2, and this gives {got}"
-    got = ex.predict(-1, 5, 2)
-    assert close(got, 3), f"a line that falls: slope -1, height 5, at x = 2 is 3, and this gives {got}"
-    got = ex.predict(0.5, 1, 3)
-    assert close(got, 2.5), f"slope 0.5, height 1, at x = 3: expected 2.5, got {got}"
-    got = ex.predict(2, 3, -2)
-    assert close(got, -1), f"x can be below zero: slope 2, height 3, at x = -2 is -1, and this gives {got}"
+    for line, x, want, about in (((3, -2), 0, -2, "at x = 0 the line is at its height"),
+                                 ((-1, 5), 2, 3, "this line falls"),
+                                 ((2, 3), -2, -1, "x can be below zero"),
+                                 ((2, 1), 1.5, 4, "x can lie between two whole numbers"),
+                                 ((1.25, 0), 0.5, 0.625, "do not round")):
+        got = call(ex.predict, *line, x)
+        assert close(got, want), f"{about}: slope {line[0]}, height {line[1]}, at x = {x} is {want}, and this gives {got}"
 
-    src = body(ex.predict)
+    src = body("predict")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"
 
 
 def test_2_predict_all():
     """2  predict_all — what the line says for every x"""
-    check_numbers(ex.predict_all(3, -2, [0, 1, 3]), [-2, 1, 7], "the prediction")
-    check_numbers(ex.predict_all(3, -2, XS), [-2, 1, 7, 10, 19, 25], "the prediction")
-    check_numbers(ex.predict_all(2, 0, [5, 1, 3]), [10, 2, 6], "keep the order of xs. The prediction")
-    check_numbers(ex.predict_all(3, -2, []), [], "the prediction")
+    check_numbers(call(ex.predict_all, 3, -2, [0, 1, 3]), [-2, 1, 7], "the prediction")
+    check_numbers(call(ex.predict_all, 3, -2, XS), [-2, 1, 7, 10, 19, 25], "the prediction")
+    check_numbers(call(ex.predict_all, 2, 0, [5, 1, 3]), [10, 2, 6], "keep the order of xs. The prediction")
+    check_numbers(call(ex.predict_all, 2, 0, [1, 1, 4]), [2, 2, 8], "the same x can be there twice. The prediction")
+    check_numbers(call(ex.predict_all, 0.5, 0, [1, 3]), [0.5, 1.5], "do not round. The prediction")
+    check_numbers(call(ex.predict_all, 3, -2, []), [], "the prediction")
 
-    given = [0, 1, 3]
-    ex.predict_all(3, -2, given)
-    assert given == [0, 1, 3], "xs itself was changed. Put the predictions in a new list"
-
-    src = body(ex.predict_all)
+    src = body("predict_all")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"
 
 
 def test_3_errors():
     """3  errors — how far off the line is at every point"""
-    got = ex.errors(3, -2, [0, 1, 3], [-1, 0, 8])
+    got = call(ex.errors, 3, -2, XS3, YS3)
     if isinstance(got, list):
         assert got != [1, -1, 1], (
             "expected [-1, 1, -1], got [1, -1, 1]. These are the right sizes with the signs turned round: "
             "an error is the prediction minus the real value")
         assert got != [1, 1, 1], "expected [-1, 1, -1], got [1, 1, 1]. Keep the sign, because it says which way the line is off"
     check_numbers(got, [-1, 1, -1], "the error")
-    check_numbers(ex.errors(3, -2, XS, YS), [-1, 1, -1, 1, 1, -1], "the error")
-    check_numbers(ex.errors(0, 2, [0, 1], [5, 3]), [-3, -1], "the error of a flat line")
+    check_numbers(call(ex.errors, 3, -2, XS, YS), [-1, 1, -1, 1, 1, -1], "the error")
+    check_numbers(call(ex.errors, 0, 2, [0, 1], [5, 3]), [-3, -1], "the error of a flat line")
+    check_numbers(call(ex.errors, 1, 0, [1, 1, 2], [2, 5, 5]), [-1, -4, -3],
+                  "two points can have the same x, or the same y. The error")
+    check_numbers(call(ex.errors, 0.5, 0, [1, 3], [0, 0]), [0.5, 1.5], "do not round. The error")
 
     for xs, ys in (([1, 2, 3], [1, 2]), ([1, 2], [1, 2, 3])):
-        try:
-            got = ex.errors(1, 0, xs, ys)
-        except ValueError:
-            pass
-        except IndexError as e:
-            raise AssertionError(
-                f"{len(xs)} values of x and {len(ys)} of y: this stops with an IndexError. "
-                "Look at the lengths first, and raise a ValueError that says what is wrong") from e
-        else:
-            raise AssertionError(
-                f"{len(xs)} values of x and {len(ys)} of y must raise ValueError, and this returned {got}. "
-                "A point went missing without a word")
+        must_refuse(ex.errors, 1, 0, xs, ys, what=f"{len(xs)} values of x and {len(ys)} of y",
+                    why="Look at the lengths before anything else. A point must not go missing without a word")
 
-    src = body(ex.errors)
+    src = body("errors")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"
 
 
 def test_4_loss():
     """4  loss — one number for how wrong the line is"""
-    assert "^" not in body(ex.loss), "in Python, ^ is not a power. With whole numbers it gives a wrong answer and no error"
+    assert "^" not in body("loss"), "in Python, ^ is not a power. With whole numbers it gives a wrong answer and no error"
 
-    got = ex.loss(0, 2, [0, 1], [5, 3])
-    assert got is not None, "it returned None. A function that ends without `return` gives back None"
-    assert is_number(got), f"return one number, not {type(got).__name__}"
-    for wrong, why in ((10, "That is the total of the squares. The loss is their average"),
-                       (-10, "The square of a number below zero is above zero: -3 times -3 is 9"),
-                       (-5, "The square of a number below zero is above zero: -3 times -3 is 9"),
+    got = call(ex.loss, 0, 2, [0, 1, 2, 3], [5, 3, 1, 7])
+    one_number(got)
+    for wrong, why in ((36, "That is the total of the squares. The loss is their average"),
+                       (12, "Divide by the number of points, and not by one less"),
+                       (-34, "The square of a number below zero is above zero: -3 times -3 is 9"),
+                       (-8.5, "The square of a number below zero is above zero: -3 times -3 is 9"),
                        (-2, "That is the average of the errors. Square each one first"),
-                       (2, "That is the average size of the errors. Square each one first"),
+                       (-4, "That doubles each error. Squared means the error times itself"),
+                       (2.5, "That is the average size of the errors. Square each one first"),
                        (4, "That is the square of the average error. Square each error first, and then take the average"),
-                       (5 ** 0.5, "That is the square root of the loss"),
-                       (2.5, "That is half of the average")):
-        assert not close(got, wrong), f"the errors are -3 and -1, so the loss is 5, and this gives {got}. {why}"
-    assert close(got, 5), f"the errors are -3 and -1, so the loss is 5, and this gives {got}"
+                       (3, "That is the square root of the loss"),
+                       (4.5, "That is half of the average")):
+        assert not close(got, wrong), f"the errors are -3, -1, 1 and -5, so the loss is 9, and this gives {got}. {why}"
+    assert close(got, 9), f"the errors are -3, -1, 1 and -5, so the loss is 9, and this gives {got}"
 
-    got = ex.loss(3, -2, XS, YS)
+    got = call(ex.loss, 3, -2, XS, YS)
     assert close(got, 1), f"y = 3x - 2 on six points: every error is 1 or -1, so the loss is 1, and this gives {got}"
-    got = ex.loss(0, 10, XS, YS)
+    got = call(ex.loss, 0, 10, XS, YS)
     assert close(got, 91), (
         f"expected 91, got {got}. This flat line has errors that add up to 0, and it is still a bad line: "
         "errors on both sides must not cancel")
-    got = ex.loss(1, 1, [0, 1, 2], [1, 2, 3])
+    got = call(ex.loss, 1, 1, [0, 1, 2], [1, 2, 3])
     assert close(got, 0), f"a line through every point has a loss of 0, and this gives {got}"
-
     try:
-        got = ex.loss(3, -2, [], [])
-    except ValueError:
-        pass
-    except ZeroDivisionError as e:
-        raise AssertionError(
-            "with no points this divides by zero. Look for that first, and raise a ValueError that says what is wrong") from e
-    else:
-        raise AssertionError(f"no points must raise ValueError, and this returned {got}. Nothing has no average")
+        got = call(ex.loss, 1, 0, [2], [1])
+    except ValueError as e:
+        raise AssertionError(f"one point is enough for a loss, and this refuses it: {e}") from e
+    assert close(got, 1), f"one point is enough for a loss. Here the error is 1, so the loss is 1, and this gives {got}"
+    got = call(ex.loss, 0, 0, [1, 1], [1, 3])
+    assert close(got, 5), f"two points at x = 1, with the errors -1 and -3: the loss is 5, and this gives {got}"
+    got = call(ex.loss, 0, 0, [1, 2, 3], [0.5, 0, 0])
+    assert close(got, 0.25 / 3), f"do not round. The errors are -0.5, 0 and 0, so the loss is 0.25 / 3, which is 0.0833..., and this gives {got}"
 
-    src = body(ex.loss)
+    must_refuse(ex.loss, 3, -2, [], [], what="no points",
+                why="An empty list has no average, so look for it before you divide")
+
+    src = body("loss")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"
 
 
 def test_5_better_slope():
     """5  better_slope — one move of the search"""
-    got = ex.better_slope(0, -2, XS, YS, 1)
-    assert got is not None, "it returned None. Every way through the function has to return a slope"
-    assert is_number(got), f"return one number, a slope, not {type(got).__name__}"
+    got = call(ex.better_slope, 0, -2, XS, YS, 1)
+    one_number(got, "number, a slope")
     assert not close(got, 105), "expected the slope 1, got 105. That is its loss: use the losses to choose, and return the slope"
     assert close(got, 1), f"from slope 0 the losses are 417 below, 235 here and 105 above, so the answer is 1, and this gives {got}"
 
-    got = ex.better_slope(5, -2, XS, YS, 1)
+    got = call(ex.better_slope, 5, -2, XS, YS, 1)
     assert close(got, 4), f"from slope 5 the losses are 27 below, 105 here and 235 above, so the answer is 4, and this gives {got}"
-    got = ex.better_slope(3, -2, XS, YS, 1)
+    got = call(ex.better_slope, 3, -2, XS, YS, 1)
     assert close(got, 3), (
         f"from slope 3 the losses are 27 below, 1 here and 27 above. Neither side is better, so stay at 3. This gives {got}")
-    got = ex.better_slope(2, -2, XS, YS, 0.5)
-    assert close(got, 2.5), f"from slope 2 with steps of 0.5, the best of the three is 2.5, and this gives {got}"
-    got = ex.better_slope(1, 10, XS, YS, 1)
+    got = call(ex.better_slope, 2, -2, XS, YS, 0.5)
+    assert close(got, 2.5), f"from slope 2 with steps of 0.5, the best of 1.5, 2 and 2.5 is 2.5, and this gives {got}"
+    got = call(ex.better_slope, 3.5, -2, XS3, YS3, 0.25)
+    assert close(got, 3.25), f"from slope 3.5 with steps of 0.25, the best of 3.25, 3.5 and 3.75 is 3.25, and this gives {got}"
+    got = call(ex.better_slope, 3, -2, XS3, YS3, 1 / 128)
+    assert close(got, 3.0078125), f"from slope 3 one step of 1/128 up is 3.0078125, and this gives {got}. Do not round the slope"
+    got = call(ex.better_slope, 1, 10, XS, YS, 1)
     assert close(got, 1), (
         f"with the height at 10, the losses are 91 below, 57 here and 75 above, so stay at 1. This gives {got}. "
-        "The height stays what it was given as")
+        "Either the height was changed, or the loss at the slope you were given was left out")
 
     # One point at (2, 1). Slopes 0 and 1 miss it by 1 each, so their losses are equal.
-    got = ex.better_slope(0, 0, [2], [1], 1)
+    got = call(ex.better_slope, 0, 0, [2], [1], 1)
     assert close(got, 0), f"slopes 0 and 1 have the same loss here, 1. Equal is not lower, so stay at 0. This gives {got}"
-    got = ex.better_slope(1, 0, [2], [1], 1)
+    got = call(ex.better_slope, 1, 0, [2], [1], 1)
     assert close(got, 1), f"slopes 0 and 1 have the same loss here, 1. Equal is not lower, so stay at 1. This gives {got}"
 
-    src = body(ex.better_slope)
+    got = call(ex.better_slope, 1, 3, DOWN_X, DOWN_Y, 1)
+    assert close(got, 0), f"these points fall. From slope 1 the best of 0, 1 and 2 is 0, and 0 is a slope like any other. This gives {got}"
+    got = call(ex.better_slope, 0, 3, DOWN_X, DOWN_Y, 1)
+    assert close(got, -1), f"these points fall. From slope 0 the best of -1, 0 and 1 is -1, and this gives {got}"
+
+    src = body("better_slope")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"
 
 
 def test_6_fit_slope():
     """6  fit_slope — keep moving until nothing helps"""
-    got = in_time(ex.fit_slope, 10, -2, XS, YS, 1)
-    assert got is not None, "it returned None. When the search stops, return the slope it stopped at"
-    assert is_number(got), f"return one number, a slope, not {type(got).__name__}"
+    def search(*args):
+        return call(ex.fit_slope, *args, endless=ENDLESS_SEARCH, lines=2_000_000)
+
+    got = search(10, -2, XS, YS, 1)
+    one_number(got, "number, a slope")
     assert not close(got, 9), "from slope 10 expected 3, got 9. That is a single move: keep going until a move changes nothing"
     assert not close(got, 1), "from slope 10 expected 3, got 1. That is the loss at the end: return the slope that has it"
     assert close(got, 3), f"from slope 10 in steps of 1: expected 3, got {got}"
 
-    got = in_time(ex.fit_slope, 0, -2, XS, YS, 1)
+    got = search(0, -2, XS, YS, 1)
     assert close(got, 3), f"from slope 0 the way is up: expected 3, got {got}"
-    got = in_time(ex.fit_slope, 3, -2, XS, YS, 1)
+    got = search(3, -2, XS, YS, 1)
     assert close(got, 3), f"from slope 3 nothing helps, so the answer is 3, and this gives {got}"
-    got = in_time(ex.fit_slope, 0, 10, XS, YS, 1)
-    assert close(got, 1), f"with the height at 10 the best whole slope is 1, and this gives {got}. The height stays what it was given as"
-    got = in_time(ex.fit_slope, 0, 10, XS, YS, 0.25)
+    got = search(0, 10, XS, YS, 1)
+    assert close(got, 1), (
+        f"with the height at 10, the search from 0 in steps of 1 stops at 1, and this gives {got}. "
+        "The height has to stay 10, and every move has the size of a step")
+    got = search(0, 10, XS, YS, 0.25)
     assert close(got, 1.25), f"the best slope for height 10 is about 1.15, so steps of 0.25 stop at 1.25, and this gives {got}"
-    got = in_time(ex.fit_slope, 0.5, -2, XS, YS, 1)
+    got = search(0.5, -2, XS, YS, 1)
     assert close(got, 2.5), f"from 0.5 in steps of 1 the search passes 1.5 and stops at 2.5, where 3.5 is equal. This gives {got}"
-    got = in_time(ex.fit_slope, 400, -2, XS, YS, 1)
-    assert close(got, 3), f"from slope 400 it takes 397 moves to reach 3, and this stops at {got}. Do not decide the number of moves beforehand"
+    got = search(5, -2, XS3, YS3, 0.75)
+    assert close(got, 3.5), f"from 5 in steps of 0.75 the search passes 4.25 and stops at 3.5, and this gives {got}. Down and up take the same step"
+    got = search(1, 3, DOWN_X, DOWN_Y, 1)
+    assert close(got, -2), f"these points fall, and the best slope is -2. From 1 the search has to go through 0 and -1, and this gives {got}"
+    got = search(0, -2, XS3, YS3, 1 / 128)
+    assert close(got, 3.203125), (
+        f"with steps of 1/128 the search takes 410 moves and stops at 3.203125, and this gives {got}. "
+        "A small step makes small changes, so stop only when there is no change at all, and do not round")
+    got = search(1500, -2, XS3, YS3, 1)
+    assert close(got, 3), f"from slope 1500 it takes 1497 moves to reach 3, and this stops at {got}. Do not decide the number of moves beforehand"
 
-    src = body(ex.fit_slope)
+    src = body("fit_slope")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"
 
 
 def test_7_better_than_average():
     """7  better_than_average — is this line worth having"""
     def yes_or_no(*line, want, why):
-        got = ex.better_than_average(*line)
+        got = call(ex.better_than_average, *line)
+        assert got is not None, "it returned None. Every way through the function has to return True or False"
         assert isinstance(got, bool), f"return True or False, not {got!r}"
         assert got is want, f"expected {want}, got {got}: {why}"
 
@@ -259,7 +336,16 @@ def test_7_better_than_average():
     yes_or_no(0, 3, [0, 1, 2], [1, 3, 5], want=False, why="this line is the average itself, so their losses are equal")
     yes_or_no(1, 10, XS, YS, want=True, why="a loss of 57 sounds bad, and guessing the average, 10, has 91")
     # Here the middle value is 0 and the average is 10: squares are about the average.
-    yes_or_no(0, 1, [0, 1, 2], [0, 0, 30], want=False, why="the line has a loss of about 280.67, and guessing the average, 10, has 200")
+    yes_or_no(0, 1, [0, 1, 2], [0, 0, 30], want=False, why="the line has a loss of 281, and guessing the average, 10, has 200")
+    yes_or_no(0, 12, [0, 1, 2], [0, 0, 30], want=False,
+              why="the line has a loss of 204, and guessing the average, 10, has 200. Halfway between the lowest and the highest is not the average")
+    yes_or_no(1, 7, [0, 1, 2], [1, 3, 5], want=False,
+              why="the line has a loss of about 25.67, and guessing 3 has about 2.67. The guess is the average of ys, and not of the predictions")
+    yes_or_no(0, 1.4, [0, 1], [1, 2], want=False,
+              why="the line has a loss of 0.26, and guessing the average, 1.5, has 0.25. That guess is a flat line: its slope is 0, its height is the average, and nothing is rounded")
 
-    src = body(ex.better_than_average)
+    yes_or_no(0.1, 1.45, [0, 1], [1, 2], want=True,
+              why="the line has a loss of 0.2025, and guessing the average, 1.5, has 0.25. A little lower is lower too")
+
+    src = body("better_than_average")
     assert "np." not in src and "numpy" not in src, "plain Python here, no numpy"

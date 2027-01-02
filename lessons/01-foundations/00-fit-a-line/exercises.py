@@ -6,7 +6,9 @@ Read the lesson first. Then write every function below and run:
     progress 1.0
 
 Rules the tests enforce:
-  - Plain Python, with no numpy. Lesson 1.1 brings numpy in.
+  - Plain Python, with no numpy. That is a library for fast maths, and lesson
+    1.1 brings it in.
+  - The lists you are given stay as they are. Put your numbers in a new list.
 
 Every function here is about a straight line and some points. The line is two
 numbers:
@@ -75,7 +77,7 @@ def loss(slope: float, height: float, xs: list[float], ys: list[float]) -> float
     In the first example the line is flat at 2, so the errors are -3 and -1.
     Their squares are 9 and 1, and the average of those is 5.
 
-    Raise ValueError if there are no points. Nothing has no average.
+    Raise ValueError if there are no points. An empty list has no average.
     """
     raise NotImplementedError("exercise 4")
 
@@ -102,9 +104,10 @@ def better_slope(slope: float, height: float, xs: list[float], ys: list[float], 
 def fit_slope(slope: float, height: float, xs: list[float], ys: list[float], step: float) -> float:
     """EXERCISE 6 — keep moving until nothing helps.
 
-    Start from the slope you were given, and make the move of exercise 5 again
-    and again. Stop when a move leaves the slope where it was, and return it.
-    Nobody knows beforehand how many moves that takes.
+    Search from the slope you were given, with the move of exercise 5, for as
+    long as moving helps. Return the slope where the search ends, which is one
+    that exercise 5 would not move from. Nobody knows beforehand how many moves
+    that takes.
 
         fit_slope(0, -2, [0, 1, 3], [-1, 0, 8], 1)     ->  3
         fit_slope(10, -2, [0, 1, 3], [-1, 0, 8], 1)    ->  3
@@ -148,10 +151,11 @@ def _demo() -> None:
     middle = 414.04                       # the average of ys, to two decimals
 
     needed = [
-        ("predict", lambda: predict(0, middle, 1)),
-        ("loss", lambda: loss(0, middle, xs, ys)),
-        ("fit_slope", lambda: fit_slope(0, middle, xs, ys, 1)),
-        ("better_than_average", lambda: better_than_average(1, middle, xs, ys)),
+        ("predict", lambda: predict(1, 0, 1)),
+        ("predict_all", lambda: predict_all(1, 0, [1])),
+        ("loss", lambda: loss(1, 0, [1], [1])),
+        ("fit_slope", lambda: fit_slope(1, 0, [1], [1], 1)),
+        ("better_than_average", lambda: better_than_average(1, 0, [1], [1])),
     ]
     missing = []
     for name, call in needed:
@@ -166,8 +170,8 @@ def _demo() -> None:
 
     slope = fit_slope(0, middle, xs, ys, 1 / 64)
     print("\n  carbon dioxide at Mauna Loa, every second year from 2015 to 2025\n")
-    for i, x in enumerate(xs):
-        print(f"    {2020 + x}   measured {ys[i]:.2f}   your line says {predict(slope, middle, x):.2f}")
+    for x, real, said in zip(xs, ys, predict_all(slope, middle, xs), strict=True):
+        print(f"    {2020 + x}   measured {real:.2f}   your line says {said:.2f}")
     print(f"\n  slope                 {slope:.2f} parts per million more each year")
     print(f"  loss of your line     {loss(slope, middle, xs, ys):.2f}")
     print(f"  better than average?  {better_than_average(slope, middle, xs, ys)}")

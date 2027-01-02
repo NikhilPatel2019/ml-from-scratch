@@ -5,9 +5,10 @@ In the exercises the height of the line was given to you, and the search stopped
 as close as its step allowed. With real measurements nobody hands you the height,
 and half a step can be a lot.
 
-Here you take both away. The first function gets closer every time the search
-stops. The second needs nothing but the points, and works on real years, where a
-search that turns the line around year 0 is stuck at once.
+Here you take both away. The first function searches again with half the step
+every time the search stops, so it ends as close as you like. The second needs
+nothing but the points, and works on real years, where a search that turns the
+line around year 0 is stuck at once.
 
 Run:
 
@@ -39,8 +40,14 @@ def closer_slope(slope: float, height: float, xs: list[float], ys: list[float],
 def fit_line(xs: list[float], ys: list[float]) -> tuple[float, float]:
     """STRETCH 2 — the best line, from nothing but the points.
 
-    Return two numbers: the slope, and the height at zero. They have to be
-    good to about two decimals for the slope.
+    Return two numbers, the slope and the height at zero. A function gives two
+    numbers back with a comma between them, as in `return a, b`.
+
+        fit_line([0, 2, 3, 5, 6, 8], [4, 6, 10, 12, 13, 21])  ->  about (2, 3)
+
+    The slope has to be right to within 0.01, and here the height to within
+    0.05. On the real years the height at zero is two thousand years away, so
+    there the loss is checked in its place.
 
     Part 4 of the lesson has everything you need: where to turn the line, and
     what its height is there. Two questions are left for you.
@@ -60,6 +67,7 @@ def fit_line(xs: list[float], ys: list[float]) -> tuple[float, float]:
 
 YEARS = [2015, 2017, 2019, 2021, 2023, 2025]
 CO2 = [401.01, 406.76, 411.65, 416.41, 421.08, 427.35]      # NOAA, parts per million at Mauna Loa
+VERDICT = {True: "good", False: "not there yet"}
 
 
 def main() -> None:
@@ -70,15 +78,17 @@ def main() -> None:
         print("\n  This needs your exercises 1 to 6. See where you are with:  progress 1.0\n")
         return
 
-    try:
-        got = closer_slope(0, -2, [0, 1, 3], [-1, 0, 8], 1, 0.001)
-    except NotImplementedError:
-        print("\n  closer_slope is still to write.\n")
-        return
-    good = got is not None and abs(got - 3.2) < 0.001
-    print(f"\n  closer_slope gives {got}, and the best slope for that height is 3.2: {'good' if good else 'not there yet'}")
-    if not good:
-        return
+    print()
+    for smallest, want in ((1, 3), (0.25, 3.25), (0.001, 3.2)):
+        try:
+            got = closer_slope(0, -2, [0, 1, 3], [-1, 0, 8], 1, smallest)
+        except NotImplementedError:
+            print("  closer_slope is still to write.\n")
+            return
+        good = got is not None and abs(got - want) < 0.001
+        print(f"  closer_slope, down to steps of {smallest}: {got}. It should be {'close to ' * (want == 3.2)}{want}: {VERDICT[good]}")
+        if not good:
+            return
 
     try:
         plant = fit_line([0, 2, 3, 5, 6, 8], [4, 6, 10, 12, 13, 21])
@@ -87,13 +97,19 @@ def main() -> None:
         print("  fit_line is still to write.\n")
         return
     good = plant is not None and abs(plant[0] - 2) < 0.01 and abs(plant[1] - 3) < 0.05
-    print(f"  the plant: {plant}, and the best line has slope 2 and height 3: {'good' if good else 'not there yet'}")
+    print(f"  fit_line, the plant: {plant}. The best line has slope 2 and height 3: {VERDICT[good]}")
     if not good:
         return
 
     slope, height = air
-    print(f"\n  The air, on the real years: slope {slope:.2f}, height at zero {height:.0f}")
-    print(f"  its loss is {loss(slope, height, YEARS, CO2):.2f}")
+    left = loss(slope, height, YEARS, CO2)
+    good = abs(slope - 2.563) < 0.01 and left < 0.17
+    print(f"\n  fit_line, the air on the real years: slope {slope:.2f}, height at zero {height:.0f}, loss {left:.2f}")
+    print(f"  The best line has slope 2.56 and a loss of 0.16: {VERDICT[good]}")
+    if not good:
+        print("  A slope near 0 means that the search was stuck at once: where does it turn the line?\n"
+              if abs(slope) < 1 else "")
+        return
     print("\n  Two things to explain in notes.md:")
     print("    1. The height at zero is the prediction for the year 0. Why is it nonsense,")
     print("       and why does that not hurt the line between 2015 and 2025?")

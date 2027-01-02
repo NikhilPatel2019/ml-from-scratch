@@ -6,8 +6,8 @@ One short film is enough for this lesson. The exercises teach more than a second
 
 - [ ] **StatQuest, "The Main Ideas of Fitting a Line to Data"** (~9 min)
       https://www.youtube.com/watch?v=PaFPbb66DxQ
-      The same subject, told by somebody else, with other points. He says "residual" where this
-      lesson says "error".
+      The same subject, told by somebody else, with other points. Many people say "residual" where
+      this lesson says "error".
 
 ## After the exercises pass
 
@@ -24,7 +24,8 @@ One short film is enough for this lesson. The exercises teach more than a second
 ## While you work
 
 - **The Python tutorial, chapter 4:** https://docs.python.org/3/tutorial/controlflow.html
-  Loops, `if` and functions. Look things up in it. There is no need to read it from start to end.
+  Loops with `for`, then `if` and functions. `while` is at the end of chapter 3. Look things up in
+  it. There is no need to read it from start to end.
 
 ## Not yet
 

@@ -4,10 +4,11 @@
 
 <!-- Each line goes beside the function it names, on the page. -->
 <ul hidden>
-  <li data-for="predict"><strong>The order matters.</strong> The slope comes first, then the height, then <i>x</i>. Mixed up, they still give a number, and it is the wrong one.</li>
+  <li data-for="predict"><strong>The order matters.</strong> The slope comes first, and then the height. Change their places, and you still get a number. It is the wrong one.</li>
   <li data-for="predict"><strong><i>x</i> can be below zero.</strong> To the left of 0 a rising line is lower than its height at zero.</li>
-  <li data-for="predict_all"><strong>The list you were given stays as it was.</strong> The predictions go into a new list.</li>
+  <li data-for="predict_all"><strong>The list you were given stays as it was.</strong> The predictions go into a new list. That holds for every exercise here.</li>
   <li data-for="errors"><strong>The sign is part of the answer.</strong> Too high and too low are different errors.</li>
+  <li data-for="errors"><strong>Two points can have the same <i>x</i>.</strong> Two plants of the same age do not have the same height.</li>
   <li data-for="errors"><strong>Lists of different lengths are refused.</strong> They must raise a <code>ValueError</code>, and no point may go missing without a word.</li>
   <li data-for="loss"><strong>A wrong answer tells you which mistake it is.</strong> The tests know the total, the average of the errors, the average size, and a few more.</li>
   <li data-for="loss"><strong>No points is an error.</strong> An empty list must raise a <code>ValueError</code>.</li>

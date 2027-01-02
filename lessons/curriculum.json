@@ -30,7 +30,8 @@
             "prediction",
             "squared error",
             "parameter",
-            "loss"
+            "loss",
+            "baseline"
           ],
           "needs": [],
           "used_for": "every lesson after it: a model, a loss, and a way to lower it"
@@ -401,11 +402,11 @@
           ],
           "teaches": [
             "training set",
-            "test set",
-            "baseline"
+            "test set"
           ],
           "needs": [
             "model",
+            "baseline",
             "squared error",
             "gradient descent",
             "sampling",

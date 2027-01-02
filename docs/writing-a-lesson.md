@@ -61,7 +61,18 @@ Every item here has already gone wrong once in this repository.
   the docstring's own example gave √18.
 - **Source checks go through `body()`.** Never search raw `inspect.getsource`
   for a banned word — the docstring that states the rule contains it. Copy
-  `body()` from `lessons/01-foundations/03-matrices/test_exercises.py`.
+  `body()` from `lessons/01-foundations/00-fit-a-line/test_exercises.py`. It also
+  looks at the helpers and imports that an exercise uses, so `from numpy import
+  mean` at the top of the file is found.
+- **Choose numbers that tell two mistakes apart.** In 1.0 the first tests used
+  whole numbers only, no x twice, no search that went below zero, and one step
+  size in one direction. About 50 of 174 wrong answers passed them. For each
+  exercise have a fraction, a repeated value, a negative number, and a case from
+  each side, and check that no two likely mistakes give the same result.
+- **Call every exercise through one helper.** `call()` in 1.0 hands over a copy of
+  the lists, says so when an exercise changes them, and stops a loop that never
+  ends. Without it, an `errors` that overwrote its input passed its own test, and
+  the right code in the four exercises after it was marked wrong.
 - **Run every claim about library behaviour before writing it down.** "norm
   rescales to avoid overflow" and "np.array accepts ragged lists" both
   shipped, and both were false on the installed numpy. The same goes for any

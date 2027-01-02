@@ -725,7 +725,7 @@ math { font-size: 1.08em; }
 .lossmap .cell:hover rect { stroke: var(--ink-3); }
 .lossmap .here { fill: none; stroke: var(--active); stroke-width: 3; pointer-events: none; }
 .lossmap .was rect { stroke: var(--active); stroke-width: 1.5; }
-.pill:disabled { opacity: .5; cursor: default; }
+.pill[aria-disabled="true"] { opacity: .5; cursor: default; }
 
 /* Pythagoras, in tiles */
 .tiles-wrap { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 22px; align-items: center; }

@@ -1541,7 +1541,7 @@ var Widgets = (function () {
   function lineLoss(m, c) {
     return lineErrors(m, c).reduce(function (sum, e) { return sum + e * e; }, 0) / PLANT.length;
   }
-  function short(n) { return signed(Number(n.toFixed(2)) || 0); }
+  function short(n, places) { return signed(Number(n.toFixed(places || 2)) || 0); }
   function plus(n) { return (n < 0 ? " − " : " + ") + short(Math.abs(n)); }
   function lineName(m, c) {
     if (!m) return "y = " + short(c);
@@ -1549,9 +1549,9 @@ var Widgets = (function () {
   }
 
   /* The grid with the six points on it. Across is the week, and up is the height in centimetres. */
-  function plantPlot(label) {
+  function plantPlot(label, handles) {
     var W = 356, H = 322, OX = 34, OY = 282, UX = 35, UY = 10.6, LEFT = 0, RIGHT = 8.5, TOP = 24;
-    var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": label });
+    var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: handles ? "group" : "img", "aria-label": label });
     function px(x) { return OX + x * UX; }
     function py(y) { return OY - y * UY; }
     function write(x, y, text, anchor) {
@@ -1643,10 +1643,10 @@ var Widgets = (function () {
 
   /* ---- a line you can move and turn, with or without its errors ---- */
   function lineLab(mount, scored) {
-    var m = 0.5, mid = 8;
+    var m = 0.5, mid = 8, wished = m;             /* the slope asked for, when there is room for it */
     var f = frame(scored ? "How wrong is your line?" : "Put the line where you think it belongs", "drag the middle to move it, and the end to turn it");
     var plot = plantPlot(scored ? "Six points, a line you can move, and the square of every error."
-      : "Six points and a line you can move. A dashed line shows what it says for week 4.");
+      : "Six points and a line you can move. A dashed line shows what it says for week 4.", true);
     var line = plot.line("ln-a"), marks = [], guide = null;
     if (scored) {
       PLANT.forEach(function () {
@@ -1670,7 +1670,7 @@ var Widgets = (function () {
       roLoss = readoutIn(side, "loss: total ÷ 6", true);
       var row = el("div", "ctrls");
       [["Line A", 1, 11], ["Line B", 2, 11], ["Flat at 11", 0, 11]].forEach(function (o) {
-        pillIn(row, o[0], function () { m = o[1]; mid = o[2]; draw(); });
+        pillIn(row, o[0], function () { m = wished = o[1]; mid = o[2]; draw(); });
       });
       f.body.appendChild(row);
       foot(f.root, [b("Try this: "), "before you press Line B, get the loss below 3 by hand. Then press “Flat at 11”, and compare the total of its errors with its loss."]);
@@ -1679,6 +1679,7 @@ var Widgets = (function () {
       roPlain = readoutIn(side, "what it says for week 4", true);
       foot(f.root, [b("Try this: "), "turn the line, and watch the height at zero. It changes too, because the line turns around its middle and not around week 0."]);
     }
+    [roLine, scored ? roLoss : roPlain].forEach(function (ro) { ro.setAttribute("aria-live", "polite"); });
     if (scored) twoColumnsFirst(f, plot.root, side); else twoColumns(f, plot.root, side);
 
     function draw() {
@@ -1701,16 +1702,17 @@ var Widgets = (function () {
         sq.setAttribute("x", left ? x - size : x); sq.setAttribute("y", ends[0]);
         sq.setAttribute("width", size); sq.setAttribute("height", size);
         bar.setAttribute("x1", x); bar.setAttribute("x2", x); bar.setAttribute("y1", ends[0]); bar.setAttribute("y2", ends[1]);
-        cells[i][0].textContent = String(p[0]); cells[i][1].textContent = short(e); cells[i][2].textContent = short(e * e);
+        cells[i][0].textContent = String(p[0]); cells[i][1].textContent = short(e); cells[i][2].textContent = short(e * e, 4);
       });
       total[1].textContent = short(errors.reduce(function (s, e) { return s + e; }, 0));
-      total[2].textContent = short(errors.reduce(function (s, e) { return s + e * e; }, 0));
+      total[2].textContent = short(errors.reduce(function (s, e) { return s + e * e; }, 0), 4);
       roLoss.textContent = short(lineLoss(m, c));
     }
     function within(n, lo, hi, to) { return Math.max(lo, Math.min(hi, Math.round(n * to) / to)); }
     /* The end that turns the line has to stay in the picture. */
-    function turnTo(n) { m = within(n, Math.ceil(-mid / 3 * 4) / 4, Math.floor((plot.top - mid) / 3 * 4) / 4, 4); draw(); }
-    function moveTo(n) { mid = within(n, 0, 22, 2); turnTo(m); }
+    function fits(n) { return within(n, Math.ceil(-mid / 3 * 4) / 4, Math.floor((plot.top - mid) / 3 * 4) / 4, 4); }
+    function turnTo(n) { m = wished = fits(n); draw(); }
+    function moveTo(n) { mid = within(n, 0, 22, 2); m = fits(wished); draw(); }
     dragOn(plot.root, mover, plot.W, function (x, y) { moveTo(plot.toY(y)); }, function (dx, dy) { moveTo(mid + (dy || dx) / 2); });
     dragOn(plot.root, turner, plot.W, function (x, y) { turnTo((plot.toY(y) - mid) / 3); }, function (dx, dy) { turnTo(m + (dy || dx) / 4); });
     draw();
@@ -1761,7 +1763,7 @@ var Widgets = (function () {
     twoColumns(f, plot.root, side);
 
     var ctrls = el("div", "ctrls");
-    var go = pillIn(ctrls, "Make the move", function () { var n = next(); if (n !== m) { m = n; draw(true); } });
+    var go = pillIn(ctrls, "Make the move", function () { var n = next(); if (n !== m) { m = n; draw(true); } });      /* when it has stopped, nothing happens */
     pillIn(ctrls, "Start again", function () { begin(); });
     f.body.appendChild(ctrls);
     function choice(label, values, now, act) {
@@ -1800,7 +1802,7 @@ var Widgets = (function () {
       var path = [];
       for (var q = -1; q <= 5.001; q += 0.05) if (lineLoss(q, c) <= CAP) path.push(cx(q).toFixed(1) + "," + cy(lineLoss(q, c)).toFixed(1));
       curve.setAttribute("points", stopped ? path.join(" ") : "");
-      go.disabled = stopped;
+      go.setAttribute("aria-disabled", stopped);
       say.textContent = (moved ? "The line is now " : "The line is ") + lineName(m, c) + ". " + (stopped
         ? "Neither side has a lower loss, so the search stops. The dashed curve is the loss of every slope, also the ones it never tried."
         : "The lowest of the three losses is " + short(tried[to]) + ", a step " + (to > m ? "higher." : "lower."));
@@ -1814,8 +1816,7 @@ var Widgets = (function () {
     var middle = false, COLS = 5, ROWS = 13, CW = 56, CH = 21, OX = 42, OY = 40, at, path, turn, atStart;
     var f = frame("A map of the loss", "every square is one line");
     var W = OX + COLS * CW + 4, H = OY + ROWS * CH + 6;
-    var map = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", class: "lossmap",
-      "aria-label": "A table of losses. Across is the slope from 0 to 4, and up is the height of the line. Two lines have the lowest losses in their own neighbourhood." });
+    var map = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "group", class: "lossmap", tabindex: "0" });
     var across = svg("text", { x: OX, y: 12, class: "g-name" }), cells = [];
     map.appendChild(across);
     for (var col = 0; col < COLS; col++) {
@@ -1852,17 +1853,19 @@ var Widgets = (function () {
       return pillIn(row2, o[0], function () { middle = o[1]; begin(); });
     });
     f.body.appendChild(row2);
-    foot(f.root, [b("Try this: "), "take steps until it stops, and look for a lower number on the map. Then measure the height at week 4, and do it again. You can also press any square to start there."]);
+    foot(f.root, [b("Try this: "), "take steps until it stops, and look for a lower number on the map. Then measure the height at week 4, and do it again. You can also press any square to start there, or walk over the map with the arrow keys."]);
 
     function top() { return middle ? 17 : 11; }
     function height(row) { return top() - row; }
     function zero(m, h) { return middle ? h - MID * m : h; }          /* the height at week 0 */
     function lossAt(p) { return lineLoss(p.m, zero(p.m, p.h)); }
     /* They take turns: one step of the slope if it helps, then one step of the height if it helps. */
-    function tries(key) { return [-1, 1].map(function (d) { var p = { m: at.m, h: at.h }; p[key] += d; return p; }); }
-    function helps(key) {
-      return tries(key).filter(function (p) { return lossAt(p) < lossAt(at) - 1e-9; }).sort(function (p, q) { return lossAt(p) - lossAt(q); })[0];
+    function tries(key, from) { return [-1, 1].map(function (d) { var p = { m: from.m, h: from.h }; p[key] += d; return p; }); }
+    function helps(key, from) {
+      from = from || at;
+      return tries(key, from).filter(function (p) { return lossAt(p) < lossAt(from) - 1e-9; }).sort(function (p, q) { return lossAt(p) - lossAt(q); })[0];
     }
+    function told(p) { return lineName(p.m, zero(p.m, p.h)) + " with a loss of " + short(lossAt(p)); }
     function move() {
       var order = turn ? ["h", "m"] : ["m", "h"], to = helps(order[0]), key = order[0];
       if (!to) { to = helps(order[1]); key = order[1]; }
@@ -1874,6 +1877,9 @@ var Widgets = (function () {
     function centre(p) { return [OX + (p.m + 0.5) * CW, OY + (top() - p.h + 0.5) * CH]; }
     function draw() {
       across.textContent = "slope across, height at week " + (middle ? MID : 0) + " down the side";
+      var lows = cells.map(function (c) { return { m: c.col, h: height(c.row) }; }).filter(function (p) { return !helps("m", p) && !helps("h", p); });
+      map.setAttribute("aria-label", "A table with the loss of every line. Across is the slope, from 0 to 4, and down the side is the height at week " + (middle ? MID : 0) +
+        ". A single step cannot make these any lower: " + lows.map(told).join(", ") + ". Use the arrow keys to start from another square.");
       pills.forEach(function (p, i) { p.classList.toggle("on", middle === !!i); p.setAttribute("aria-pressed", middle === !!i ? "true" : "false"); });
       names.forEach(function (n, r) { n.textContent = signed(height(r)); });
       cells.forEach(function (c) {
@@ -1887,13 +1893,20 @@ var Widgets = (function () {
       var c = zero(at.m, at.h), loss = lossAt(at), stuck = !helps("m") && !helps("h");
       plot.put(line, at.m, c);
       roLine.textContent = lineName(at.m, c); roLoss.textContent = short(loss);
-      go.disabled = stuck;
-      var around = tries("m").concat(tries("h")).map(function (p) { return short(lossAt(p)); });
-      say.textContent = !stuck ? "Losses so far: " + path.map(function (p) { return short(lossAt(p)); }).join(", ") + "."
+      go.setAttribute("aria-disabled", stuck);
+      var around = tries("m", at).concat(tries("h", at)).map(function (p) { return short(lossAt(p)); });
+      say.textContent = !stuck ? (path.length > 1 ? "Losses so far: " + path.map(function (p) { return short(lossAt(p)); }).join(", ") + "."
+        : "You start from " + told(at) + ".")
         : "It stops. A step in slope gives " + around[0] + " or " + around[1] + ", and a step in height gives " + around[2] + " or " + around[3] + ". " +
           (loss > 2 ? "All four are worse, and still this is not the best line." : "This is the best line there is.");
     }
     cells.forEach(function (c) { c.node.addEventListener("click", function () { begin({ m: c.col, h: height(c.row) }); }); });
+    map.addEventListener("keydown", function (evt) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[evt.key];
+      if (!d) return;
+      evt.preventDefault();
+      begin({ m: Math.max(0, Math.min(COLS - 1, at.m + d[0])), h: Math.max(top() - ROWS + 1, Math.min(top(), at.h + d[1])) });
+    });
     begin();
     mount.appendChild(f.root);
   }

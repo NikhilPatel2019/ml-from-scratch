@@ -1,6 +1,6 @@
 # 1.0 — Fit a line by hand
 
-**Phase 1 · Foundations** · no prerequisites · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
+**Phase 1 · Foundations** · basic school maths · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
 
 This is the same lesson as the
 [page on the site](https://nikhilpatel2019.github.io/ml-from-scratch/#1.0), without the pictures you can
@@ -67,9 +67,9 @@ you can check.
 > A **parameter** is a number inside a model that can be changed. This model has two, *m* and *b*.
 > Each choice of the two is a different line.
 
-In machine learning, “learning” means finding good values for the parameters by using examples.
-Nobody types the 2 and the 3 in. The program finds them from the six points, and this lesson shows
-how.
+In machine learning, “learning” usually means finding good values for the parameters by using
+examples. Nobody types the 2 and the 3 in. The program finds them from the six points, and this
+lesson shows how.
 
 **Try it on paper.** Draw the six points on squared paper, and lay a ruler where you think the line
 belongs. Read off its height in week 0, and how much it goes up in one week. Those two numbers are
@@ -171,8 +171,8 @@ line is too high as much as it is too low.
 > ```
 >
 > *n* is the number of points. $`e_1`$, said “*e* one”, is the error at the first point, $`e_2`$ at
-> the second, and so on. The small 2 above means that the error is multiplied by itself. Books call
-> this the **mean squared error**, or MSE.
+> the second, and so on. The small 2 above means that the error is multiplied by itself. “Mean” is
+> another word for average, and books call this the **mean squared error**, or MSE.
 
 > **Example**
 >
@@ -218,7 +218,7 @@ You cannot tell from the 2 alone. Ask two questions:
    error is 100 times smaller. The loss becomes 0.0002, for the same line and the same plant.
 2. **What does a simple guess get?** The line that always says 11, the average, never looks at the
    week. Its squares are 49, 25, 1, 1, 4 and 100. They add up to 180, so its loss is 180 ÷ 6 = 30.
-   Against 30, a loss of 2 is good.
+   Against 30, a loss of 2 is good. A simple guess that you compare with is called a **baseline**.
 
 A loss of 0 is not the goal. It would need a line through all six points, and there is none. The
 plant did not grow in a straight line, and the line leaves out the rest. [Part
@@ -268,7 +268,7 @@ plant did not grow in a straight line, and the line leaves out the rest. [Part
    <details><summary>Working</summary>
 
    Ask what it is measured in, and what loss the average has on the same data. If the average has 400,
-   then 5 is very good. If the average has 4, the model is worse than not looking at all.
+   then 5 is very good. If the average has 4, the model is worse than always saying the average.
 
    </details>
 
@@ -303,8 +303,8 @@ To check one of them, take slope 1. The line says 3, 5, 6, 8, 9 and 11, and the 
 **Try it on paper.** Do the first row of the table yourself: work out the loss for the slopes −1, 0
 and 1, and compare.
 
-If the two losses are equal, stay where you are. Equal is not better, and a search that moves for it
-can go back and forth for ever.
+If a step higher or lower has the same loss as the line you have, stay where you are. Equal is not
+better, and a search that moves for it can go back and forth for ever.
 
 ### Why it stops in the right place
 
@@ -315,10 +315,10 @@ Here is the loss for more slopes, with the height at zero still at 3:
 | Loss | 94 | 25 | 7.75 | 2 | 7.75 | 25 | 94 |
 
 The losses go down to one lowest place and up again on the other side. Drawn as a picture they make
-a U. Away from the lowest place, one side is always downhill, so the search keeps moving. When both
-sides are uphill, it is at the bottom, to within half a step.
+a U. As long as you are more than half a step from the lowest place, one side is lower, and the
+search keeps moving. When neither side is lower, you are at the bottom, to within half a step.
 
-<details><summary>The proof: why it is always a U</summary>
+<details><summary>The proof: why it is a U</summary>
 
 Look at the point in week 8. With slope *m* the line says 8*m* + 3 there, and the plant was 21, so
 the error is 8*m* − 18. Its square is 0 at *m* = 2.25, and grows on both sides, faster and faster.
@@ -326,11 +326,19 @@ That is a U. Every other point gives a U of its own, except week 0, which does n
 slope and always adds 1.
 
 To take the average, multiply each square out and collect the parts. For these six points and the
-height 3 the result is
+height 3 that gives
+
+```math
+\text{loss} = 23 m^2 - 92 m + 94
+```
+
+which is the same as
 
 ```math
 \text{loss} = 2 + 23 (m - 2)^2
 ```
+
+because (*m* − 2)² is *m*² − 4*m* + 4, and 23 of those are 23*m*² − 92*m* + 92. The 2 makes it 94.
 
 The 23 is the average of the squared weeks: (0 + 4 + 9 + 25 + 36 + 64) ÷ 6 = 23. Check it with slope
 1: 2 + 23 × 1 = 25, as in the table. And with slope 0: 2 + 23 × 4 = 94.
@@ -387,12 +395,13 @@ A common answer is to start with large steps, and to halve them each time the se
 
    </details>
 
-4. A search with steps of 1 stops at slope 4. Between which two slopes is the best slope for this
-   height?
+4. A search with steps of 1 stops at slope 4. The best slope for this height may be another one. How
+   far from 4 can it be, at most?
 
    <details><summary>Working</summary>
 
-   It is at most half a step away: between 3.5 and 4.5.
+   Half a step: it is somewhere between 3.5 and 4.5. Further away than that, a neighbour of 4 would be
+   closer to it, and lower.
 
    </details>
 
@@ -401,8 +410,8 @@ A common answer is to start with large steps, and to halve them each time the se
 ### Where the search gets stuck
 
 The height 3 was a gift, and with real data nobody hands it over. So let the program change both
-numbers, one step at a time. It takes turns: one step of the slope if that helps, then one step of
-the height if that helps, until neither does.
+numbers, in steps of 1. It takes turns: one step of the slope if that helps, then one step of the
+height if that helps, until neither does.
 
 A fair place to start is the flat line at the average, 11:
 
@@ -431,8 +440,8 @@ Here is a map of the loss. Every number in it is one line. Line A and Line B are
 | 1 | 130 | 45 | 6 | 13 | 66 |
 
 The map shows what is wrong. The low losses lie along a slanted valley, and the search can only go
-straight across or straight up and down. To get from Line A to something better, the slope has to go
-up by 1 and the height down by at least 2, in the same move.
+straight across or straight up and down. With steps of 1, the only way from Line A to something
+better is to raise the slope by 1 and lower the height by at least 2, in the same move.
 
 The reason is the place where the line turns. Raise the slope by 1 and keep the height in week 0,
 and the line goes up by 4 in week 4 and by 8 in week 8. It leaves the points behind. The two numbers
@@ -454,9 +463,7 @@ line by its slope *m* and by *h*, its height in week 4:
 > another way.
 
 Now a change of slope leaves the height in week 4 alone. Start from the same flat line, and the
-losses are 30, 9 and 2. Two moves, and it is there. Look at the map again with the height in week 4:
-the valley stands up straight, and every way down leads to the same place. We tried 741 different
-starting lines with steps of 1, and all of them arrive.
+losses are 30, 9 and 2. Two moves, and it is there.
 
 Here is the same map, with the height measured in week 4:
 
@@ -466,11 +473,14 @@ Here is the same map, with the height measured in week 4:
 | 14 | 39 | 18 | 11 | 18 | 39 |
 | 13 | 34 | 13 | 6 | 13 | 34 |
 | 12 | 31 | 10 | 3 | 10 | 31 |
-| 11 | 30 | 9 | **2** | 9 | 30 |
+| 11 | 30 | **9** | **2** | 9 | 30 |
 | 10 | 31 | 10 | 3 | 10 | 31 |
 | 9 | 34 | 13 | 6 | 13 | 34 |
 | 8 | 39 | 18 | 11 | 18 | 39 |
 | 7 | 46 | 25 | 18 | 25 | 46 |
+
+The valley stands up straight, and every way down leads to the same place. We tried 741 starting
+lines with whole numbers, and all of them arrive.
 
 > **Fact**
 >
@@ -512,10 +522,6 @@ One part of this is true for any set of points: **the best line always goes thro
 point**, here week 4 and 11 cm. So nobody has to search for the height in the middle. It is the
 average of the real values.
 
-The idea is older than computers. In 1760 Roger Boscovich showed how to find a line for five
-measurements of the Earth by turning it around their centre. He added up the sizes of the errors and
-not their squares. Squares were published 45 years later, by Adrien-Marie Legendre.
-
 > **Common mistake: expecting smaller steps to cure it**
 >
 > They help, and they do not cure it. From the flat line, the first search stops at a loss of 9 with
@@ -523,13 +529,17 @@ not their squares. Squares were published 45 years later, by Adrien-Marie Legend
 > 2.44, 2.11, 2.03, closer and closer to 2. Turning the line around its middle gets there in two
 > moves.
 
+The idea is older than computers. In 1760 Roger Boscovich showed how to find a line for five
+measurements of the Earth by turning it around their centre. He added up the sizes of the errors and
+not their squares. Squares were published 45 years later, by Adrien-Marie Legendre.
+
 **Practice**
 
-1. A line has slope 3, and it is at 10 when *x* is 4. What is its height at zero?
+1. A line has slope 4, and it is at 9 when *x* is 3. What is its height at zero?
 
    <details><summary>Working</summary>
 
-   Four steps to the left take away 4 × 3 = 12, and 10 − 12 = −2.
+   Three steps to the left take away 3 × 4 = 12, and 9 − 12 = −3.
 
    </details>
 
@@ -567,9 +577,10 @@ line around its middle, the years are counted from 2020.
 | Years from 2020 | −5 | −3 | −1 | 1 | 3 | 5 |
 | Measured | 401.01 | 406.76 | 411.65 | 416.41 | 421.08 | 427.35 |
 
-The average is 414.04, so that is the height in the middle. The same search finds a slope of 2.56.
-The loss of that line is 0.16, against 76.80 for somebody who always says 414.04. And here the slope
-is a fact about the world: in these years the air gained about 2.56 parts per million every year.
+The average is 414.04, so that is the height in the middle. The same search, with small steps, finds
+a slope of 2.56. The loss of that line is 0.16, against 76.80 for somebody who always says 414.04.
+And here the slope says something about the world: in these years carbon dioxide went up by roughly
+2.6 parts per million a year.
 
 For 2026, six years from the middle, the line says 414.04 + 2.56 × 6 = 429.40. That measurement was
 not out yet when this page was written, on 2 January 2027. [Look it
@@ -584,8 +595,8 @@ low. Its loss was tiny, and it knew nothing about 1960, when carbon dioxide rose
 > **Common mistake: using a line far away from its points**
 >
 > A low loss says that the line fits the points it was given. It says nothing about places without
-> points. Line B gives the plant a height of −1 cm two weeks before it was planted, and 1,043 cm after
-> ten years, which is week 520.
+> points. Line B gives the plant a height of −1 cm two weeks before the first measurement, and 1,043
+> cm after ten years, which is week 520.
 
 A line that fits also does not say what causes what. If *y* = 2*x* fits some points exactly, then
 *x* = *y* ÷ 2 fits them exactly too. The points cannot tell you which of the two comes first.
@@ -598,18 +609,20 @@ not keep the six points and does not look anything up. Slope 2 and height 3 are 
 
 ### From two parameters to billions
 
-A large language model works with the same loop that you have seen: predict, measure the loss,
-change the parameters, and do it again. Four things are different:
+A large language model is the kind of program behind a chatbot. It is trained with the same loop
+that you have seen: predict, measure the loss, change the parameters, and do it again. This is what
+is different:
 
 |  | The line | A large language model |
 |---|---|---|
 | **Parameters** | 2 | 175 billion in GPT-3, from 2020, and more in some later models |
 | **It predicts** | a height | the next piece of a text |
 | **The loss** | the average squared error | how surprised the model is by the piece that really came |
+| **It looks at** | all six points, every time | a small part of its text, and another part the next time |
 | **A move** | try both sides of one parameter | work out a direction for every parameter, and change all of them at once |
 
-Trying both sides cannot work there. It takes two losses for every parameter, so 175 billion of them
-need 350 billion losses for a single move. There is a far cheaper way: one run backwards through the
+Trying both sides cannot work there. It takes two losses for every parameter, so trying each of 175
+billion once takes 350 billion losses. There is a far cheaper way: one run backwards through the
 calculation tells, for every parameter at once, whether a little more or a little less of it lowers
 the loss. All of that costs less than working out the loss six times. Phase 1 builds the maths for
 it, and Phase 3 builds the program.
@@ -645,13 +658,24 @@ it, and Phase 3 builds the program.
 
    </details>
 
-## Part 6: In Python
+## Part 6: in Python
 
 ### The Python you need
 
-This is all the Python that the exercises use. If you have programmed in any language, most of it
+This is all the Python that the exercises need. If you have programmed in any language, most of it
 will look familiar. The examples are about other problems, so that the exercises are still yours to
 solve.
+
+**Sums** look as they do on paper, apart from two signs:
+
+```python
+7 - 2         # 5
+7 * 2         # 14     a star to multiply
+7 / 2         # 3.5    a slash to divide
+```
+
+Python skips everything after a `#`. It is a note for people, and here it says what the line gives.
+To see it on your own screen, put the line inside a print: `print(7 * 2)`.
 
 **A function** has a name, takes some values in, and gives one back with `return`:
 
@@ -719,7 +743,8 @@ print(cuts, ribbon)        # 4 6.25
 ```
 
 If nothing inside the loop changes the ribbon, it never ends. Press Ctrl and C to stop a program
-like that. The tests notice it by themselves, and tell you.
+like that. In an exercise you will not need to: the tests notice by themselves when a loop never
+ends, and tell you.
 
 A `return` leaves the function at once, also from the middle of a loop:
 
@@ -737,7 +762,8 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31
 
 ```python
 7 > 3         # True
-7 == 3        # False     two signs to ask, one sign to store
+7 == 3        # False    equal: two signs to ask, one sign to store
+7 != 3        # True     not equal
 ```
 
 **Powers** have two traps:
@@ -745,8 +771,51 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31
 | In Python | What it gives |
 |---|---|
 | 5 ** 2 | 25, which is 5 squared |
-| 5 ^ 2 | 7. This sign is not a power in Python, and there is no error to warn you. |
+| 5 ^ 2 | 7. This sign is not a power in Python, and with whole numbers there is no error to warn you. |
 | -5 ** 2 | −25, because the power comes before the minus. Written as `(-5) ** 2` it is 25. A variable that holds −5 is safe: `d ** 2` is 25. |
+
+**Practice**
+
+1. What is `n` when this loop is over?
+
+   ```python
+   n = 3
+   while n < 20:
+       n = n * 2
+   ```
+
+   <details><summary>Working</summary>
+
+   3, 6, 12, 24. At 24 the question “is it below 20?” has the answer no, and the loop ends.
+
+   </details>
+
+2. How many times does this loop go round?
+
+   ```python
+   for a, b in zip([1, 2, 3, 4], [5, 6]):
+       print(a, b)
+   ```
+
+   <details><summary>Working</summary>
+
+   Twice: 1 with 5, and 2 with 6. Nothing tells you about the 3 and the 4.
+
+   </details>
+
+3. What does `double(9)` give back? *18 / None / 9*
+
+   ```python
+   def double(n):
+       n * 2
+   ```
+
+   <details><summary>Working</summary>
+
+   There is no `return`, so it gives back `None`. This is one of the most common mistakes, and the
+   tests tell you when it happens.
+
+   </details>
 
 ### How to do an exercise
 
@@ -763,9 +832,11 @@ def predict(slope: float, height: float, x: float) -> float:
     raise NotImplementedError("exercise 1")
 ```
 
-The words after each colon, such as `float`, are notes for the reader: this one expects a number.
-Python does not check them. The text between the triple quotes says what the function must do, with
-examples. The last line holds the place for your code. Take it out, and write yours.
+The words after each colon, and after the arrow, are notes for the reader. This function expects
+three numbers, and gives one back. A `float` is a number that may have decimals, and `list[float]`
+is a list of them. Python does not check any of it. The text between the triple quotes says what the
+function must do. In its examples an arrow means “gives”. The last line holds the place for your
+code. Take it out, and write yours.
 
 Then run the tests in the terminal:
 
@@ -773,8 +844,8 @@ Then run the tests in the terminal:
 progress 1.0
 ```
 
-Every exercise gets one line. `TODO` means that it is not written yet. `PASS` means that it works.
-`FAIL` comes with the reason:
+Every exercise gets one line. `TODO` means that it is not written yet, or that it is waiting for one
+that is not. `PASS` means that it works. `FAIL` comes with the reason:
 
 ```
 [FAIL]  1  predict — what the line says for one x  — expected 10, got -5. The slope and the height have changed places
@@ -783,18 +854,20 @@ Every exercise gets one line. `TODO` means that it is not written yet. `PASS` me
 
 A failed test is information, and nobody gets through this course without plenty of them. Read what
 was expected and what came, and work the same case out on paper. To see what your function is doing,
-put a `print` inside it, or call it yourself at the end of the file. Write one function at a time,
-in order, because the later ones use the earlier ones.
+put a `print` inside it, or print what it gives, in a new line at the end of the file:
+`print(predict(2, 3, 4))`. Take that line out again afterwards. If it stops with an error, no test
+can run. Write one function at a time, in order, because the later ones use the earlier ones.
 
 ### Now write it
 
-1. Write the seven functions in [exercises.py](exercises.py). Each one says what goes in and what has
+1. Watch the short film in [watch.md](watch.md), if you like to hear it once more from somebody else.
+2. Write the seven functions in [exercises.py](exercises.py). Each one says what goes in and what has
    to come out.
-2. Run `progress 1.0` until all seven pass.
-3. Run `python lessons/01-foundations/00-fit-a-line/exercises.py`, and see what your own code makes
+3. Run `progress 1.0` until all seven pass.
+4. Run `python lessons/01-foundations/00-fit-a-line/exercises.py`, and see what your own code makes
    of the real measurements from Part 5.
-4. Watch what is listed in [watch.md](watch.md).
-5. Answer the questions in [notes.md](notes.md) in your own words.
+5. Answer the questions in [notes.md](notes.md) in your own words. The rest of [watch.md](watch.md) is for
+   after that.
 
 ### Check yourself
 

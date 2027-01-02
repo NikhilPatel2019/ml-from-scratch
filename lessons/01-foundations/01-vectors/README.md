@@ -1,6 +1,6 @@
 # 1.1 — Vectors and the dot product
 
-**Phase 1 · Foundations** · no prerequisites · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
+**Phase 1 · Foundations** · school maths and a little Python · [exercises](exercises.py) · [what to watch](watch.md) · [your notes](notes.md)
 
 This is the same lesson as the
 [page on the site](https://nikhilpatel2019.github.io/ml-from-scratch/#1.1), without the pictures you can
@@ -714,9 +714,9 @@ step at a time.
 
 ### The Python you need
 
-If you already program in another language, this section is most of the Python you need. It uses a
-different problem, so that the exercises are still yours to solve. Here is how many minutes each
-of four films lasts:
+If you already program in another language, this section is most of the Python you need. The first
+lines repeat lesson 1.0, and the rest is new. It uses a different problem, so that the exercises are
+still yours to solve. Here is how many minutes each of four films lasts:
 
 ```python
 minutes = [95, 130, 88, 142]    # a list

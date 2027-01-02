@@ -56,7 +56,7 @@
   <p>A <strong>parameter</strong> is a number inside a model that can be changed. This model has two, <i>m</i> and <i>b</i>. Each choice of the two is a different line.</p>
 </div>
 
-<p>In machine learning, “learning” means finding good values for the parameters by using examples. Nobody types the 2 and the 3 in. The program finds them from the six points, and this lesson shows how.</p>
+<p>In machine learning, “learning” usually means finding good values for the parameters by using examples. Nobody types the 2 and the 3 in. The program finds them from the six points, and this lesson shows how.</p>
 
 <div data-widget="lineplace"></div>
 
@@ -135,7 +135,7 @@
   <span class="lbl">Definition</span>
   <p>The <strong>loss</strong> is one number that says how wrong a model is on some examples. Lower is better. For a line, square every error and take the average:</p>
   <tex block>\text{loss} = \frac{e_1^2 + e_2^2 + \dots + e_n^2}{n}</tex>
-  <p><i>n</i> is the number of points. <tex>e_1</tex>, said “<i>e</i> one”, is the error at the first point, <tex>e_2</tex> at the second, and so on. The small 2 above means that the error is multiplied by itself. Books call this the <strong>mean squared error</strong>, or MSE.</p>
+  <p><i>n</i> is the number of points. <tex>e_1</tex>, said “<i>e</i> one”, is the error at the first point, <tex>e_2</tex> at the second, and so on. The small 2 above means that the error is multiplied by itself. “Mean” is another word for average, and books call this the <strong>mean squared error</strong>, or MSE.</p>
 </div>
 
 <div class="box">
@@ -176,7 +176,7 @@
 
 <ol>
   <li><strong>What is it measured in?</strong> The errors are in centimetres, so their squares are in square centimetres. A loss of 2 does not mean 2 cm off. Write the same heights in metres, and every error is 100 times smaller. The loss becomes 0.0002, for the same line and the same plant.</li>
-  <li><strong>What does a simple guess get?</strong> The line that always says 11, the average, never looks at the week. Its squares are 49, 25, 1, 1, 4 and 100. They add up to 180, so its loss is 180 ÷ 6 = 30. Against 30, a loss of 2 is good.</li>
+  <li><strong>What does a simple guess get?</strong> The line that always says 11, the average, never looks at the week. Its squares are 49, 25, 1, 1, 4 and 100. They add up to 180, so its loss is 180 ÷ 6 = 30. Against 30, a loss of 2 is good. A simple guess that you compare with is called a <strong>baseline</strong>.</li>
 </ol>
 
 <p>A loss of 0 is not the goal. It would need a line through all six points, and there is none. The plant did not grow in a straight line, and the line leaves out the rest. <a href="#1.0/4">Part 4</a> shows that 2 is the lowest loss that any line can have here.</p>
@@ -204,7 +204,7 @@
   </li>
   <li data-choices="Line P|Line Q|They are equally good" data-answer="2">
     <p>Ten points. Line P goes exactly through six of them, and has a loss of 8. Line Q touches none, and has a loss of 1.5. Which one fits the points better?</p>
-    <p data-if="1">It is exactly right six times. To have a loss of 8 it must be far off at the other four.</p>
+    <p data-if="1">It is exactly right six times. To have a loss of 8 it must be far off somewhere among the other four.</p>
     <p data-if="3">The loss compares them on the same ten points, and 1.5 is lower than 8.</p>
     <details><summary>Working</summary><p>Line Q. With six errors of 0, the other four squares of Line P add up to 8 × 10 = 80.</p></details>
   </li>
@@ -212,7 +212,7 @@
     <p>A friend says: “My model has a loss of 5.” What do you think of it?</p>
     <p data-if="1">In grams or in tonnes? And what would somebody get who always guesses the average?</p>
     <p data-if="2">It is above 0, and almost every model is. What would somebody get who always guesses the average?</p>
-    <details><summary>Working</summary><p>Ask what it is measured in, and what loss the average has on the same data. If the average has 400, then 5 is very good. If the average has 4, the model is worse than not looking at all.</p></details>
+    <details><summary>Working</summary><p>Ask what it is measured in, and what loss the average has on the same data. If the average has 400, then 5 is very good. If the average has 4, the model is worse than always saying the average.</p></details>
   </li>
 </ol>
 
@@ -244,7 +244,7 @@
 
 <div data-widget="linesearch"></div>
 
-<p>If the two losses are equal, stay where you are. Equal is not better, and a search that moves for it can go back and forth for ever.</p>
+<p>If a step higher or lower has the same loss as the line you have, stay where you are. Equal is not better, and a search that moves for it can go back and forth for ever.</p>
 
 <h2>Why it stops in the right place</h2>
 
@@ -259,13 +259,16 @@
 </table>
 </div>
 
-<p>The losses go down to one lowest place and up again on the other side. Drawn as a picture they make a U. Away from the lowest place, one side is always downhill, so the search keeps moving. When both sides are uphill, it is at the bottom, to within half a step.</p>
+<p>The losses go down to one lowest place and up again on the other side. Drawn as a picture they make a U. As long as you are more than half a step from the lowest place, one side is lower, and the search keeps moving. When neither side is lower, you are at the bottom, to within half a step.</p>
 
 <details class="check">
-  <summary>The proof: why it is always a U</summary>
+  <summary>The proof: why it is a U</summary>
   <p>Look at the point in week 8. With slope <i>m</i> the line says 8<i>m</i> + 3 there, and the plant was 21, so the error is 8<i>m</i> − 18. Its square is 0 at <i>m</i> = 2.25, and grows on both sides, faster and faster. That is a U. Every other point gives a U of its own, except week 0, which does not care about the slope and always adds 1.</p>
-  <p>To take the average, multiply each square out and collect the parts. For these six points and the height 3 the result is</p>
+  <p>To take the average, multiply each square out and collect the parts. For these six points and the height 3 that gives</p>
+  <tex block>\text{loss} = 23 m^2 - 92 m + 94</tex>
+  <p>which is the same as</p>
   <tex block>\text{loss} = 2 + 23 (m - 2)^2</tex>
+  <p>because (<i>m</i> − 2)² is <i>m</i>² − 4<i>m</i> + 4, and 23 of those are 23<i>m</i>² − 92<i>m</i> + 92. The 2 makes it 94.</p>
   <p>The 23 is the average of the squared weeks: (0 + 4 + 9 + 25 + 36 + 64) ÷ 6 = 23. Check it with slope 1: 2 + 23 × 1 = 25, as in the table. And with slope 0: 2 + 23 × 4 = 94.</p>
   <p>Such a U is the same on both sides of its lowest point. If that point were more than half a step away, the neighbour on that side would be closer to it than you are, and lower. So where the search stops, the best slope is at most half a step away.</p>
 </details>
@@ -301,10 +304,11 @@
     <p data-if="0.5">That is the loss after the move. The question asks for the slope.</p>
     <details><summary>Working</summary><p>Slope 2 has the errors 0 and −2, and a loss of 4 ÷ 2 = 2. Slope 3 has 1 and 0, and 1 ÷ 2 = 0.5. Slope 1 has −1 and −4, and 17 ÷ 2 = 8.5. The lowest is at slope 3.</p></details>
   </li>
-  <li data-answer="3.5, 4.5">
-    <p>A search with steps of 1 stops at slope 4. Between which two slopes is the best slope for this height?</p>
-    <p data-if="3, 5">It is between those, and you can say more. If it were 4.9, slope 5 would be closer to it than slope 4, and would have a lower loss.</p>
-    <details><summary>Working</summary><p>It is at most half a step away: between 3.5 and 4.5.</p></details>
+  <li data-answer="0.5">
+    <p>A search with steps of 1 stops at slope 4. The best slope for this height may be another one. How far from 4 can it be, at most?</p>
+    <p data-if="1">If it were almost 1 away, say at 4.9, then slope 5 would be closer to it than slope 4, and would have a lower loss. The search would have moved there.</p>
+    <p data-if="0">Steps of 1 only visit whole slopes, and the best one can lie between two of them.</p>
+    <details><summary>Working</summary><p>Half a step: it is somewhere between 3.5 and 4.5. Further away than that, a neighbour of 4 would be closer to it, and lower.</p></details>
   </li>
 </ol>
 
@@ -312,7 +316,7 @@
 
 <h2>Where the search gets stuck</h2>
 
-<p>The height 3 was a gift, and with real data nobody hands it over. So let the program change both numbers, one step at a time. It takes turns: one step of the slope if that helps, then one step of the height if that helps, until neither does.</p>
+<p>The height 3 was a gift, and with real data nobody hands it over. So let the program change both numbers, in steps of 1. It takes turns: one step of the slope if that helps, then one step of the height if that helps, until neither does.</p>
 
 <p>A fair place to start is the flat line at the average, 11:</p>
 
@@ -329,7 +333,7 @@
 
 <div data-widget="linemap"></div>
 
-<p>The map shows what is wrong. The low losses lie along a slanted valley, and the search can only go straight across or straight up and down. To get from Line A to something better, the slope has to go up by 1 and the height down by at least 2, in the same move.</p>
+<p>The map shows what is wrong. The low losses lie along a slanted valley, and the search can only go straight across or straight up and down. With steps of 1, the only way from Line A to something better is to raise the slope by 1 and lower the height by at least 2, in the same move.</p>
 
 <p>The reason is the place where the line turns. Raise the slope by 1 and keep the height in week 0, and the line goes up by 4 in week 4 and by 8 in week 8. It leaves the points behind. The two numbers get in each other’s way: a better slope needs another height before it shows that it is better.</p>
 
@@ -344,7 +348,7 @@
   <p>Take <i>h</i> = 11 and <i>m</i> = 2. Week 6 is two weeks after the middle, so the line says 11 + 2 × 2 = 15. Week 0 is four weeks before it, so the line says 11 + 2 × −4 = 3. It is Line B again, written another way.</p>
 </div>
 
-<p>Now a change of slope leaves the height in week 4 alone. Start from the same flat line, and the losses are 30, 9 and 2. Two moves, and it is there. Press “week 4, the middle” on the map: the valley stands up straight, and every way down leads to the same place. We tried 741 different starting lines with steps of 1, and all of them arrive.</p>
+<p>Now a change of slope leaves the height in week 4 alone. Start from the same flat line, and the losses are 30, 9 and 2. Two moves, and it is there. Press “week 4, the middle” on the map: the valley stands up straight, and every way down leads to the same place. We tried 741 starting lines with whole numbers, and all of them arrive.</p>
 
 <div class="box is-def">
   <span class="lbl">Fact</span>
@@ -365,20 +369,20 @@
 
 <p>One part of this is true for any set of points: <strong>the best line always goes through the average point</strong>, here week 4 and 11 cm. So nobody has to search for the height in the middle. It is the average of the real values.</p>
 
-<p>The idea is older than computers. In 1760 Roger Boscovich showed how to find a line for five measurements of the Earth by turning it around their centre. He added up the sizes of the errors and not their squares. Squares were published 45 years later, by Adrien-Marie Legendre.</p>
-
 <div class="callout">
   <span class="lbl">Common mistake: expecting smaller steps to cure it</span>
   <p>They help, and they do not cure it. From the flat line, the first search stops at a loss of 9 with steps of 1, and at 3.75 with steps of 0.5. Halve the step each time it stops, and the loss goes 2.44, 2.11, 2.03, closer and closer to 2. Turning the line around its middle gets there in two moves.</p>
 </div>
 
+<p>The idea is older than computers. In 1760 Roger Boscovich showed how to find a line for five measurements of the Earth by turning it around their centre. He added up the sizes of the errors and not their squares. Squares were published 45 years later, by Adrien-Marie Legendre.</p>
+
 <ol class="practice">
-  <li data-answer="-2">
-    <p>A line has slope 3, and it is at 10 when <i>x</i> is 4. What is its height at zero?</p>
-    <p data-if="10">That is its height at <i>x</i> = 4. Zero is four steps to the left.</p>
-    <p data-if="22">That is four steps to the right. Zero is four steps to the left.</p>
-    <p data-if="7">That is one step to the left. Zero is four steps away.</p>
-    <details><summary>Working</summary><p>Four steps to the left take away 4 × 3 = 12, and 10 − 12 = −2.</p></details>
+  <li data-answer="-3">
+    <p>A line has slope 4, and it is at 9 when <i>x</i> is 3. What is its height at zero?</p>
+    <p data-if="9">That is its height at <i>x</i> = 3. Zero is three steps to the left.</p>
+    <p data-if="21">That is three steps to the right. Zero is three steps to the left.</p>
+    <p data-if="5">That is one step to the left. Zero is three steps away.</p>
+    <details><summary>Working</summary><p>Three steps to the left take away 3 × 4 = 12, and 9 − 12 = −3.</p></details>
   </li>
   <li data-answer="-1, 5, 1">
     <p>Another set of points has its middle at <i>x</i> = 5, and its loss is 1 + 10(<i>m</i> + 1)² + (<i>h</i> − 5)². Give the best slope, the best height in the middle, and the loss there.</p>
@@ -410,7 +414,7 @@
 </table>
 </div>
 
-<p>The average is 414.04, so that is the height in the middle. The same search finds a slope of 2.56. The loss of that line is 0.16, against 76.80 for somebody who always says 414.04. And here the slope is a fact about the world: in these years the air gained about 2.56 parts per million every year.</p>
+<p>The average is 414.04, so that is the height in the middle. The same search, with small steps, finds a slope of 2.56. The loss of that line is 0.16, against 76.80 for somebody who always says 414.04. And here the slope says something about the world: in these years carbon dioxide went up by roughly 2.6 parts per million a year.</p>
 
 <p>For 2026, six years from the middle, the line says 414.04 + 2.56 × 6 = 429.40. That measurement was not out yet when this page was written, on 2 January 2027. <a href="https://gml.noaa.gov/ccgg/trends/data.html">Look it up</a>, and work out the error.</p>
 
@@ -420,7 +424,7 @@
 
 <div class="callout">
   <span class="lbl">Common mistake: using a line far away from its points</span>
-  <p>A low loss says that the line fits the points it was given. It says nothing about places without points. Line B gives the plant a height of −1 cm two weeks before it was planted, and 1,043 cm after ten years, which is week 520.</p>
+  <p>A low loss says that the line fits the points it was given. It says nothing about places without points. Line B gives the plant a height of −1 cm two weeks before the first measurement, and 1,043 cm after ten years, which is week 520.</p>
 </div>
 
 <p>A line that fits also does not say what causes what. If <i>y</i> = 2<i>x</i> fits some points exactly, then <i>x</i> = <i>y</i> ÷ 2 fits them exactly too. The points cannot tell you which of the two comes first.</p>
@@ -431,7 +435,7 @@
 
 <h2>From two parameters to billions</h2>
 
-<p>A large language model works with the same loop that you have seen: predict, measure the loss, change the parameters, and do it again. Four things are different:</p>
+<p>A large language model is the kind of program behind a chatbot. It is trained with the same loop that you have seen: predict, measure the loss, change the parameters, and do it again. This is what is different:</p>
 
 <div class="tablewrap">
 <table>
@@ -440,12 +444,13 @@
     <tr><td><strong>Parameters</strong></td><td class="num">2</td><td>175 billion in GPT-3, from 2020, and more in some later models</td></tr>
     <tr><td><strong>It predicts</strong></td><td>a height</td><td>the next piece of a text</td></tr>
     <tr><td><strong>The loss</strong></td><td>the average squared error</td><td>how surprised the model is by the piece that really came</td></tr>
+    <tr><td><strong>It looks at</strong></td><td>all six points, every time</td><td>a small part of its text, and another part the next time</td></tr>
     <tr><td><strong>A move</strong></td><td>try both sides of one parameter</td><td>work out a direction for every parameter, and change all of them at once</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>Trying both sides cannot work there. It takes two losses for every parameter, so 175 billion of them need 350 billion losses for a single move. There is a far cheaper way: one run backwards through the calculation tells, for every parameter at once, whether a little more or a little less of it lowers the loss. All of that costs less than working out the loss six times. Phase 1 builds the maths for it, and Phase 3 builds the program.</p>
+<p>Trying both sides cannot work there. It takes two losses for every parameter, so trying each of 175 billion once takes 350 billion losses. There is a far cheaper way: one run backwards through the calculation tells, for every parameter at once, whether a little more or a little less of it lowers the loss. All of that costs less than working out the loss six times. Phase 1 builds the maths for it, and Phase 3 builds the program.</p>
 
 <ol class="practice">
   <li data-answer="2">
@@ -472,7 +477,17 @@
 
 <h2>The Python you need</h2>
 
-<p>This is all the Python that the exercises use. If you have programmed in any language, most of it will look familiar. The examples are about other problems, so that the exercises are still yours to solve.</p>
+<p>This is all the Python that the exercises need. If you have programmed in any language, most of it will look familiar. The examples are about other problems, so that the exercises are still yours to solve.</p>
+
+<p><strong>Sums</strong> look as they do on paper, apart from two signs:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">7 - 2         # 5
+7 * 2         # 14     a star to multiply
+7 / 2         # 3.5    a slash to divide</code></pre>
+</div>
+
+<p>Python skips everything after a <code>#</code>. It is a note for people, and here it says what the line gives. To see it on your own screen, put the line inside a print: <code>print(7 * 2)</code>.</p>
 
 <p><strong>A function</strong> has a name, takes some values in, and gives one back with <code>return</code>:</p>
 
@@ -533,7 +548,7 @@ while ribbon &gt; 10:
 print(cuts, ribbon)        # 4 6.25</code></pre>
 </div>
 
-<p>If nothing inside the loop changes the ribbon, it never ends. Press Ctrl and C to stop a program like that. The tests notice it by themselves, and tell you.</p>
+<p>If nothing inside the loop changes the ribbon, it never ends. Press Ctrl and C to stop a program like that. In an exercise you will not need to: the tests notice by themselves when a loop never ends, and tell you.</p>
 
 <p>A <code>return</code> leaves the function at once, also from the middle of a loop:</p>
 
@@ -551,7 +566,8 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31</code></pre>
 
 <div class="codeblock">
 <pre><code class="language-python">7 &gt; 3         # True
-7 == 3        # False     two signs to ask, one sign to store</code></pre>
+7 == 3        # False    equal: two signs to ask, one sign to store
+7 != 3        # True     not equal</code></pre>
 </div>
 
 <p><strong>Powers</strong> have two traps:</p>
@@ -561,11 +577,46 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31</code></pre>
   <thead><tr><th>In Python</th><th>What it gives</th></tr></thead>
   <tbody>
     <tr><td class="num">5 ** 2</td><td>25, which is 5 squared</td></tr>
-    <tr><td class="num">5 ^ 2</td><td>7. This sign is not a power in Python, and there is no error to warn you.</td></tr>
+    <tr><td class="num">5 ^ 2</td><td>7. This sign is not a power in Python, and with whole numbers there is no error to warn you.</td></tr>
     <tr><td class="num">-5 ** 2</td><td>−25, because the power comes before the minus. Written as <code>(-5) ** 2</code> it is 25. A variable that holds −5 is safe: <code>d ** 2</code> is 25.</td></tr>
   </tbody>
 </table>
 </div>
+
+<ol class="practice">
+  <li data-answer="24">
+    <p>What is <code>n</code> when this loop is over?</p>
+    <div class="codeblock">
+    <pre><code class="language-python">n = 3
+while n &lt; 20:
+    n = n * 2</code></pre>
+    </div>
+    <p data-if="12">12 is still below 20, so the loop goes round once more.</p>
+    <p data-if="20">It only ever doubles, so it jumps over 20.</p>
+    <p data-if="6">That is after one round. It goes on for as long as <code>n</code> is below 20.</p>
+    <details><summary>Working</summary><p>3, 6, 12, 24. At 24 the question “is it below 20?” has the answer no, and the loop ends.</p></details>
+  </li>
+  <li data-answer="2">
+    <p>How many times does this loop go round?</p>
+    <div class="codeblock">
+    <pre><code class="language-python">for a, b in zip([1, 2, 3, 4], [5, 6]):
+    print(a, b)</code></pre>
+    </div>
+    <p data-if="4">The second list has only two values, and <code>zip</code> stops there. The 3 and the 4 are left out.</p>
+    <p data-if="6">It takes one value from each list in every round.</p>
+    <details><summary>Working</summary><p>Twice: 1 with 5, and 2 with 6. Nothing tells you about the 3 and the 4.</p></details>
+  </li>
+  <li data-choices="18|None|9" data-answer="2">
+    <p>What does <code>double(9)</code> give back?</p>
+    <div class="codeblock">
+    <pre><code class="language-python">def double(n):
+    n * 2</code></pre>
+    </div>
+    <p data-if="1">It works out 18, and then throws it away. Look for the word that gives it back.</p>
+    <p data-if="3">The 9 goes in, and nothing comes out.</p>
+    <details><summary>Working</summary><p>There is no <code>return</code>, so it gives back <code>None</code>. This is one of the most common mistakes, and the tests tell you when it happens.</p></details>
+  </li>
+</ol>
 
 <h2>How to do an exercise</h2>
 
@@ -579,7 +630,7 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31</code></pre>
     raise NotImplementedError("exercise 1")</code></pre>
 </div>
 
-<p>The words after each colon, such as <code>float</code>, are notes for the reader: this one expects a number. Python does not check them. The text between the triple quotes says what the function must do, with examples. The last line holds the place for your code. Take it out, and write yours.</p>
+<p>The words after each colon, and after the arrow, are notes for the reader. This function expects three numbers, and gives one back. A <code>float</code> is a number that may have decimals, and <code>list[float]</code> is a list of them. Python does not check any of it. The text between the triple quotes says what the function must do. In its examples an arrow means “gives”. The last line holds the place for your code. Take it out, and write yours.</p>
 
 <p>Then run the tests in the terminal:</p>
 
@@ -588,7 +639,7 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31</code></pre>
 <pre><code>progress 1.0</code></pre>
 </div>
 
-<p>Every exercise gets one line. <code>TODO</code> means that it is not written yet. <code>PASS</code> means that it works. <code>FAIL</code> comes with the reason:</p>
+<p>Every exercise gets one line. <code>TODO</code> means that it is not written yet, or that it is waiting for one that is not. <code>PASS</code> means that it works. <code>FAIL</code> comes with the reason:</p>
 
 <div class="codeblock">
 <div class="cap">terminal</div>
@@ -596,6 +647,6 @@ first_above(15, [12, 20, 31])    # 20, and it never looks at 31</code></pre>
 [TODO]  2  predict_all — what the line says for every x  — not written yet</code></pre>
 </div>
 
-<p>A failed test is information, and nobody gets through this course without plenty of them. Read what was expected and what came, and work the same case out on paper. To see what your function is doing, put a <code>print</code> inside it, or call it yourself at the end of the file. Write one function at a time, in order, because the later ones use the earlier ones.</p>
+<p>A failed test is information, and nobody gets through this course without plenty of them. Read what was expected and what came, and work the same case out on paper. To see what your function is doing, put a <code>print</code> inside it, or print what it gives, in a new line at the end of the file: <code>print(predict(2, 3, 4))</code>. Take that line out again afterwards. If it stops with an error, no test can run. Write one function at a time, in order, because the later ones use the earlier ones.</p>
 
 </div>
