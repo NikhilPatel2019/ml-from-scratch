@@ -14,9 +14,9 @@
     }
   ],
   "after": {
-    "title": "3Blue1Brown — ch. 4, “Matrix multiplication as composition”",
-    "length": "~10 min",
-    "why": "Only once exercise 5 passes. You will have written a matmul as “every pairwise dot product”; this says what it means when neither side is data.",
-    "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+    "title": "NumPy — Broadcasting, “A practical example”",
+    "length": "~5 min read",
+    "why": "Only once exercise 6 passes. It finds the nearest of four points with the same steps as your distance table.",
+    "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html#a-practical-example-vector-quantization"
   }
 }

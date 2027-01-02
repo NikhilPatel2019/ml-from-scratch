@@ -126,9 +126,9 @@ unchanged. Bake one loaf and no cake, and you get the second column. Those two v
 
 > **Definition**
 >
-> The **basis vectors** have a single 1, and 0 everywhere else. With two numbers they are $`e_1 = [1,
-> 0]`$ and $`e_2 = [0, 1]`$. With three numbers there are three of them: [1, 0, 0], [0, 1, 0] and [0,
-> 0, 1].
+> The **basis vectors** have a single 1, and 0 everywhere else. With two numbers they are
+> $`e_1 = [1, 0]`$ and $`e_2 = [0, 1]`$. With three numbers there are three of them:
+> [1, 0, 0], [0, 1, 0] and [0, 0, 1].
 
 > **The most useful sentence in this lesson**
 >
@@ -146,8 +146,8 @@ Why are two enough? Because every other vector is made of them:
 ```
 
 Afterwards it is still 4 of the first and 5 of the second, wherever those two went. Suppose [1, 0]
-lands at [1, 2], and [0, 1] lands at [−1, 1]. Then [4, 5] lands at 4 × [1, 2] + 5 × [−1, 1] = [4,
-8] + [−5, 5] = [−1, 13].
+lands at [1, 2], and [0, 1] lands at [−1, 1]. Then [4, 5] lands at
+4 × [1, 2] + 5 × [−1, 1] = [4, 8] + [−5, 5] = [−1, 13].
 
 Everything else moves with the two arrows, and so does a grid drawn behind them.
 
@@ -194,8 +194,8 @@ ready: `np.eye(2)` is [[1, 0], [0, 1]], one of them in each row. That matrix is 
 
    <details><summary>Working</summary>
 
-   [4, 0] has to be the first column, and [1, 5] the second. Written row by row, that is [[4, 1], [0,
-   5]].
+   [4, 0] has to be the first column, and [1, 5] the second. Written row by row, that is
+   [[4, 1], [0, 5]].
 
    </details>
 
@@ -259,6 +259,11 @@ Four functions, tried with *a* = [2, 1] and *b* = [−1, 2], so *a* + *b* = [1, 
 **One failure proves it, and one success does not.** “Drop the minus” passes when both arrows point
 the same way, and fails on other pairs. So a program that tries some vectors can show that a
 function is *not* linear. It can never show for certain that it is. Exercise 4 is such a program.
+
+**And it takes both rules.** The **median** of three numbers is the one in the middle when you sort
+them. Double all three, and the median doubles. That works for every *s*, so the second rule holds.
+But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the
+median 10. The median is not linear, and only the first rule shows it.
 
 ### Linear functions and matrices are the same thing
 
@@ -358,8 +363,8 @@ nothing else: the function that squares every number passes it, and passes *s* =
 
 ### Decide where two arrows go
 
-Read the sentence from Part 2 backwards, and it builds matrices for you. Decide where [1, 0] and [0,
-1] should go, and write those places down as the columns.
+Read the sentence from Part 2 backwards, and it builds matrices for you. Decide where [1, 0] and
+[0, 1] should go, and write those places down as the columns.
 
 | You want | [1, 0] goes to | [0, 1] goes to | So the matrix is |
 |---|---|---|---|
@@ -368,8 +373,8 @@ Read the sentence from Part 2 backwards, and it builds matrices for you. Decide 
 | **Lean**, also called a **shear**: the floor stays, and the top slides to the right | [1, 0] | [1, 1] | [[1, 1], [0, 1]] |
 | **Flatten**: drop everything onto the floor | [1, 0] | [0, 0] | [[1, 0], [0, 0]] |
 
-Check one with a point you can see. Lean [0, 2], which stands straight up: 0 × [1, 0] + 2 × [1,
-1] = [2, 2]. It slid to the right by as much as it is high.
+Check one with a point you can see. Lean [0, 2], which stands straight up:
+0 × [1, 0] + 2 × [1, 1] = [2, 2]. It slid to the right by as much as it is high.
 
 **In three dimensions** there are three arrows, and so three columns. A matrix with the shape (3,
 2), like the recipes, takes a flat sheet in, and it comes out standing in space.
@@ -412,7 +417,15 @@ still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° f
 number is 0, 1 or −1, and then for any angle. That is exercise 5.
 
 In NumPy, `np.cos` and `np.sin` want radians, as in lesson 1.2. Forget that, and `np.cos(60)` gives
-−0.95 where you expected 0.5.
+−0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is
+rounded:
+
+```python
+np.cos(np.pi / 2)      # 6.123233995736766e-17
+```
+
+That is 0.00000000000000006. So a quarter turn with such a number in it is right, even if it does
+not look right on the screen.
 
 **Practice**
 
@@ -498,9 +511,9 @@ composition of the two moves.
 >
 > The landing places are the columns, so the single matrix is [[2, 2], [0, 3]].
 
-**The order matters.** Take the point [2, 1]. A quarter turn sends it to [−1, 2], and a mirror then
-sends that to [1, 2]. In the other order, the mirror sends it to [−2, 1], and the turn then sends
-that to [−1, −2].
+**The order usually matters.** Take the point [2, 1]. A quarter turn sends it to [−1, 2], and a
+mirror then sends that to [1, 2]. In the other order, the mirror sends it to [−2, 1], and the turn
+then sends that to [−1, −2].
 
 Here are the two arrows, in both orders:
 
@@ -519,7 +532,8 @@ takes `d_in` numbers to `k` numbers, and the second takes those `k` to `d_out`. 
 are `(k, d_in)` and `(d_out, k)`. Only one order puts the two `k`s beside each other. That is
 exercise 6, and you can check your answer against the example above.
 
-Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. Matrices do.
+Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it
+makes a difference.
 
 **Practice**
 
@@ -619,9 +633,9 @@ the end of the neuron in lesson 1.1.
 
 No single straight line can do that. It stays level at −4, and then it bends and climbs. With many
 such bends, a network can follow a curve. A step like this between the layers is called an
-**activation function**. This one is **ReLU**, and it is one of the most used. `stretch.py` tries
-another, `tanh`, on a real stack. It squeezes every number into the range from −1 to 1, and it bends
-things, too.
+**activation function**. This one is **ReLU**, and it is a common one. `stretch.py` tries another,
+`tanh`, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things,
+too.
 
 **Practice**
 
@@ -669,7 +683,7 @@ things, too.
 | **The columns** | where the basis vectors land | [1, 0] lands at [1, 3] |
 | **The shape** | how many come out, how many go in | (3, 2): 2 in, 3 out |
 | **Linear** | adding and scaling can come before or after, and zero stays | 4x is, 4x + 5 is not |
-| **Two moves** | are one matrix, and the order matters | lean, then stretch: [[2, 2], [0, 3]] |
+| **Two moves** | are one matrix, and the order usually matters | lean, then stretch: [[2, 2], [0, 3]] |
 | **A layer** | a matrix and a shift | 5 in, 8 out: 48 parameters |
 
 ### The notation

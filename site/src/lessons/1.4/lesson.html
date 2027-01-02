@@ -183,6 +183,8 @@
 
 <p><strong>One failure proves it, and one success does not.</strong> “Drop the minus” passes when both arrows point the same way, and fails on other pairs. So a program that tries some vectors can show that a function is <em>not</em> linear. It can never show for certain that it is. Exercise 4 is such a program.</p>
 
+<p><strong>And it takes both rules.</strong> The <strong>median</strong> of three numbers is the one in the middle when you sort them. Double all three, and the median doubles. That works for every <i>s</i>, so the second rule holds. But [1, 2, 9] has the median 2, [9, 2, 1] has the median 2, and their sum [10, 4, 10] has the median 10. The median is not linear, and only the first rule shows it.</p>
+
 <h2>Linear functions and matrices are the same thing</h2>
 
 <p>Every matrix keeps the two rules. In a mixture of columns, twice as much of everything gives twice the result, and two mixtures add up column by column.</p>
@@ -291,7 +293,13 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 
 <p>That gives you the first column of every rotation. For the second one, think about [0, 1]. It starts a quarter of a turn further along the same circle. Everything turns by the same angle, so it is still a quarter of a turn ahead when it stops. Where is that? Draw it for 90° first, where every number is 0, 1 or −1, and then for any angle. That is exercise 5.</p>
 
-<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. Forget that, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5.</p>
+<p>In NumPy, <code>np.cos</code> and <code>np.sin</code> want radians, as in lesson 1.2. Forget that, and <code>np.cos(60)</code> gives −0.95 where you expected 0.5. And do not expect a clean 0. A right angle is π ÷ 2 radians, and π is rounded:</p>
+
+<div class="codeblock">
+<pre><code class="language-python">np.cos(np.pi / 2)      # 6.123233995736766e-17</code></pre>
+</div>
+
+<p>That is 0.00000000000000006. So a quarter turn with such a number in it is right, even if it does not look right on the screen.</p>
 
 <ol class="practice">
   <li data-answer="4, 0, 0, 0.5">
@@ -370,13 +378,13 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
   <p>The landing places are the columns, so the single matrix is [[2, 2], [0, 3]].</p>
 </div>
 
-<p><strong>The order matters.</strong> Take the point [2, 1]. A quarter turn sends it to [−1, 2], and a mirror then sends that to [1, 2]. In the other order, the mirror sends it to [−2, 1], and the turn then sends that to [−1, −2].</p>
+<p><strong>The order usually matters.</strong> Take the point [2, 1]. A quarter turn sends it to [−1, 2], and a mirror then sends that to [1, 2]. In the other order, the mirror sends it to [−2, 1], and the turn then sends that to [−1, −2].</p>
 
 <div data-widget="order"></div>
 
 <p>You do not have to follow arrows each time. The single matrix is the matrix product of the two, and a product can be written in two orders. Which one is right? Use the shapes again. Say the first move takes <code>d_in</code> numbers to <code>k</code> numbers, and the second takes those <code>k</code> to <code>d_out</code>. Then their shapes are <code>(k, d_in)</code> and <code>(d_out, k)</code>. Only one order puts the two <code>k</code>s beside each other. That is exercise 6, and you can check your answer against the example above.</p>
 
-<p>Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. Matrices do.</p>
+<p>Adding and multiplying numbers never cared about the order: 3 × 5 is 5 × 3. For most matrices it makes a difference.</p>
 
 <ol class="practice">
   <li data-answer="200, 6">
@@ -474,7 +482,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
 <figcaption>Across is <i>x</i>, and up is the number after layer 2. The bend is where layer 1 gives zero.</figcaption>
 </figure>
 
-<p>No single straight line can do that. It stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is one of the most used. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
+<p>No single straight line can do that. It stays level at −4, and then it bends and climbs. With many such bends, a network can follow a curve. A step like this between the layers is called an <strong>activation function</strong>. This one is <strong>ReLU</strong>, and it is a common one. <code>stretch.py</code> tries another, <code>tanh</code>, on a real stack. It squeezes every number into the range from −1 to 1, and it bends things, too.</p>
 
 <ol class="practice">
   <li data-answer="48">
@@ -515,7 +523,7 @@ np.allclose([0.1 + 0.2, 7], [0.3, 7])      # True</code></pre>
     <tr><td><strong>The columns</strong></td><td>where the basis vectors land</td><td class="num keep">[1, 0] lands at [1, 3]</td></tr>
     <tr><td><strong>The shape</strong></td><td>how many come out, how many go in</td><td class="num keep">(3, 2): 2 in, 3 out</td></tr>
     <tr><td><strong>Linear</strong></td><td>adding and scaling can come before or after, and zero stays</td><td class="num keep">4x is, 4x + 5 is not</td></tr>
-    <tr><td><strong>Two moves</strong></td><td>are one matrix, and the order matters</td><td class="num keep">lean, then stretch: [[2, 2], [0, 3]]</td></tr>
+    <tr><td><strong>Two moves</strong></td><td>are one matrix, and the order usually matters</td><td class="num keep">lean, then stretch: [[2, 2], [0, 3]]</td></tr>
     <tr><td><strong>A layer</strong></td><td>a matrix and a shift</td><td class="num keep">5 in, 8 out: 48 parameters</td></tr>
   </tbody>
 </table>

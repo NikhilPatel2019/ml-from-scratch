@@ -5,7 +5,7 @@ Ordered. One idea, then code it. Do not binge.
 This is the lesson where the videos and the code finally agree. 1.3 warned you
 that 3Blue1Brown was describing something else — this is the something else.
 
-## Before the exercises (~25 min)
+## Before the exercises (~11 min)
 
 - [ ] **3Blue1Brown, Essence of Linear Algebra — Ch 3, "Linear transformations
       and matrices"** (~11 min)
@@ -14,11 +14,6 @@ that 3Blue1Brown was describing something else — this is the something else.
       will land differently now that you have a reason to want it. The one
       thing to take away: the columns of the matrix are where the basis
       vectors land. Everything in this lesson is that sentence.
-
-- [ ] **3Blue1Brown — Ch 4, "Matrix multiplication as composition"** (~10 min)
-      Watch this before exercise 6, not after. It is the same point the
-      exercise makes, animated: doing one transformation and then another is
-      itself a transformation, so there is a single matrix for the pair.
 
 ## While you work
 
@@ -34,6 +29,12 @@ that 3Blue1Brown was describing something else — this is the something else.
       you turning `v` into a column.
 
 ## After the exercises pass
+
+- [ ] **3Blue1Brown — Ch 4, "Matrix multiplication as composition"** (~10 min)
+      https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab
+      Keep it until exercise 6 passes, because it shows the order that the
+      exercise asks for. Then it is a good picture of what you built: one move
+      after another is itself a move, with a single matrix.
 
 - [ ] **Run your own `stretch.py`.** Collapse a four-layer stack into one
       layer, then break it with `tanh`. The two numbers you print there are the

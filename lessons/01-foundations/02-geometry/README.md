@@ -117,8 +117,8 @@ goes 5 to the left and 2 up, so *a* − *b* = [−5, 2]. Its squares are 25 + 4 
 >
 > From *a* to *c* = [1, 3], the difference is [1, −2], and √(1 + 4) = √5 ≈ 2.24. So *c* is nearer.
 
-It works the same way in every dimension. Take [2, 1, 0, 4] and [1, 3, 2, 4]. The difference is [1,
-−2, −2, 0], and √(1 + 4 + 4 + 0) = 3. The last place is the same in both, so it adds nothing.
+It works the same way in every dimension. Take [2, 1, 0, 4] and [1, 3, 2, 4]. The difference is
+[1, −2, −2, 0], and √(1 + 4 + 4 + 0) = 3. The last place is the same in both, so it adds nothing.
 
 | Rule | Why it is true | Check it |
 |---|---|---|
@@ -139,8 +139,8 @@ that two points in six dimensions are close together.
 >
 > 6 to the left and 3 down is 9 steps, and the distance is 6.71, because the straight line is shorter.
 > The 9 is a real measure as well. It is called the **Manhattan distance**, after a city where you
-> have to follow the streets. Subtracting the lengths of the two vectors is wrong in another way: [6,
-> 0] and [0, 6] are equally long, and they are not in the same place.
+> have to follow the streets. Subtracting the lengths of the two vectors is wrong in another way:
+> [6, 0] and [0, 6] are equally long, and they are not in the same place.
 
 **Practice**
 
@@ -333,9 +333,9 @@ With *a* = [2, 1] and *c* = [1, 3] it says 5 ≈ 2.236 × 3.162 × 0.707. You wi
    the cosine.
 
 All of this holds in any dimension. Two arrows from the same point always lie in one flat sheet,
-even in 768 dimensions, and the angle between them is measured in that sheet. Take [1, 2, 2] and [2,
-1, 2]. The dot product is 2 + 2 + 4 = 8, both are 3 long, and the cosine is 8 ÷ 9 ≈ 0.89. That is
-about 27°.
+even in 768 dimensions, and the angle between them is measured in that sheet. Take [1, 2, 2] and
+[2, 1, 2]. The dot product is 2 + 2 + 4 = 8, both are 3 long, and the cosine is 8 ÷ 9 ≈ 0.89. That
+is about 27°.
 
 ## Part 3: which one to use
 
@@ -457,8 +457,8 @@ question comes in. Phase 2 builds one.
 
 ### The nearest point on a road
 
-A straight road runs through the middle of the map, along *b* = [2, 1]. A house stands at *a* = [3,
-4]. Which point of the road is nearest to the house?
+A straight road runs through the middle of the map, along *b* = [2, 1]. A house stands at
+*a* = [3, 4]. Which point of the road is nearest to the house?
 
 Every point of the road is some number of times *b*. Call that number *t*. Half of *b* is [1, 0.5],
 and three times *b* is [6, 3]. Here are four points of the road, and the way from each of them to
@@ -500,8 +500,8 @@ it makes a triangle. One side lies along the road, and one side is the rejection
 right angle, so Pythagoras gives the third side:
 
 The step along the road from [4, 2] to [6, 3] is [2, 1], and its square is 4 + 1 = 5. The square of
-the rejection is 5 too. So the way from [6, 3] to the house has the square 5 + 5 = 10. Check it: [3,
-4] − [6, 3] = [−3, 1], and 9 + 1 = 10.
+the rejection is 5 too. So the way from [6, 3] to the house has the square 5 + 5 = 10. Check it:
+[3, 4] − [6, 3] = [−3, 1], and 9 + 1 = 10.
 
 The square of any step along the road is above zero. So every other point is further away than the
 one with the right angle.
@@ -599,8 +599,8 @@ most, and reports it as a share like this one.
 
    <details><summary>Working</summary>
 
-   The dot product is 5 + 10 = 15, and [1, 2] · [1, 2] = 5. So *t* × 5 = 15, *t* = 3, and 3 × [1,
-   2] = [3, 6].
+   The dot product is 5 + 10 = 15, and [1, 2] · [1, 2] = 5. So *t* × 5 = 15, *t* = 3, and
+   3 × [1, 2] = [3, 6].
 
    </details>
 
@@ -616,8 +616,8 @@ most, and reports it as a share like this one.
 
    <details><summary>Working</summary>
 
-   The dot product is 50 + 100 = 150, and [10, 20] · [10, 20] = 500. So *t* = 0.3, and 0.3 × [10,
-   20] = [3, 6]. The same as before.
+   The dot product is 50 + 100 = 150, and [10, 20] · [10, 20] = 500. So *t* = 0.3, and
+   0.3 × [10, 20] = [3, 6]. The same as before.
 
    </details>
 

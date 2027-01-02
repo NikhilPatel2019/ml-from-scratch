@@ -36,10 +36,10 @@ Ordered. One idea, then code it. Do not binge.
       real data, and neither means anything until it is measured on your
       machine.
 
-- [ ] **3Blue1Brown — Ch 4, "Matrix multiplication as composition"** (~10 min)
-      Only once exercise 5 passes. You have just written matrix multiplication
-      as "every pairwise dot product". This says what `@` means when neither side is
-      data, and it is the bridge into 1.4.
+- [ ] **NumPy docs — Broadcasting, "A practical example"** (~5 min read)
+      https://numpy.org/doc/stable/user/basics.broadcasting.html#a-practical-example-vector-quantization
+      Only once exercise 6 passes. It finds the nearest of four points with the
+      same steps as your distance table.
 
 ## Deliberately NOT yet
 

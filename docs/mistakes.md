@@ -82,6 +82,15 @@ Names in the last column that are not in the list below are sources in
 | Columns are data, not landing places | The columns of R, (0,1) and (−1,0), are where (1,0) and (0,1) land | Judgement |
 | Transpose always undoes a matrix | True for R. For D, the transpose is D, and D twice gives (4,0), not (1,0) | Judgement |
 | Two linear layers are more powerful than one | Multiply by 2 then 3 is multiply by 6 | Judgement |
+| Linear means turning, stretching or mirroring, and nothing else | The lean [[1,1],[0,1]] leaves (1,0) alone and moves (0,1). A recipe table turns nothing at all | MOLINA, interviews |
+| A matrix moves one arrow | The same matrix sends (1,0), (0,1) and (3,1) to three places | MOLINA, interviews |
+| The two landing places are two facts among many | They fix all the others: (4,2) is 4 of the first and 2 of the second | DORIER |
+| f(0) = 0, so it is linear | ReLU, \|x\| and x² all leave 0 where it is | GATECH |
+| It passed on one pair, so it is linear | ReLU passes the adding rule for half of all random pairs of numbers | Worked out |
+| One of the two rules is enough | The median keeps the scaling rule. But (1,2,9) and (9,2,1) have 2, and their sum (10,4,10) has 10 | Worked out |
+| Trying orders until the picture looks right is a method | Two mistakes can cancel, and a later change breaks it | CAIRO |
+
+Names that are not in the list below are in [its fact sheet](lessons/1.4.md#sources).
 
 ## 1.5 Systems, inverses, and rank
 

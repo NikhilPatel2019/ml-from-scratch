@@ -531,8 +531,9 @@ product. In NumPy a vector is a run of numbers, and `a @ b` needs no transpose.
 
 > **Common mistake: `*` instead of `@`**
 >
-> `*` multiplies place by place. For [[2, 1], [3, 4]] and [[5, 4], [1, 6]] it gives [[10, 4], [3,
-> 24]], and `@` gives [[11, 14], [19, 36]]. Both have the same shape, so nothing warns you.
+> `*` multiplies place by place. For [[2, 1], [3, 4]] and [[5, 4], [1, 6]] it gives
+> [[10, 4], [3, 24]], and `@` gives [[11, 14], [19, 36]]. Both have the same shape, so nothing warns
+> you.
 
 **What it costs.** Shapes (*n*, *k*) and (*k*, *d*) give *n* × *d* dot products with *k*
 multiplications each. For the bakery that is 4 × 2 × 3 = 24.
@@ -718,8 +719,9 @@ safe = table[0].copy()       # its own numbers
 ```
 
 That saves time and memory, and it surprises everybody once. Work such as `table - 1` or `table / 2`
-makes a new array and leaves the old one alone. So does picking rows with a list, as in `table[[0,
-1]]`. In the exercises, give back a new array, and do not write into the one you were given.
+makes a new array and leaves the old one alone. So does picking rows with a list, as in
+`table[[0, 1]]`. In the exercises, give back a new array, and do not write into the one you were
+given.
 
 ### Putting things in order
 
